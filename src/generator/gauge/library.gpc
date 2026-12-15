@@ -1,0 +1,230 @@
+define GAUGE_POINT_INDEX_SHIFT = 3;
+define GAUGE_SUBSTEP_MASK = 7;
+define GAUGE_SUBSTEPS_PER_POINT = 8;
+define GAUGE_INTERPOLATION_SCALE = GAUGE_SUBSTEPS_PER_POINT * GAUGE_TRIGONOMETRY_SCALE;
+define GAUGE_LABEL_ANGLE_NUMERATOR = 289;
+define GAUGE_LABEL_ANGLE_DENOMINATOR = 1000;
+define GAUGE_LABEL_WIDTH_RESERVE = 14;
+
+int gauge_drawn_value;
+int gauge_item;
+int gauge_index;
+int gauge_width;
+int gauge_height;
+int gauge_x;
+int gauge_y;
+int gauge_dial_radius;
+int gauge_value_position;
+int gauge_position;
+int gauge_font_size;
+int gauge_ink;
+int gauge_label_offset;
+int gauge_lower_height;
+int gauge_ring_index;
+
+function get_gauge_value() {
+  return IS_GAUGE_LIVE && ITEMS_KIND[SCREENS_FIRST[screen]] == KIND_INFO
+    ? get_info_value(SCREENS_FIRST[screen])
+    : setting[get_setting_index(SCREENS_FIRST[screen])];
+}
+
+function get_gauge_point_x(position, radius) {
+  return gauge_x +
+    (GAUGE_COSINE[position >> GAUGE_POINT_INDEX_SHIFT] *
+      (GAUGE_SUBSTEPS_PER_POINT - (position & GAUGE_SUBSTEP_MASK)) +
+      GAUGE_COSINE[min((position >> GAUGE_POINT_INDEX_SHIFT) + 1, GAUGE_POINTS - 1)] *
+        (position & GAUGE_SUBSTEP_MASK)) *
+      radius /
+      GAUGE_INTERPOLATION_SCALE;
+}
+
+function get_gauge_point_y(position, radius) {
+  return gauge_y -
+    (GAUGE_SINE[position >> GAUGE_POINT_INDEX_SHIFT] *
+      (GAUGE_SUBSTEPS_PER_POINT - (position & GAUGE_SUBSTEP_MASK)) +
+      GAUGE_SINE[min((position >> GAUGE_POINT_INDEX_SHIFT) + 1, GAUGE_POINTS - 1)] *
+        (position & GAUGE_SUBSTEP_MASK)) *
+      radius /
+      GAUGE_INTERPOLATION_SCALE;
+}
+
+function draw_gauge_tick(point, inner, outer) {
+  line_oled(
+    gauge_x + GAUGE_COSINE[point] * inner / GAUGE_TRIGONOMETRY_SCALE,
+    gauge_y - GAUGE_SINE[point] * inner / GAUGE_TRIGONOMETRY_SCALE,
+    gauge_x + GAUGE_COSINE[point] * outer / GAUGE_TRIGONOMETRY_SCALE,
+    gauge_y - GAUGE_SINE[point] * outer / GAUGE_TRIGONOMETRY_SCALE,
+    1,
+    gauge_ink
+  );
+}
+
+function draw_gauge_arc(end_position, radius, thickness) {
+  for (
+    gauge_position = 0;
+    gauge_position < (end_position >> GAUGE_POINT_INDEX_SHIFT);
+    gauge_position++
+  )
+    line_oled(
+      gauge_x + GAUGE_COSINE[gauge_position] * radius / GAUGE_TRIGONOMETRY_SCALE,
+      gauge_y - GAUGE_SINE[gauge_position] * radius / GAUGE_TRIGONOMETRY_SCALE,
+      gauge_x + GAUGE_COSINE[gauge_position + 1] * radius / GAUGE_TRIGONOMETRY_SCALE,
+      gauge_y - GAUGE_SINE[gauge_position + 1] * radius / GAUGE_TRIGONOMETRY_SCALE,
+      thickness,
+      gauge_ink
+    );
+  if (end_position & GAUGE_SUBSTEP_MASK)
+    line_oled(
+      gauge_x + GAUGE_COSINE[gauge_position] * radius / GAUGE_TRIGONOMETRY_SCALE,
+      gauge_y - GAUGE_SINE[gauge_position] * radius / GAUGE_TRIGONOMETRY_SCALE,
+      get_gauge_point_x(end_position, radius),
+      get_gauge_point_y(end_position, radius),
+      thickness,
+      gauge_ink
+    );
+}
+
+function draw_gauge_screen() {
+  gauge_item = SCREENS_FIRST[screen];
+  gauge_index = SCREENS_GAUGE[screen];
+  gauge_drawn_value = get_gauge_value();
+  gauge_ink = !get_paper();
+  gauge_width = get_body_width();
+  gauge_height = get_body_height();
+  gauge_dial_radius = min(gauge_width / 2 - 1, (gauge_height - 2) * 2 / 3);
+  if (HAS_GAUGE_LIMITS && GAUGE_HAS_LIMITS[gauge_index])
+    gauge_dial_radius = min(
+      gauge_dial_radius,
+      gauge_width / 2 - GAUGE_LIMIT_WIDTH[gauge_index] - 3
+    );
+  gauge_lower_height = gauge_dial_radius / 2;
+  if (GAUGE_LOOK[gauge_index] == GAUGE_NEEDLE) {
+    gauge_label_offset =
+      GAUGE_CHARACTERS[gauge_index] *
+        get_font_width(OLED_FONT_SMALL) *
+        GAUGE_LABEL_ANGLE_NUMERATOR /
+        GAUGE_LABEL_ANGLE_DENOMINATOR +
+      3;
+    gauge_dial_radius = min(
+      gauge_dial_radius,
+      gauge_height - gauge_label_offset - get_font_height(OLED_FONT_SMALL)
+    );
+    gauge_label_offset = min(gauge_label_offset, (gauge_dial_radius - 5) / 2 + 3);
+    gauge_lower_height = max(
+      gauge_dial_radius / 2,
+      gauge_label_offset + get_font_height(OLED_FONT_SMALL)
+    );
+  }
+  gauge_x = get_body_x() + gauge_width / 2;
+  gauge_y =
+    get_body_y() + (gauge_height - gauge_dial_radius - gauge_lower_height) / 2 + gauge_dial_radius;
+  gauge_value_position =
+    (clamp(gauge_drawn_value, ITEMS_MINIMUM[gauge_item], ITEMS_MAXIMUM[gauge_item]) -
+      ITEMS_MINIMUM[gauge_item]) *
+    (GAUGE_POINTS - 1) *
+    GAUGE_SUBSTEPS_PER_POINT /
+    (ITEMS_MAXIMUM[gauge_item] - ITEMS_MINIMUM[gauge_item]);
+  if (GAUGE_LOOK[gauge_index] == GAUGE_TICKS) {
+    for (
+      gauge_position = 0;
+      gauge_position < GAUGE_POINTS * GAUGE_SUBSTEPS_PER_POINT;
+      gauge_position = gauge_position + GAUGE_SUBSTEPS_PER_POINT
+    )
+      draw_gauge_tick(
+        gauge_position >> GAUGE_POINT_INDEX_SHIFT,
+        gauge_dial_radius -
+          (gauge_value_position && gauge_position <= gauge_value_position ? 5 : 1),
+        gauge_dial_radius
+      );
+  } else if (GAUGE_LOOK[gauge_index] == GAUGE_NEEDLE) {
+    draw_gauge_arc(
+      GAUGE_POINTS * GAUGE_SUBSTEPS_PER_POINT - GAUGE_SUBSTEPS_PER_POINT,
+      gauge_dial_radius,
+      1
+    );
+    for (
+      gauge_position = 0;
+      gauge_position < GAUGE_POINTS * GAUGE_SUBSTEPS_PER_POINT;
+      gauge_position = gauge_position + GAUGE_TICK_INTERVAL * GAUGE_SUBSTEPS_PER_POINT
+    )
+      draw_gauge_tick(
+        gauge_position >> GAUGE_POINT_INDEX_SHIFT,
+        gauge_dial_radius - 3,
+        gauge_dial_radius
+      );
+    line_oled(
+      gauge_x,
+      gauge_y,
+      get_gauge_point_x(gauge_value_position, gauge_dial_radius - 5),
+      get_gauge_point_y(gauge_value_position, gauge_dial_radius - 5),
+      1,
+      gauge_ink
+    );
+    rect_oled(gauge_x - 1, gauge_y - 1, 3, 3, gauge_ink, gauge_ink);
+  } else {
+    draw_gauge_arc(
+      GAUGE_POINTS * GAUGE_SUBSTEPS_PER_POINT - GAUGE_SUBSTEPS_PER_POINT,
+      gauge_dial_radius,
+      1
+    );
+    draw_gauge_arc(
+      GAUGE_POINTS * GAUGE_SUBSTEPS_PER_POINT - GAUGE_SUBSTEPS_PER_POINT,
+      gauge_dial_radius - 6,
+      1
+    );
+    draw_gauge_tick(0, gauge_dial_radius - 6, gauge_dial_radius);
+    draw_gauge_tick(GAUGE_POINTS - 1, gauge_dial_radius - 6, gauge_dial_radius);
+    for (gauge_ring_index = 1; gauge_ring_index <= 5; gauge_ring_index++)
+      draw_gauge_arc(gauge_value_position, gauge_dial_radius - gauge_ring_index, 3);
+  }
+  if (HAS_GAUGE_LIMITS && GAUGE_HAS_LIMITS[gauge_index]) {
+    print(
+      gauge_x -
+        gauge_dial_radius -
+        2 -
+        GAUGE_LOW_LENGTH[gauge_index] * get_font_width(OLED_FONT_SMALL),
+      get_gauge_point_y(0, gauge_dial_radius) - get_font_height(OLED_FONT_SMALL) + 1,
+      OLED_FONT_SMALL,
+      gauge_ink,
+      addr(GAUGE_LOW[gauge_index])
+    );
+    print(
+      gauge_x + gauge_dial_radius + 3,
+      get_gauge_point_y(
+        GAUGE_POINTS * GAUGE_SUBSTEPS_PER_POINT - GAUGE_SUBSTEPS_PER_POINT,
+        gauge_dial_radius
+      ) -
+        get_font_height(OLED_FONT_SMALL) +
+        1,
+      OLED_FONT_SMALL,
+      gauge_ink,
+      addr(GAUGE_HIGH[gauge_index])
+    );
+  }
+  format_number(gauge_item, gauge_drawn_value);
+  gauge_font_size = GAUGE_LOOK[gauge_index] == GAUGE_NEEDLE ? OLED_FONT_SMALL : OLED_FONT_LARGE;
+  while (
+    gauge_font_size &&
+    (GAUGE_CHARACTERS[gauge_index] * get_font_width(gauge_font_size) >
+      2 * gauge_dial_radius - GAUGE_LABEL_WIDTH_RESERVE ||
+      get_font_height(gauge_font_size) > gauge_dial_radius)
+  )
+    gauge_font_size--;
+  puts_oled(
+    gauge_x - printed_length * get_font_width(gauge_font_size) / 2,
+    GAUGE_LOOK[gauge_index] == GAUGE_NEEDLE
+      ? gauge_y + gauge_label_offset
+      : gauge_y - get_font_height(gauge_font_size) / 2,
+    gauge_font_size,
+    printed_length,
+    gauge_ink
+  );
+}
+
+function handle_gauge_screen() {
+  if (IS_GAUGE_LIVE && ITEMS_KIND[SCREENS_FIRST[screen]] == KIND_INFO) {
+    if (get_gauge_value() != gauge_drawn_value) is_dirty = TRUE;
+  } else {
+    handle_item(SCREENS_FIRST[screen]);
+  }
+}

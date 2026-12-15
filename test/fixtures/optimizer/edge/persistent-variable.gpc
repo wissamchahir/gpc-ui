@@ -1,0 +1,22 @@
+int saved, c, d;
+init {
+  saved = get_pvar(SPVAR_1, 0, 1000, 77);
+  c = saved;
+}
+main {
+  if (event_press(PS5_CROSS)) {
+    c = c + 1;
+    set_pvar(SPVAR_1, c);
+    saved = get_pvar(SPVAR_1, 0, 1000, 77);
+    d = get_pvar(SPVAR_2, 0, 5, 3);
+    set_pvar(SPVAR_2, d + 1);
+  }
+  if (event_press(PS5_CIRCLE)) {
+    set_pvar(SPVAR_1, 5);
+    c = get_pvar(SPVAR_1, 0, 1000, 77);
+    set_pvar(SPVAR_1, 6);
+    saved = c;
+  }
+  set_val(PS5_L2, saved);
+  set_val(PS5_R2, c + d);
+}

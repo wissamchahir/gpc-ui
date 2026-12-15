@@ -1,0 +1,66 @@
+define PROFILES_NAME_INSET = 3;
+define PROFILES_MARKER_INSET = 10;
+
+const string ACTIVE_PROFILE_MARKER = "*";
+int profile_return_screen;
+
+function enter_profiles_screen() {
+  if (SCREENS_KIND[screen] == SCREEN_PROFILES) cursor = profile;
+}
+
+function draw_profiles_screen() {
+  first_visible_row = PROFILE_COUNT > get_visible_rows()
+    ? max(0, cursor + 1 - get_visible_rows())
+    : 0;
+  for (
+    scratch_second = 0;
+    scratch_second < min(PROFILE_COUNT, get_visible_rows());
+    scratch_second++
+  ) {
+    scratch_first = get_content_y() + scratch_second * get_row_pitch();
+    if (first_visible_row + scratch_second == cursor)
+      rect_oled(
+        get_content_x(),
+        scratch_first,
+        get_content_width(),
+        get_row_height(),
+        TRUE,
+        !get_paper()
+      );
+    print(
+      get_content_x() + PROFILES_NAME_INSET,
+      scratch_first + 1,
+      OLED_FONT_SMALL,
+      get_paper() ^ (first_visible_row + scratch_second != cursor),
+      addr(PROFILE_NAME[first_visible_row + scratch_second])
+    );
+    if (first_visible_row + scratch_second == profile)
+      print(
+        get_content_x() + get_content_width() - PROFILES_MARKER_INSET,
+        scratch_first + 1,
+        OLED_FONT_SMALL,
+        get_paper() ^ (first_visible_row + scratch_second != cursor),
+        addr(ACTIVE_PROFILE_MARKER)
+      );
+  }
+}
+
+function handle_profiles_screen() {
+  wrap_cursor(PROFILE_COUNT);
+  if (event_press(BUTTON_SELECT) || event_press(BUTTON_RESET)) {
+    if (cursor != profile) switch_profile(cursor + PROFILE_COUNT - profile);
+    if (event_press(BUTTON_RESET) && PROFILE_EDIT[screen]) {
+      profile_return_screen = screen;
+      screen = PROFILE_EDIT[screen] - 1;
+      first_visible_row = 0;
+      cursor = 0;
+      settle_cursor();
+      is_dirty = TRUE;
+    } else if (PROFILE_AFTER == THEN_BACK) go_back();
+    else if (PROFILE_AFTER == THEN_CLOSE) close_menu();
+    else if (PROFILE_AFTER == THEN_HOME) {
+      go_home();
+      is_dirty = TRUE;
+    }
+  }
+}

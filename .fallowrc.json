@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "entry": [
+    "src/generator/generate/user-code.ts",
+    "src/generator/library/files.ts",
+    "src/generator/menu/controls/device.ts"
+  ],
+  "supportEntry": ["scripts/*.ts", "scripts/write/*.ts"],
+  "usedClassMembers": [
+    "stack",
+    "returnValue",
+    "leds",
+    "lightbar",
+    "ledBlinks",
+    "ledBlinksEndAt",
+    "controller",
+    "slot",
+    "battery",
+    "tick",
+    "checkArguments",
+    "setOutput",
+    "getAdt",
+    "generateRandom",
+    "forEachCombo",
+    "readComboState",
+    "runCombo",
+    "restartCombo",
+    "stopCombo",
+    "suspendCombo",
+    "resumeCombo",
+    "readComboCurrentStep",
+    "readComboTimeLeft",
+    "recordRumble",
+    "buffer",
+    "clear",
+    "drawLine",
+    "drawRectangle",
+    "drawCircle",
+    "drawText",
+    "drawImage"
+  ]
+}

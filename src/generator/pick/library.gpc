@@ -1,0 +1,140 @@
+function get_pick_label_width(item, length) {
+  return get_box_size(
+    ITEMS_LABEL_WIDTH[item],
+    length * get_font_width(SCREENS_LABEL_FONT_SIZE[screen]),
+    ITEMS_LABEL_BORDER[item],
+    ITEMS_LABEL_PADDING[item]
+  );
+}
+function get_pick_label_x(item, length) {
+  return place(
+    get_label_column(item),
+    get_row_content_x(item) + ITEMS_LABEL_SPACING[item],
+    get_row_content_width() - 2 * ITEMS_LABEL_SPACING[item],
+    get_pick_label_width(item, length)
+  ) +
+    ITEMS_LABEL_X[item];
+}
+function get_pick_label_text_x(item, length) {
+  return place(
+    ITEMS_LABEL_ALIGN[item],
+    get_pick_label_x(item, length) + get_label_inset(item),
+    get_pick_label_width(item, length) - 2 * get_label_inset(item),
+    length * get_font_width(SCREENS_LABEL_FONT_SIZE[screen])
+  );
+}
+
+function draw_pick_row(slot) {
+  if (ITEMS_ROW_IS_SHOWN[PICK_ITEM[screen]]) {
+    draw_box(
+      get_row_x(PICK_ITEM[screen]),
+      get_row_y(PICK_ITEM[screen], slot),
+      get_row_width(),
+      get_row_height(),
+      ITEMS_ROW_IS_INVERTED[PICK_ITEM[screen]],
+      SCREENS_ROW_BORDER[screen],
+      get_row_paper(PICK_ITEM[screen])
+    );
+    if (first_visible_row + slot == cursor && ITEMS_HIGHLIGHT_IS_SHOWN[PICK_ITEM[screen]]) {
+      draw_box(
+        get_highlight_x(PICK_ITEM[screen]),
+        get_highlight_y(PICK_ITEM[screen], get_row_y(PICK_ITEM[screen], slot)),
+        get_highlight_width(PICK_ITEM[screen]),
+        get_highlight_height(PICK_ITEM[screen]),
+        ITEMS_HIGHLIGHT_IS_INVERTED[PICK_ITEM[screen]],
+        ITEMS_HIGHLIGHT_BORDER[PICK_ITEM[screen]],
+        get_row_paper(PICK_ITEM[screen]) ^ ITEMS_HIGHLIGHT_IS_INVERTED[PICK_ITEM[screen]]
+      );
+    }
+    if (ITEMS_LABEL_IS_SHOWN[PICK_ITEM[screen]]) {
+      draw_box(
+        get_pick_label_x(
+          PICK_ITEM[screen],
+          OPTION_LENGTH[PICK_OPTION[screen] + first_visible_row + slot]
+        ),
+        get_label_y(PICK_ITEM[screen], get_row_y(PICK_ITEM[screen], slot)),
+        get_pick_label_width(
+          PICK_ITEM[screen],
+          OPTION_LENGTH[PICK_OPTION[screen] + first_visible_row + slot]
+        ),
+        get_label_height(PICK_ITEM[screen]),
+        ITEMS_LABEL_IS_INVERTED[PICK_ITEM[screen]],
+        ITEMS_LABEL_BORDER[PICK_ITEM[screen]],
+        get_text_parent_paper(PICK_ITEM[screen], first_visible_row + slot == cursor) ^
+          ITEMS_LABEL_IS_INVERTED[PICK_ITEM[screen]]
+      );
+      print(
+        get_pick_label_text_x(
+          PICK_ITEM[screen],
+          OPTION_LENGTH[PICK_OPTION[screen] + first_visible_row + slot]
+        ),
+        get_label_text_y(PICK_ITEM[screen], get_row_y(PICK_ITEM[screen], slot)),
+        SCREENS_LABEL_FONT_SIZE[screen],
+        get_label_ink(PICK_ITEM[screen], first_visible_row + slot == cursor),
+        addr(OPTION_TEXT[PICK_OPTION[screen] + first_visible_row + slot])
+      );
+    }
+    if (
+      ITEMS_VALUE_IS_SHOWN[PICK_ITEM[screen]] &&
+      setting[PICK_SETTING[screen]] == first_visible_row + slot
+    ) {
+      draw_value_box(PICK_ITEM[screen], slot, 1);
+      putc_oled(1, ASCII_ASTERISK);
+      puts_oled(
+        get_value_text_x(PICK_ITEM[screen], 1),
+        get_value_text_y(PICK_ITEM[screen], get_row_y(PICK_ITEM[screen], slot)),
+        SCREENS_VALUE_FONT_SIZE[screen],
+        1,
+        get_value_ink(PICK_ITEM[screen], first_visible_row + slot == cursor)
+      );
+    }
+  }
+}
+
+function scroll_pick_screen() {
+  if (cursor < first_visible_row) first_visible_row = cursor;
+  if (cursor >= first_visible_row + get_visible_rows())
+    first_visible_row = cursor - get_visible_rows() + 1;
+}
+
+function draw_pick_screen() {
+  if (SCREENS_LIST_IS_SHOWN[screen]) {
+    draw_box(
+      get_list_x(),
+      get_list_y(),
+      get_list_width(),
+      get_list_height(),
+      SCREENS_LIST_IS_INVERTED[screen],
+      SCREENS_LIST_BORDER[screen],
+      get_list_paper()
+    );
+    for (
+      scratch_second = 0;
+      scratch_second < min(get_visible_rows(), PICK_COUNT[screen]);
+      scratch_second++
+    )
+      draw_pick_row(scratch_second);
+  }
+  if (HAS_LEGEND) draw_legend(SCREENS_FIRST[screen] + cursor);
+  draw_hint(SCREENS_FIRST[screen] + cursor);
+  draw_scrollbar();
+}
+
+function handle_pick_screen() {
+  if (SHOULD_WRAP_LIST) wrap_cursor(PICK_COUNT[screen]);
+  else {
+    if (event_press(BUTTON_DOWN) && cursor + 1 < PICK_COUNT[screen]) {
+      cursor++;
+      is_dirty = TRUE;
+    }
+    if (event_press(BUTTON_UP) && cursor) {
+      cursor--;
+      is_dirty = TRUE;
+    }
+  }
+  if (event_press(BUTTON_SELECT)) {
+    setting[PICK_SETTING[screen]] = cursor;
+    has_changed = TRUE;
+    go_back();
+  }
+}

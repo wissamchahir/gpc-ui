@@ -1,0 +1,26 @@
+int a, b, c;
+main {
+  a = 0;
+  c = get_ival(PS5_LX) / 40;
+  switch (c) {
+    case 1: {
+      a = 5;
+    }
+    case 2: {
+      b = a + 1;
+      set_val(PS5_L2, b);
+      break;
+    }
+    case 3: {
+      a = 9;
+      break;
+    }
+    case -1: {
+      a = 4;
+    }
+    default: {
+      set_val(PS5_L1, a);
+    }
+  }
+  set_val(PS5_RX, a + b);
+}

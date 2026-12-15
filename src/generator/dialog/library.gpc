@@ -1,0 +1,374 @@
+define NO_DIALOG_OPEN_ITEM = 0;
+
+int dialog_open_item;
+int is_dialog_no_selected;
+
+function is_dialog_fullscreen() {
+  return SCREENS_DIALOG_LAYOUT[screen] != DIALOG_LAYOUT_BOX;
+}
+function get_dialog_border() {
+  return SCREENS_DIALOG_LAYOUT[screen] == DIALOG_LAYOUT_SCREEN
+    ? 0
+    : SCREENS_DIALOG_LAYOUT[screen] == DIALOG_LAYOUT_FRAMED_SCREEN
+      ? max(1, SCREENS_DIALOG_BORDER[screen])
+      : SCREENS_DIALOG_BORDER[screen];
+}
+function get_dialog_inset() {
+  return get_dialog_border() + SCREENS_DIALOG_PADDING[screen];
+}
+function get_dialog_paper() {
+  return get_paper() ^ SCREENS_DIALOG_IS_INVERTED[screen];
+}
+function get_question_inset() {
+  return SCREENS_QUESTION_BORDER[screen] + SCREENS_QUESTION_PADDING[screen];
+}
+function get_question_text_width(item) {
+  return QUESTION_LENGTH[ITEMS_QUESTION[item - QUESTION_FIRST]] *
+    get_font_width(SCREENS_QUESTION_FONT_SIZE[screen]);
+}
+function get_question_width(item) {
+  return get_box_size(
+    SCREENS_QUESTION_WIDTH[screen],
+    get_question_text_width(item),
+    SCREENS_QUESTION_BORDER[screen],
+    SCREENS_QUESTION_PADDING[screen]
+  );
+}
+function get_question_height() {
+  return get_box_size(
+    SCREENS_QUESTION_HEIGHT[screen],
+    get_font_height(SCREENS_QUESTION_FONT_SIZE[screen]),
+    SCREENS_QUESTION_BORDER[screen],
+    SCREENS_QUESTION_PADDING[screen]
+  );
+}
+function get_style_border(style, border) {
+  return style == ANSWER_STYLE_BORDER ? max(1, border) : 0;
+}
+function get_answer_border() {
+  return get_style_border(SCREENS_ANSWER_STYLE[screen], SCREENS_ANSWER_BORDER[screen]);
+}
+function get_answer_reserved_border() {
+  return max(
+    get_answer_border(),
+    SCREENS_PICKED_IS_SHOWN[screen] *
+      get_style_border(SCREENS_PICKED_STYLE[screen], SCREENS_PICKED_BORDER[screen])
+  );
+}
+function get_answer_inset() {
+  return get_answer_reserved_border() + SCREENS_ANSWER_PADDING[screen];
+}
+function get_answer_width() {
+  return max(
+    SCREENS_ANSWER_WIDTH[screen],
+    get_box_size(
+      0,
+      ANSWER_CHARACTERS * get_font_width(SCREENS_ANSWER_FONT_SIZE[screen]),
+      get_answer_reserved_border(),
+      SCREENS_ANSWER_PADDING[screen]
+    )
+  );
+}
+function get_answer_height() {
+  return get_box_size(
+    SCREENS_ANSWER_HEIGHT[screen],
+    get_font_height(SCREENS_ANSWER_FONT_SIZE[screen]),
+    get_answer_reserved_border(),
+    SCREENS_ANSWER_PADDING[screen]
+  );
+}
+function is_dialog_answer_stack_vertical() {
+  return SCREENS_ANSWER_LAYOUT[screen] == ANSWER_LAYOUT_STACKED;
+}
+
+function get_dialog_width() {
+  return is_dialog_fullscreen()
+    ? OLED_WIDTH
+    : SCREENS_DIALOG_WIDTH[screen]
+      ? SCREENS_DIALOG_WIDTH[screen]
+      : OLED_WIDTH - 2 * SCREENS_DIALOG_SPACING[screen];
+}
+function get_dialog_height() {
+  return is_dialog_fullscreen()
+    ? OLED_HEIGHT
+    : SCREENS_DIALOG_HEIGHT[screen]
+      ? SCREENS_DIALOG_HEIGHT[screen]
+      : 2 * get_dialog_inset() +
+        get_question_height() +
+        2 * SCREENS_QUESTION_SPACING[screen] +
+        get_answers_height();
+}
+function get_dialog_x() {
+  if (is_dialog_fullscreen()) return 0;
+  return place_column(
+    SCREENS_DIALOG_ANCHOR[screen],
+    SCREENS_DIALOG_SPACING[screen],
+    OLED_WIDTH - 2 * SCREENS_DIALOG_SPACING[screen],
+    get_dialog_width(),
+    SCREENS_DIALOG_X[screen]
+  );
+}
+function get_dialog_placed_y() {
+  if (is_dialog_fullscreen()) return 0;
+  return place_row(
+    SCREENS_DIALOG_ANCHOR[screen],
+    SCREENS_DIALOG_SPACING[screen],
+    OLED_HEIGHT - 2 * SCREENS_DIALOG_SPACING[screen],
+    get_dialog_height(),
+    SCREENS_DIALOG_Y[screen]
+  );
+}
+function get_dialog_top() {
+  return snap_dialog_edge(get_dialog_placed_y(), FALSE);
+}
+function get_dialog_bottom() {
+  return snap_dialog_edge(get_dialog_placed_y() + get_dialog_height(), TRUE);
+}
+function get_dialog_y() {
+  return (get_dialog_top() + get_dialog_bottom() - get_dialog_height()) / 2;
+}
+function snap_dialog_edge(edge, should_round_down) {
+  if (is_dialog_fullscreen() || SCREENS_KIND[screen] != SCREEN_LIST) return edge;
+  if (edge > 0 && edge < get_content_y() && !should_round_down) return 0;
+  if (edge <= get_content_y() || edge >= get_content_y() + get_visible_rows() * get_row_pitch())
+    return edge;
+  return get_content_y() +
+    ((edge - get_content_y()) / get_row_pitch() +
+      (should_round_down && (edge - get_content_y()) % get_row_pitch() != 0)) *
+      get_row_pitch();
+}
+function get_dialog_inner_x() {
+  return get_dialog_x() + get_dialog_inset();
+}
+function get_dialog_inner_y() {
+  return get_dialog_y() + get_dialog_inset();
+}
+function get_dialog_inner_width() {
+  return get_dialog_width() - 2 * get_dialog_inset();
+}
+function get_dialog_inner_height() {
+  return get_dialog_height() - 2 * get_dialog_inset();
+}
+
+function get_question_x(item) {
+  return place(
+    SCREENS_QUESTION_WIDTH[screen]
+      ? SCREENS_QUESTION_ANCHOR[screen] % ANCHOR_COLUMNS
+      : SCREENS_QUESTION_ALIGN[screen],
+    get_dialog_inner_x() + SCREENS_QUESTION_SPACING[screen],
+    get_dialog_inner_width() - 2 * SCREENS_QUESTION_SPACING[screen],
+    get_question_width(item)
+  ) +
+    SCREENS_QUESTION_X[screen];
+}
+function get_question_y() {
+  return place_row(
+    SCREENS_QUESTION_ANCHOR[screen],
+    get_dialog_inner_y() + SCREENS_QUESTION_SPACING[screen],
+    get_dialog_inner_height() - get_answers_height() - 2 * SCREENS_QUESTION_SPACING[screen],
+    get_question_height(),
+    SCREENS_QUESTION_Y[screen]
+  );
+}
+function get_question_paper() {
+  return get_dialog_paper() ^ SCREENS_QUESTION_IS_INVERTED[screen];
+}
+
+function get_answers_width() {
+  return is_dialog_answer_stack_vertical()
+    ? get_answer_width()
+    : 2 * get_answer_width() + SCREENS_ANSWER_SPACING[screen];
+}
+function get_answers_height() {
+  return is_dialog_answer_stack_vertical()
+    ? 2 * get_answer_height() + SCREENS_ANSWER_SPACING[screen]
+    : get_answer_height();
+}
+function get_answers_x() {
+  return place_column(
+    SCREENS_ANSWER_ANCHOR[screen],
+    get_dialog_inner_x(),
+    get_dialog_inner_width(),
+    get_answers_width(),
+    SCREENS_ANSWER_X[screen]
+  );
+}
+function get_answers_y() {
+  return place_row(
+    SCREENS_ANSWER_ANCHOR[screen],
+    get_dialog_inner_y() + get_question_height() + 2 * SCREENS_QUESTION_SPACING[screen],
+    get_dialog_inner_height() - get_question_height() - 2 * SCREENS_QUESTION_SPACING[screen],
+    get_answers_height(),
+    SCREENS_ANSWER_Y[screen]
+  );
+}
+function get_answer_paper() {
+  return get_dialog_paper() ^ (SCREENS_ANSWER_STYLE[screen] == ANSWER_STYLE_FILLED);
+}
+function get_picked_paper() {
+  return get_dialog_paper() ^ (SCREENS_PICKED_STYLE[screen] == ANSWER_STYLE_FILLED);
+}
+function get_picked_width() {
+  return SCREENS_PICKED_WIDTH[screen]
+    ? SCREENS_PICKED_WIDTH[screen]
+    : get_answer_width() - 2 * SCREENS_PICKED_SPACING[screen];
+}
+function get_picked_height() {
+  return SCREENS_PICKED_HEIGHT[screen]
+    ? SCREENS_PICKED_HEIGHT[screen]
+    : get_answer_height() - 2 * SCREENS_PICKED_SPACING[screen];
+}
+
+function is_picked_covering_answer() {
+  return !SCREENS_PICKED_SPACING[screen] &&
+    !SCREENS_PICKED_WIDTH[screen] &&
+    !SCREENS_PICKED_HEIGHT[screen] &&
+    !SCREENS_PICKED_X[screen] &&
+    !SCREENS_PICKED_Y[screen];
+}
+
+function draw_answer(x, y, is_picked, index) {
+  if (!is_picked || !SCREENS_PICKED_IS_SHOWN[screen] || !is_picked_covering_answer())
+    draw_box(
+      x,
+      y,
+      get_answer_width(),
+      get_answer_height(),
+      TRUE,
+      get_answer_border(),
+      get_answer_paper()
+    );
+  if (is_picked && SCREENS_PICKED_IS_SHOWN[screen])
+    draw_box(
+      place_column(
+        SCREENS_PICKED_ANCHOR[screen],
+        x + SCREENS_PICKED_SPACING[screen],
+        get_answer_width() - 2 * SCREENS_PICKED_SPACING[screen],
+        get_picked_width(),
+        SCREENS_PICKED_X[screen]
+      ),
+      place_row(
+        SCREENS_PICKED_ANCHOR[screen],
+        y + SCREENS_PICKED_SPACING[screen],
+        get_answer_height() - 2 * SCREENS_PICKED_SPACING[screen],
+        get_picked_height(),
+        SCREENS_PICKED_Y[screen]
+      ),
+      get_picked_width(),
+      get_picked_height(),
+      TRUE,
+      get_style_border(SCREENS_PICKED_STYLE[screen], SCREENS_PICKED_BORDER[screen]),
+      get_picked_paper()
+    );
+  print(
+    place(
+      SCREENS_ANSWER_ALIGN[screen],
+      x + get_answer_inset(),
+      get_answer_width() - 2 * get_answer_inset(),
+      ANSWER_LENGTH[index] * get_font_width(SCREENS_ANSWER_FONT_SIZE[screen])
+    ),
+    place(
+      ALIGN_CENTER,
+      y + get_answer_inset(),
+      get_answer_height() - 2 * get_answer_inset(),
+      get_font_height(SCREENS_ANSWER_FONT_SIZE[screen])
+    ),
+    SCREENS_ANSWER_FONT_SIZE[screen],
+    is_picked && SCREENS_PICKED_IS_SHOWN[screen] ? !get_picked_paper() : !get_answer_paper(),
+    addr(ANSWER_TEXT[index])
+  );
+}
+
+function draw_dialog() {
+  if (dialog_open_item) draw_dialog_item(dialog_open_item - 1);
+}
+
+function draw_dialog_item(item) {
+  draw_box(
+    get_dialog_x(),
+    get_dialog_top(),
+    get_dialog_width(),
+    get_dialog_bottom() - get_dialog_top(),
+    SCREENS_DIALOG_BACKGROUND[screen] ||
+      SCREENS_DIALOG_IS_INVERTED[screen] ||
+      is_dialog_fullscreen(),
+    get_dialog_border(),
+    get_dialog_paper()
+  );
+  if (SCREENS_QUESTION_IS_SHOWN[screen]) {
+    draw_box(
+      get_question_x(item),
+      get_question_y(),
+      get_question_width(item),
+      get_question_height(),
+      SCREENS_QUESTION_IS_INVERTED[screen],
+      SCREENS_QUESTION_BORDER[screen],
+      get_question_paper()
+    );
+    print(
+      place(
+        SCREENS_QUESTION_ALIGN[screen],
+        get_question_x(item) + get_question_inset(),
+        get_question_width(item) - 2 * get_question_inset(),
+        get_question_text_width(item)
+      ),
+      place(
+        ALIGN_CENTER,
+        get_question_y() + get_question_inset(),
+        get_question_height() - 2 * get_question_inset(),
+        get_font_height(SCREENS_QUESTION_FONT_SIZE[screen])
+      ),
+      SCREENS_QUESTION_FONT_SIZE[screen],
+      !get_question_paper(),
+      addr(QUESTION_TEXT[ITEMS_QUESTION[item - QUESTION_FIRST]])
+    );
+  }
+  if (SCREENS_ANSWER_IS_SHOWN[screen]) {
+    draw_answer(get_answers_x(), get_answers_y(), !is_dialog_no_selected, 0);
+    draw_answer(
+      is_dialog_answer_stack_vertical()
+        ? get_answers_x()
+        : get_answers_x() + get_answer_width() + SCREENS_ANSWER_SPACING[screen],
+      is_dialog_answer_stack_vertical()
+        ? get_answers_y() + get_answer_height() + SCREENS_ANSWER_SPACING[screen]
+        : get_answers_y(),
+      is_dialog_no_selected,
+      1
+    );
+  }
+}
+
+function has_dialog_question(item) {
+  return ITEMS_ASKS[item] && SCREENS_DIALOG_IS_SHOWN[screen];
+}
+function cancel_dialog() {
+  dialog_open_item = NO_DIALOG_OPEN_ITEM;
+}
+function is_dialog_showing() {
+  return dialog_open_item;
+}
+
+function open_dialog(item) {
+  dialog_open_item = item + 1;
+  is_dialog_no_selected = SCREENS_DIALOG_START[screen] == DIALOG_START_NO;
+  is_dirty = TRUE;
+}
+
+function handle_dialog() {
+  if (event_press(BUTTON_BACK)) {
+    dialog_open_item = NO_DIALOG_OPEN_ITEM;
+    is_dirty = TRUE;
+  } else if (event_press(BUTTON_SELECT)) {
+    if (!is_dialog_no_selected) perform_action(dialog_open_item - 1);
+    dialog_open_item = NO_DIALOG_OPEN_ITEM;
+    is_dirty = is_menu_open;
+  } else if (
+    event_press(BUTTON_VALUE_LEFT) ||
+    event_press(BUTTON_VALUE_RIGHT) ||
+    (is_dialog_answer_stack_vertical() && (event_press(BUTTON_UP) || event_press(BUTTON_DOWN)))
+  ) {
+    if (SCREENS_DIALOG_SHOULD_WRAP[screen]) is_dialog_no_selected = !is_dialog_no_selected;
+    else is_dialog_no_selected = event_press(BUTTON_VALUE_RIGHT) || event_press(BUTTON_DOWN);
+    is_dirty = TRUE;
+  }
+}

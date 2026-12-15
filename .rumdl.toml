@@ -1,0 +1,14 @@
+[global]
+exclude = [".agents", ".claude", "vendor", "**/dist", "**/node_modules"]
+respect_gitignore = true
+
+[MD013]
+reflow = true
+reflow-mode = "sentence-per-line"
+line-length = 0
+
+[MD024]
+siblings_only = true
+
+[per-file-ignores]
+"{.github,src,test,types,vendor}/**/*.md" = ["MD013"]

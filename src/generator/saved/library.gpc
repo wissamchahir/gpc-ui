@@ -1,0 +1,46 @@
+define SAVED_FIRST_LINE = 0;
+define SAVED_SECOND_LINE = 1;
+
+function draw_saved_icon(x, y, icon_kind) {
+  if (icon_kind == MESSAGE_ICON_WARNING) {
+    line_oled(x + 8, y, x, y + 14, 1, OLED_WHITE);
+    line_oled(x, y + 14, x + 15, y + 14, 1, OLED_WHITE);
+    line_oled(x + 15, y + 14, x + 8, y, 1, OLED_WHITE);
+    rect_oled(x + 7, y + 5, 2, 5, TRUE, OLED_WHITE);
+    rect_oled(x + 7, y + 11, 2, 2, TRUE, OLED_WHITE);
+    return;
+  }
+  circle_oled(x + 8, y + 8, 7, FALSE, OLED_WHITE);
+  if (icon_kind == MESSAGE_ICON_TICK) {
+    line_oled(x + 4, y + 8, x + 7, y + 11, 1, OLED_WHITE);
+    line_oled(x + 7, y + 11, x + 12, y + 5, 1, OLED_WHITE);
+    line_oled(x + 4, y + 9, x + 7, y + 12, 1, OLED_WHITE);
+    line_oled(x + 7, y + 12, x + 12, y + 6, 1, OLED_WHITE);
+  }
+  if (icon_kind == MESSAGE_ICON_CROSS) {
+    line_oled(x + 5, y + 5, x + 11, y + 11, 1, OLED_WHITE);
+    line_oled(x + 11, y + 5, x + 5, y + 11, 1, OLED_WHITE);
+    line_oled(x + 6, y + 5, x + 11, y + 10, 1, OLED_WHITE);
+    line_oled(x + 10, y + 5, x + 5, y + 10, 1, OLED_WHITE);
+  }
+  if (icon_kind == MESSAGE_ICON_INFO) {
+    rect_oled(x + 7, y + 4, 2, 2, TRUE, OLED_WHITE);
+    rect_oled(x + 7, y + 7, 2, 5, TRUE, OLED_WHITE);
+  }
+}
+
+function draw_saved_message() {
+  cls_oled(OLED_BLACK);
+  if (SAVED_ICON >= MESSAGE_ICON_TICK) draw_saved_icon(SAVED_ICON_X, SAVED_ICON_Y, SAVED_ICON);
+  print(SAVED_X, SAVED_Y, SAVED_FONT_SIZE, OLED_WHITE, addr(SAVED_LINES[SAVED_FIRST_LINE]));
+  if (IS_SAVED_WRAPPED)
+    print(
+      SAVED_SECOND_LINE_X,
+      SAVED_SECOND_LINE_Y,
+      SAVED_FONT_SIZE,
+      OLED_WHITE,
+      addr(SAVED_LINES[SAVED_SECOND_LINE])
+    );
+  if (HAS_SAVED_FRAME) rect_oled(0, 0, OLED_WIDTH, OLED_HEIGHT, FALSE, OLED_WHITE);
+  draw_frame();
+}

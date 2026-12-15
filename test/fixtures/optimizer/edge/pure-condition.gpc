@@ -1,0 +1,134 @@
+define CLOSE_ONLY = 0;
+define HAS_SINGLE_SCREEN = 0;
+define HAS_INFO = 0;
+define HAS_BIG_VALUES = 0;
+
+const uint8 ITEMS_SPAN[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+define HIDE_REMOVE = 0;
+define HIDE_PLACEHOLDER = 0;
+define HAS_SKIPPED_ITEMS = 0;
+define HAS_TRAILING_ROWS = 0;
+
+const uint8 SCREENS_SELECTABLE[] = { 3, 7, 3 };
+
+define SHOULD_WRAP_LIST = 0;
+define CAN_MOVE_LIST_CURSOR = 1;
+define KIND_SPACE = 17;
+define IS_SAVING_ENABLED = 0;
+
+const uint8 SCREENS_FIRST[] = { 0, 3, 10 };
+const uint8 SCREENS_COUNT[] = { 3, 7, 3 };
+const uint8 SCREENS_FRAME_IS_SHOWN[] = { 1, 1, 1 };
+const uint8 SCREENS_LIST_IS_SHOWN[] = { 1, 1, 1 };
+const uint8 ITEMS_ROW_IS_SHOWN[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+const uint8 ITEMS_HIGHLIGHT_IS_SHOWN[] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+const uint8 ITEMS_KIND[] = { 0, 2, 2, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19 };
+
+define CLOSE_MILLISECONDS = 0;
+define SCREEN_LIST = 0;
+
+const uint8 SCREENS_KIND[] = { 0, 0, 0 };
+
+define EVENT_EDGE = 3;
+define CLOSE_GIVEN = 0;
+
+int is_menu_open;
+int dirty;
+int screen;
+int cursor;
+int k;
+
+function get_visible_rows() {}
+
+function is_enabled(item) {}
+
+function get_first_row() {}
+
+function is_selected(item, slot) {
+  return HIDE_REMOVE
+    ? item == SCREENS_FIRST[screen] + cursor
+    : HAS_SINGLE_SCREEN ? item == cursor : get_first_row() + slot == cursor;
+}
+
+function draw_row_frame(item, slot) {
+  if (is_selected(item, slot) && ITEMS_HIGHLIGHT_IS_SHOWN[item]) {}
+}
+
+function draw_row(item, slot) {
+  if (HIDE_PLACEHOLDER && !is_enabled(item)) {} else if (
+    ITEMS_ROW_IS_SHOWN[item] &&
+    !(HAS_BIG_VALUES &&
+      (ITEMS_KIND[item] == KIND_SPACE ||
+        ITEMS_SPAN[item] && slot + ITEMS_SPAN[item] > get_visible_rows()))
+  ) {
+    draw_row_frame(item, slot);
+  }
+}
+
+function draw_menu() {
+  if (SCREENS_FRAME_IS_SHOWN[screen]) {
+    if (SCREENS_KIND[screen] == SCREEN_LIST) {
+      if (SCREENS_LIST_IS_SHOWN[screen]) {
+        if (HIDE_REMOVE) {} else {
+          for (k = 0; k < min(get_visible_rows(), SCREENS_COUNT[screen] - get_first_row()); k++) {
+            draw_row(SCREENS_FIRST[screen] + get_first_row() + k, k);
+          }
+        }
+      }
+    } else {}
+  }
+}
+
+function refresh_screen() {
+  if (HAS_INFO ? is_menu_open : dirty) {
+    draw_menu();
+  }
+}
+
+function should_close_for_idle() {}
+
+main {
+  if (is_start_showing() && !(get_ival(PS5_L2) && event_press(PS5_OPTIONS))) {} else if (
+    !is_menu_open
+  ) {
+    if (get_ival(PS5_L2) && event_press(PS5_OPTIONS)) {
+      is_menu_open = TRUE;
+    } else {}
+  } else {
+    if (
+      CLOSE_MILLISECONDS && should_close_for_idle() ||
+      (CLOSE_MILLISECONDS || IS_SAVING_ENABLED || CLOSE_GIVEN) && event_press(PS5_OPTIONS) ||
+      HAS_SINGLE_SCREEN &&
+        !CLOSE_ONLY &&
+        !is_dialog_showing() &&
+        !is_message_blocking() &&
+        event_press(PS5_CIRCLE)
+    ) {} else if (is_dialog_showing()) {} else if (is_message_blocking()) {} else if (
+      (!HAS_SINGLE_SCREEN || CLOSE_ONLY) && event_press(PS5_CIRCLE) ||
+      CLOSE_ONLY && event_press(PS5_CROSS)
+    ) {} else if (SCREENS_KIND[screen] != SCREEN_LIST) {} else if (!CLOSE_ONLY) {
+      if (HAS_SKIPPED_ITEMS) {} else if (CAN_MOVE_LIST_CURSOR && SHOULD_WRAP_LIST) {} else if (
+        CAN_MOVE_LIST_CURSOR
+      ) {
+        if (
+          event_press(PS5_DOWN) &&
+          cursor + 1 < (HAS_TRAILING_ROWS ? SCREENS_SELECTABLE[screen] : SCREENS_COUNT[screen])
+        ) {
+          dirty = TRUE;
+        } else if (event_press(PS5_DOWN)) {
+          effect_on(EVENT_EDGE);
+        }
+      }
+    }
+    refresh_screen();
+  }
+}
+
+function is_dialog_showing() {}
+
+function is_message_blocking() {}
+
+function is_start_showing() {}
+
+function effect_on(event) {}

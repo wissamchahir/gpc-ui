@@ -1,0 +1,261 @@
+define NO_MESSAGE_ITEM = -1;
+
+int message_text_index;
+int message_milliseconds_left;
+int message_item = NO_MESSAGE_ITEM;
+
+function get_message_border() {
+  return SCREENS_MESSAGE_STYLE[screen] == MESSAGE_STYLE_BORDER
+    ? max(1, SCREENS_MESSAGE_BORDER[screen])
+    : 0;
+}
+function get_message_inset() {
+  return get_message_border() + SCREENS_MESSAGE_PADDING[screen];
+}
+function get_message_paper() {
+  return get_paper() ^ (SCREENS_MESSAGE_STYLE[screen] == MESSAGE_STYLE_FILLED);
+}
+function has_message_value() {
+  return MESSAGE_VALUE && (!MESSAGE_TEXTS || message_item >= 0);
+}
+function get_message_width() {
+  return SCREENS_MESSAGE_WIDTH[screen]
+    ? SCREENS_MESSAGE_WIDTH[screen]
+    : min(
+      OLED_WIDTH - 2 * SCREENS_MESSAGE_SPACING[screen],
+      (has_message_value() ? MESSAGE_VALUE_CHARACTERS : MESSAGE_LENGTH[message_text_index]) *
+        get_font_width(SCREENS_MESSAGE_FONT_SIZE[screen]) +
+        2 * get_message_inset()
+    );
+}
+function get_message_line_count() {
+  return has_message_value() ? 2 : 1;
+}
+function get_message_box_height() {
+  return get_box_size(
+    SCREENS_MESSAGE_HEIGHT[screen],
+    get_message_line_count() * get_font_height(SCREENS_MESSAGE_FONT_SIZE[screen]),
+    get_message_border(),
+    SCREENS_MESSAGE_PADDING[screen]
+  );
+}
+function get_message_x() {
+  return place_column(
+    SCREENS_MESSAGE_ANCHOR[screen],
+    SCREENS_MESSAGE_SPACING[screen],
+    OLED_WIDTH - 2 * SCREENS_MESSAGE_SPACING[screen],
+    get_message_width(),
+    SCREENS_MESSAGE_X[screen]
+  );
+}
+function get_message_placed_y() {
+  return place_row(
+    SCREENS_MESSAGE_ANCHOR[screen],
+    SCREENS_MESSAGE_SPACING[screen],
+    OLED_HEIGHT - 2 * SCREENS_MESSAGE_SPACING[screen],
+    get_message_box_height(),
+    SCREENS_MESSAGE_Y[screen]
+  );
+}
+function snap_message_row_edge(edge, rounding) {
+  if (
+    !is_menu_open ||
+    SCREENS_KIND[screen] != SCREEN_LIST ||
+    get_message_box_height() > get_row_pitch() ||
+    edge <= get_content_y() ||
+    edge >= get_content_y() + get_visible_rows() * get_row_pitch()
+  )
+    return edge;
+  return get_content_y() + (edge - get_content_y() + rounding) / get_row_pitch() * get_row_pitch();
+}
+function get_message_y() {
+  return snap_message_row_edge(
+    get_message_placed_y(),
+    SCREENS_MESSAGE_ANCHOR[screen] / ANCHOR_COLUMNS == ALIGN_END ? 0 : get_row_pitch() / 2
+  );
+}
+function get_message_height() {
+  return (SCREENS_MESSAGE_ANCHOR[screen] / ANCHOR_COLUMNS == ALIGN_END
+    ? get_message_placed_y() + get_message_box_height()
+    : snap_message_row_edge(get_message_y() + get_message_box_height(), get_row_pitch() - 1)) -
+    get_message_y();
+}
+function is_message_covering_screen() {
+  return get_message_width() >= OLED_WIDTH && get_message_height() >= OLED_HEIGHT;
+}
+
+function show_message(index) {
+  if (SCREENS_MESSAGE_IS_SHOWN[screen]) {
+    message_text_index = index;
+    if (MESSAGE_VALUE) message_item = NO_MESSAGE_ITEM;
+    message_milliseconds_left = SAVED_TIME && index == MESSAGE_SAVED && SAVED_TOAST
+      ? SAVED_TIME
+      : SCREENS_MESSAGE_DURATION[screen];
+  }
+}
+
+function show_message_value(item) {
+  if (SCREENS_MESSAGE_IS_SHOWN[screen]) {
+    message_item = item;
+    message_milliseconds_left = SCREENS_MESSAGE_DURATION[screen];
+  }
+}
+
+function show_value(slot) {
+  for (scratch_third = 0; scratch_third < ITEM_COUNT; scratch_third++)
+    if (ITEMS_KIND[scratch_third] <= KIND_CHOICE && get_setting_index(scratch_third) == slot)
+      show_message_value(scratch_third);
+}
+
+function tick_message() {
+  if (message_milliseconds_left > 0) {
+    message_milliseconds_left = message_milliseconds_left - get_rtime();
+    if (message_milliseconds_left <= 0) {
+      message_milliseconds_left = 0;
+      if ((SAVED_TOAST || MESSAGE_VALUE) && !HAS_STATUS && !is_menu_open) cls_oled(OLED_BLACK);
+      is_dirty = TRUE;
+    }
+  }
+}
+
+function is_saved_message_covering() {
+  return SAVED_SCREEN && message_text_index == MESSAGE_SAVED && !has_message_value();
+}
+function is_message_blocking() {
+  return message_milliseconds_left > 0 &&
+    (is_saved_message_covering() || is_message_covering_screen());
+}
+
+function handle_message() {
+  if (
+    event_press(BUTTON_SELECT) ||
+    event_press(BUTTON_BACK) ||
+    event_press(BUTTON_UP) ||
+    event_press(BUTTON_DOWN) ||
+    event_press(BUTTON_VALUE_LEFT) ||
+    event_press(BUTTON_VALUE_RIGHT)
+  ) {
+    message_milliseconds_left = 0;
+    is_dirty = TRUE;
+  }
+}
+
+function get_message_line_x(length) {
+  return max(
+    get_message_x() + get_message_inset(),
+    place(
+      SCREENS_MESSAGE_ALIGN[screen],
+      get_message_x() + get_message_inset(),
+      get_message_width() - 2 * get_message_inset(),
+      length * get_font_width(SCREENS_MESSAGE_FONT_SIZE[screen])
+    )
+  );
+}
+
+function draw_message_value(item) {
+  print(
+    get_message_line_x(
+      FULL_LABELS && ITEMS_FULL_LENGTH[item] ? ITEMS_FULL_LENGTH[item] : ITEMS_LABEL_LENGTH[item]
+    ),
+    get_message_y() + get_message_inset(),
+    SCREENS_MESSAGE_FONT_SIZE[screen],
+    !get_message_paper(),
+    FULL_LABELS && ITEMS_FULL_LENGTH[item] ? addr(ITEMS_FULL[item]) : addr(ITEMS_LABEL[item])
+  );
+  scratch_first =
+    get_message_y() + get_message_inset() + get_font_height(SCREENS_MESSAGE_FONT_SIZE[screen]);
+  if (ITEMS_KIND[item] == KIND_SWITCH) {
+    print(
+      setting[get_setting_index(item)] ? get_message_line_x(2) : get_message_line_x(3),
+      scratch_first,
+      SCREENS_MESSAGE_FONT_SIZE[screen],
+      !get_message_paper(),
+      setting[get_setting_index(item)] ? addr(TEXT_ON) : addr(TEXT_OFF)
+    );
+  } else if (ITEMS_KIND[item] == KIND_CHOICE) {
+    printed_length = OPTION_LENGTH[ITEMS_OPTION[item] + setting[get_setting_index(item)]];
+    print(
+      get_message_line_x(printed_length),
+      scratch_first,
+      SCREENS_MESSAGE_FONT_SIZE[screen],
+      !get_message_paper(),
+      addr(OPTION_TEXT[ITEMS_OPTION[item] + setting[get_setting_index(item)]])
+    );
+  } else if (
+    ITEMS_KIND[item] == KIND_PROFILE || (HAS_PROFILES && ITEMS_KIND[item] == KIND_SUBMENU)
+  ) {
+    printed_length = PROFILE_LENGTH[profile];
+    print(
+      get_message_line_x(printed_length),
+      scratch_first,
+      SCREENS_MESSAGE_FONT_SIZE[screen],
+      !get_message_paper(),
+      addr(PROFILE_NAME[profile])
+    );
+  } else {
+    if (HAS_FORMATTED_VALUES) format_number(item, setting[get_setting_index(item)]);
+    else {
+      printed_length = 0;
+      append_digits(setting[get_setting_index(item)]);
+    }
+    puts_oled(
+      get_message_line_x(printed_length),
+      scratch_first,
+      SCREENS_MESSAGE_FONT_SIZE[screen],
+      printed_length,
+      !get_message_paper()
+    );
+  }
+}
+
+function draw_message() {
+  if (message_milliseconds_left > 0) {
+    if (is_saved_message_covering()) {
+      draw_saved_message();
+      return;
+    }
+    draw_box(
+      get_message_x(),
+      get_message_y(),
+      get_message_width(),
+      get_message_height(),
+      SCREENS_MESSAGE_BACKGROUND[screen] || SCREENS_MESSAGE_STYLE[screen] == MESSAGE_STYLE_FILLED,
+      get_message_border(),
+      get_message_paper()
+    );
+    if (has_message_value()) {
+      draw_message_value(message_item);
+      if (SCREENS_MESSAGE_WIDTH[screen] && get_message_x() + get_message_width() < OLED_WIDTH) {
+        rect_oled(
+          get_message_x() + get_message_width(),
+          get_message_y(),
+          OLED_WIDTH - get_message_x() - get_message_width(),
+          get_message_height(),
+          TRUE,
+          get_paper()
+        );
+        draw_box(
+          get_message_x(),
+          get_message_y(),
+          get_message_width(),
+          get_message_height(),
+          FALSE,
+          get_message_border(),
+          get_message_paper()
+        );
+      }
+    } else
+      print(
+        get_message_line_x(MESSAGE_LENGTH[message_text_index]),
+        place(
+          ALIGN_CENTER,
+          get_message_y() + get_message_inset(),
+          get_message_height() - 2 * get_message_inset(),
+          get_font_height(SCREENS_MESSAGE_FONT_SIZE[screen])
+        ),
+        SCREENS_MESSAGE_FONT_SIZE[screen],
+        !get_message_paper(),
+        addr(MESSAGE_TEXT[message_text_index])
+      );
+  }
+}

@@ -1,0 +1,143 @@
+function get_tile_inset() {
+  return SCREENS_TILES_BORDER[screen] + SCREENS_TILES_PADDING[screen];
+}
+function get_tile_column_count() {
+  return min(
+    SCREENS_TILES_COLUMNS[screen],
+    (HAS_SPANS ? SCREENS_TILE_SLOTS[screen] : SCREENS_COUNT[screen])
+  );
+}
+function get_tile_base_width() {
+  return (get_body_width() - (get_tile_column_count() - 1) * SCREENS_TILES_SPACING[screen]) /
+    get_tile_column_count();
+}
+function get_tile_label_height() {
+  return SCREENS_LABELS_IS_SHOWN[screen]
+    ? get_font_height(SCREENS_LABELS_FONT_SIZE[screen]) + SCREENS_LABELS_SPACING[screen]
+    : 0;
+}
+function get_tile_height() {
+  return 2 * get_tile_inset() +
+    get_tile_label_height() +
+    get_font_height(SCREENS_TILES_FONT_SIZE[screen]);
+}
+function get_tile_visible_row_count() {
+  return max(
+    1,
+    (get_body_height() + SCREENS_TILES_SPACING[screen]) /
+      (get_tile_height() + SCREENS_TILES_SPACING[screen])
+  );
+}
+function get_tile_row_count() {
+  return ((HAS_SPANS ? SCREENS_TILE_SLOTS[screen] : SCREENS_COUNT[screen]) +
+    get_tile_column_count() -
+    1) /
+    get_tile_column_count();
+}
+function get_tile_x(slot) {
+  return get_body_x() +
+    slot % get_tile_column_count() * (get_tile_base_width() + SCREENS_TILES_SPACING[screen]);
+}
+function get_tile_y(slot) {
+  return place(
+    ALIGN_CENTER,
+    get_body_y(),
+    get_body_height(),
+    min(get_tile_visible_row_count(), get_tile_row_count()) *
+      (get_tile_height() + SCREENS_TILES_SPACING[screen]) -
+      SCREENS_TILES_SPACING[screen]
+  ) +
+    slot / get_tile_column_count() * (get_tile_height() + SCREENS_TILES_SPACING[screen]);
+}
+function get_tile_paper() {
+  return get_paper() ^ SCREENS_TILES_IS_INVERTED[screen];
+}
+
+function get_tile_width(tile) {
+  return HAS_SPANS
+    ? CELL_SPAN[tile] * get_tile_base_width() +
+      (CELL_SPAN[tile] - 1) * SCREENS_TILES_SPACING[screen]
+    : get_tile_base_width();
+}
+
+function draw_dashboard_tile(tile, slot) {
+  draw_box(
+    get_tile_x(slot),
+    get_tile_y(slot),
+    get_tile_width(tile),
+    get_tile_height(),
+    SCREENS_TILES_IS_INVERTED[screen],
+    SCREENS_TILES_BORDER[screen],
+    get_tile_paper()
+  );
+  if (SCREENS_LABELS_IS_SHOWN[screen])
+    print(
+      place(
+        SCREENS_LABELS_ALIGN[screen],
+        get_tile_x(slot) + get_tile_inset(),
+        get_tile_width(tile) - 2 * get_tile_inset(),
+        CELL_LENGTH[tile] * get_font_width(SCREENS_LABELS_FONT_SIZE[screen])
+      ),
+      get_tile_y(slot) + get_tile_inset(),
+      SCREENS_LABELS_FONT_SIZE[screen],
+      !get_tile_paper(),
+      addr(CELL_TEXT[tile])
+    );
+  if (CELL_LIVE[tile])
+    draw_live_value(
+      tile,
+      get_tile_x(slot) + get_tile_inset(),
+      get_tile_y(slot) + get_tile_inset() + get_tile_label_height(),
+      get_tile_width(tile) - 2 * get_tile_inset(),
+      SCREENS_TILES_ALIGN[screen],
+      SCREENS_TILES_FONT_SIZE[screen],
+      !get_tile_paper()
+    );
+  else
+    draw_panel_value(
+      CELL_ITEM[tile] - 1,
+      get_tile_x(slot) + get_tile_inset(),
+      get_tile_y(slot) + get_tile_inset() + get_tile_label_height(),
+      get_tile_width(tile) - 2 * get_tile_inset(),
+      SCREENS_TILES_ALIGN[screen],
+      SCREENS_TILES_FONT_SIZE[screen],
+      !get_tile_paper()
+    );
+}
+
+function draw_dashboard_screen() {
+  if (HAS_SPANS) {
+    for (
+      scratch_second = SCREENS_TABLE_FIRST[screen];
+      scratch_second < SCREENS_TABLE_FIRST[screen] + SCREENS_COUNT[screen];
+      scratch_second++
+    ) {
+      if (
+        CELL_POSITION[scratch_second] >= first_visible_row * get_tile_column_count() &&
+        CELL_POSITION[scratch_second] <
+          (first_visible_row + get_tile_visible_row_count()) * get_tile_column_count()
+      )
+        draw_dashboard_tile(
+          scratch_second,
+          CELL_POSITION[scratch_second] - first_visible_row * get_tile_column_count()
+        );
+    }
+  } else
+    for (
+      scratch_second = first_visible_row * get_tile_column_count();
+      scratch_second <
+        min(
+          SCREENS_COUNT[screen],
+          (first_visible_row + get_tile_visible_row_count()) * get_tile_column_count()
+        );
+      scratch_second++
+    )
+      draw_dashboard_tile(
+        SCREENS_TABLE_FIRST[screen] + scratch_second,
+        scratch_second - first_visible_row * get_tile_column_count()
+      );
+}
+
+function handle_dashboard_screen() {
+  scroll_list(get_tile_visible_row_count(), get_tile_row_count());
+}

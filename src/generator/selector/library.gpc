@@ -1,0 +1,239 @@
+define NO_SELECTOR_NEIGHBOR_ITEM = -1;
+
+int selector_item;
+int selector_x;
+int selector_y;
+int selector_width;
+int selector_height;
+int selector_arrow_height;
+int selector_font_size;
+int selector_padding;
+int selector_block_height;
+int selector_block_y;
+int selector_scratch;
+int selector_arrow_row;
+int selector_previous_index;
+int selector_next_index;
+int selector_previous_item;
+int selector_next_item;
+
+function has_selector_value(item) {
+  return ITEMS_KIND[item] == KIND_SWITCH ||
+    ITEMS_KIND[item] == KIND_CHOICE ||
+    ITEMS_KIND[item] == KIND_NUMBER;
+}
+
+function get_selector_text_x(length, size) {
+  return place(
+    SCREENS_SELECTOR_ALIGN[screen],
+    selector_x + selector_padding,
+    selector_width - 2 * selector_padding,
+    length * get_font_width(size)
+  );
+}
+
+function draw_selector_label(item, y, size) {
+  print(
+    get_selector_text_x(ITEMS_LABEL_LENGTH[item], size),
+    y,
+    size,
+    !get_paper(),
+    addr(ITEMS_LABEL[item])
+  );
+}
+
+function draw_selector_value(item, y) {
+  if (ITEMS_KIND[item] == KIND_SWITCH)
+    print(
+      get_selector_text_x(SELECTOR_SWITCH_LENGTH[!setting[get_setting_index(item)]], 0),
+      y,
+      OLED_FONT_SMALL,
+      !get_paper(),
+      addr(SELECTOR_SWITCH[!setting[get_setting_index(item)]])
+    );
+  else if (ITEMS_KIND[item] == KIND_CHOICE)
+    print(
+      get_selector_text_x(OPTION_LENGTH[ITEMS_OPTION[item] + setting[get_setting_index(item)]], 0),
+      y,
+      OLED_FONT_SMALL,
+      !get_paper(),
+      addr(OPTION_TEXT[ITEMS_OPTION[item] + setting[get_setting_index(item)]])
+    );
+  else if (ITEMS_KIND[item] == KIND_NUMBER) {
+    format_number(item, setting[get_setting_index(item)]);
+    puts_oled(
+      get_selector_text_x(printed_length, 0),
+      y,
+      OLED_FONT_SMALL,
+      printed_length,
+      !get_paper()
+    );
+  }
+}
+
+function draw_selector_arrow(center, y, is_upward) {
+  selector_scratch = center;
+  for (selector_arrow_row = 0; selector_arrow_row < 4; selector_arrow_row++)
+    line_oled(
+      selector_scratch - selector_arrow_row,
+      is_upward ? y + selector_arrow_row : y + 3 - selector_arrow_row,
+      selector_scratch + selector_arrow_row,
+      is_upward ? y + selector_arrow_row : y + 3 - selector_arrow_row,
+      1,
+      !get_paper()
+    );
+}
+
+function draw_selector_neighbor(item, y, is_upward) {
+  selector_scratch = place(
+    SCREENS_SELECTOR_ALIGN[screen],
+    selector_x + selector_padding,
+    selector_width - 2 * selector_padding,
+    SELECTOR_ARROW_ROOM + (item >= 0) * ITEMS_LABEL_LENGTH[item] * get_font_width(OLED_FONT_SMALL)
+  );
+  if (item >= 0)
+    print(
+      selector_scratch + SELECTOR_ARROW_ROOM,
+      y,
+      OLED_FONT_SMALL,
+      !get_paper(),
+      addr(ITEMS_LABEL[item])
+    );
+  draw_selector_arrow(selector_scratch + 3, y + 3, is_upward);
+}
+
+function draw_selector_screen() {
+  selector_item = SCREENS_FIRST[screen] + cursor;
+  selector_x = get_body_x();
+  selector_y = get_body_y();
+  selector_width = get_body_width();
+  selector_height = get_body_height();
+  for (selector_scratch = 0; selector_scratch < SCREENS_SELECTOR_BORDER[screen]; selector_scratch++)
+    rect_oled(
+      selector_x + selector_scratch,
+      selector_y + selector_scratch,
+      selector_width - 2 * selector_scratch,
+      selector_height - 2 * selector_scratch,
+      FALSE,
+      !get_paper()
+    );
+  selector_x = selector_x + SCREENS_SELECTOR_BORDER[screen];
+  selector_y = selector_y + SCREENS_SELECTOR_BORDER[screen];
+  selector_width = selector_width - 2 * SCREENS_SELECTOR_BORDER[screen];
+  selector_height = selector_height - 2 * SCREENS_SELECTOR_BORDER[screen];
+  selector_arrow_height =
+    (SCREENS_SELECTOR_LOOK[screen] != SELECTOR_LOOK_ARROWS ? get_font_height(OLED_FONT_SMALL) : 0) +
+    (SCREENS_SELECTOR_LOOK[screen] == SELECTOR_LOOK_ARROWS ? 5 : 0);
+  selector_padding =
+    SCREENS_SELECTOR_PADDING[screen] + (SCREENS_SELECTOR_FRAME[screen] != SELECTOR_FRAME_NONE);
+  selector_font_size = SCREENS_SELECTOR_FONT_SIZE[screen];
+  while (
+    selector_font_size &&
+    (ITEMS_LABEL_LENGTH[selector_item] * get_font_width(selector_font_size) >
+      selector_width - 2 * selector_padding ||
+      get_font_height(selector_font_size) +
+        (has_selector_value(selector_item) ? get_font_height(OLED_FONT_SMALL) : 0) +
+        3 * is_hold_required(selector_item) +
+        2 * selector_padding >
+        selector_height - 2 * selector_arrow_height)
+  )
+    selector_font_size--;
+  selector_block_height =
+    get_font_height(selector_font_size) +
+    (has_selector_value(selector_item) ? get_font_height(OLED_FONT_SMALL) : 0) +
+    3 * is_hold_required(selector_item) +
+    2 * selector_padding;
+  selector_block_y = selector_y + (selector_height - selector_block_height) / 2;
+  if (SCREENS_SELECTOR_FRAME[screen] == SELECTOR_FRAME_BOX)
+    rect_oled(
+      selector_x,
+      selector_block_y,
+      selector_width,
+      selector_block_height,
+      FALSE,
+      !get_paper()
+    );
+  if (SCREENS_SELECTOR_FRAME[screen] == SELECTOR_FRAME_LINE) {
+    line_oled(
+      selector_x,
+      selector_block_y,
+      selector_x + selector_width - 1,
+      selector_block_y,
+      1,
+      !get_paper()
+    );
+    line_oled(
+      selector_x,
+      selector_block_y + selector_block_height - 1,
+      selector_x + selector_width - 1,
+      selector_block_y + selector_block_height - 1,
+      1,
+      !get_paper()
+    );
+  }
+  draw_selector_label(selector_item, selector_block_y + selector_padding, selector_font_size);
+  if (has_selector_value(selector_item))
+    draw_selector_value(
+      selector_item,
+      selector_block_y + selector_padding + get_font_height(selector_font_size)
+    );
+  draw_hold_bar(
+    selector_item,
+    selector_x + selector_padding,
+    selector_block_y + selector_padding + get_font_height(selector_font_size) + 1,
+    selector_width - 2 * selector_padding
+  );
+  selector_next_index = find_screen_neighbor(cursor, 1, SCREENS_SELECTOR_SHOULD_WRAP[screen]);
+  selector_previous_index = find_screen_neighbor(cursor, -1, SCREENS_SELECTOR_SHOULD_WRAP[screen]);
+  selector_previous_item = selector_previous_index >= 0 &&
+    (selector_previous_index != selector_next_index || selector_previous_index < cursor)
+    ? SCREENS_FIRST[screen] + selector_previous_index
+    : NO_SELECTOR_NEIGHBOR_ITEM;
+  selector_next_item = selector_next_index >= 0 &&
+    (selector_previous_index != selector_next_index || selector_next_index > cursor)
+    ? SCREENS_FIRST[screen] + selector_next_index
+    : NO_SELECTOR_NEIGHBOR_ITEM;
+  if (SCREENS_SELECTOR_LOOK[screen] == SELECTOR_LOOK_BOTH) {
+    if (selector_previous_index >= 0)
+      draw_selector_neighbor(selector_previous_item, selector_y, TRUE);
+    if (selector_next_index >= 0)
+      draw_selector_neighbor(
+        selector_next_item,
+        selector_y + selector_height - get_font_height(OLED_FONT_SMALL),
+        FALSE
+      );
+  } else if (SCREENS_SELECTOR_LOOK[screen] == SELECTOR_LOOK_ARROWS) {
+    if (selector_previous_index >= 0)
+      draw_selector_arrow(get_selector_text_x(1, 0) + 3, selector_block_y - 5, TRUE);
+    if (selector_next_index >= 0)
+      draw_selector_arrow(
+        get_selector_text_x(1, 0) + 3,
+        selector_block_y + selector_block_height + 1,
+        FALSE
+      );
+  } else {
+    if (selector_previous_item >= 0)
+      draw_selector_label(selector_previous_item, selector_y, OLED_FONT_SMALL);
+    if (selector_next_item >= 0)
+      draw_selector_label(
+        selector_next_item,
+        selector_y + selector_height - get_font_height(OLED_FONT_SMALL),
+        OLED_FONT_SMALL
+      );
+  }
+}
+
+function handle_selector_screen() {
+  if (event_press(BUTTON_UP) || event_press(BUTTON_DOWN)) {
+    selector_previous_index = find_screen_neighbor(
+      cursor,
+      event_press(BUTTON_UP) ? -1 : 1,
+      SCREENS_SELECTOR_SHOULD_WRAP[screen]
+    );
+    if (selector_previous_index >= 0) {
+      cursor = selector_previous_index;
+      is_dirty = TRUE;
+    }
+  }
+  handle_item(SCREENS_FIRST[screen] + cursor);
+}

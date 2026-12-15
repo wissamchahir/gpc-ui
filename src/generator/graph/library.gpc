@@ -1,0 +1,240 @@
+define GRAPH_TEN_THOUSANDS_PLACE = 10000;
+define GRAPH_THOUSANDS_PLACE = 1000;
+define GRAPH_HUNDREDS_PLACE = 100;
+define GRAPH_TENS_PLACE = 10;
+
+define GRAPH_SAMPLE_MAXIMUM = 255;
+define GRAPH_WORD_INDEX_SHIFT = 2;
+define GRAPH_SAMPLE_INDEX_MASK = 3;
+define GRAPH_SAMPLE_BITS = 8;
+
+int graph_samples[GRAPH_WORDS];
+int graph_write_index[GRAPH_COUNT];
+int graph_stored_count[GRAPH_COUNT];
+int graph_latest[GRAPH_COUNT];
+int graph_milliseconds_waited;
+int graph_previous_x;
+int graph_previous_y;
+
+function read_graph_value(graph) {
+  return GRAPH_FROM_SETTING[graph]
+    ? setting[get_setting_index(GRAPH_SOURCE[graph])]
+    : get_val(GRAPH_SOURCE[graph]);
+}
+
+function read_graph_sample(graph, index) {
+  index = graph_write_index[graph] - graph_stored_count[graph] + index;
+  if (index < 0) index = index + GRAPH_SAMPLE_COUNT[graph];
+  return (graph_samples[GRAPH_FIRST_WORD[graph] + (index >> GRAPH_WORD_INDEX_SHIFT)] >>
+    ((index & GRAPH_SAMPLE_INDEX_MASK) * GRAPH_SAMPLE_BITS)) &
+    GRAPH_SAMPLE_MAXIMUM;
+}
+
+function take_graph_sample(graph) {
+  graph_latest[graph] = read_graph_value(graph);
+  scratch_fourth =
+    ((GRAPH_CLAMPS[graph]
+      ? clamp(graph_latest[graph], GRAPH_MINIMUM[graph], GRAPH_MAXIMUM[graph])
+      : graph_latest[graph]) -
+      GRAPH_MINIMUM[graph]) *
+    GRAPH_SAMPLE_MAXIMUM /
+    (GRAPH_MAXIMUM[graph] - GRAPH_MINIMUM[graph]);
+  scratch_second = GRAPH_FIRST_WORD[graph] + (graph_write_index[graph] >> GRAPH_WORD_INDEX_SHIFT);
+  graph_samples[scratch_second] =
+    (graph_samples[scratch_second] &
+      ~(GRAPH_SAMPLE_MAXIMUM <<
+        ((graph_write_index[graph] & GRAPH_SAMPLE_INDEX_MASK) * GRAPH_SAMPLE_BITS))) |
+    (scratch_fourth << ((graph_write_index[graph] & GRAPH_SAMPLE_INDEX_MASK) * GRAPH_SAMPLE_BITS));
+  graph_write_index[graph] = (graph_write_index[graph] + 1) % GRAPH_SAMPLE_COUNT[graph];
+  if (graph_stored_count[graph] < GRAPH_SAMPLE_COUNT[graph]) graph_stored_count[graph]++;
+}
+
+function get_reading_strip() {
+  return SCREENS_READING_IS_SHOWN[screen]
+    ? get_font_height(SCREENS_READING_FONT_SIZE[screen]) + 2 * SCREENS_READING_SPACING[screen]
+    : 0;
+}
+function get_plot_width() {
+  return SCREENS_PLOT_WIDTH[screen]
+    ? SCREENS_PLOT_WIDTH[screen]
+    : get_body_width() - 2 * SCREENS_PLOT_SPACING[screen];
+}
+function get_plot_height() {
+  return SCREENS_PLOT_HEIGHT[screen]
+    ? SCREENS_PLOT_HEIGHT[screen]
+    : get_body_height() - get_reading_strip() - 2 * SCREENS_PLOT_SPACING[screen];
+}
+function get_plot_inset() {
+  return SCREENS_PLOT_BORDER[screen] + SCREENS_PLOT_PADDING[screen];
+}
+function get_plot_ink() {
+  return !(get_paper() ^ SCREENS_PLOT_IS_INVERTED[screen]);
+}
+
+function get_graph_magnitude(value) {
+  return GRAPH_SIGNED ? abs(value) : value;
+}
+
+function print_graph_number(x, y, value, font_size, ink) {
+  scratch_third = 0;
+  if (GRAPH_SIGNED && value < 0) {
+    scratch_third++;
+    putc_oled(scratch_third, ASCII_MINUS);
+  }
+  if (
+    GRAPH_POWER >= GRAPH_TEN_THOUSANDS_PLACE &&
+    get_graph_magnitude(value) >= GRAPH_TEN_THOUSANDS_PLACE
+  ) {
+    scratch_third++;
+    putc_oled(scratch_third, ASCII_DIGIT0 + get_graph_magnitude(value) / GRAPH_TEN_THOUSANDS_PLACE);
+  }
+  if (GRAPH_POWER >= GRAPH_THOUSANDS_PLACE && get_graph_magnitude(value) >= GRAPH_THOUSANDS_PLACE) {
+    scratch_third++;
+    putc_oled(
+      scratch_third,
+      ASCII_DIGIT0 +
+        (GRAPH_POWER > GRAPH_THOUSANDS_PLACE
+          ? get_graph_magnitude(value) / GRAPH_THOUSANDS_PLACE % 10
+          : get_graph_magnitude(value) / GRAPH_THOUSANDS_PLACE)
+    );
+  }
+  if (GRAPH_POWER >= GRAPH_HUNDREDS_PLACE && get_graph_magnitude(value) >= GRAPH_HUNDREDS_PLACE) {
+    scratch_third++;
+    putc_oled(
+      scratch_third,
+      ASCII_DIGIT0 +
+        (GRAPH_POWER > GRAPH_HUNDREDS_PLACE
+          ? get_graph_magnitude(value) / GRAPH_HUNDREDS_PLACE % 10
+          : get_graph_magnitude(value) / GRAPH_HUNDREDS_PLACE)
+    );
+  }
+  if (GRAPH_POWER >= GRAPH_TENS_PLACE && get_graph_magnitude(value) >= GRAPH_TENS_PLACE) {
+    scratch_third++;
+    putc_oled(
+      scratch_third,
+      ASCII_DIGIT0 +
+        (GRAPH_POWER > GRAPH_TENS_PLACE
+          ? get_graph_magnitude(value) / GRAPH_TENS_PLACE % 10
+          : get_graph_magnitude(value) / GRAPH_TENS_PLACE)
+    );
+  }
+  scratch_third++;
+  putc_oled(scratch_third, ASCII_DIGIT0 + get_graph_magnitude(value) % 10);
+  puts_oled(x, y, font_size, scratch_third, ink);
+}
+
+function get_reading_x() {
+  return place_column(
+    SCREENS_READING_ANCHOR[screen],
+    get_body_x() + SCREENS_READING_SPACING[screen],
+    get_body_width() - 2 * SCREENS_READING_SPACING[screen],
+    (GRAPH_DIGITS[SCREENS_GRAPH[screen]] + GRAPH_UNIT_LENGTH[SCREENS_GRAPH[screen]]) *
+      get_font_width(SCREENS_READING_FONT_SIZE[screen]),
+    SCREENS_READING_X[screen]
+  );
+}
+function get_reading_y() {
+  return place_row(
+    SCREENS_READING_ANCHOR[screen],
+    get_body_y() + SCREENS_READING_SPACING[screen],
+    get_body_height() - 2 * SCREENS_READING_SPACING[screen],
+    get_font_height(SCREENS_READING_FONT_SIZE[screen]),
+    SCREENS_READING_Y[screen]
+  );
+}
+
+function draw_graph_screen() {
+  if (SCREENS_READING_IS_SHOWN[screen]) {
+    print_graph_number(
+      get_reading_x(),
+      get_reading_y(),
+      graph_latest[SCREENS_GRAPH[screen]],
+      SCREENS_READING_FONT_SIZE[screen],
+      !(get_paper() ^ SCREENS_READING_IS_INVERTED[screen])
+    );
+    if (GRAPH_UNIT_LENGTH[SCREENS_GRAPH[screen]]) {
+      print(
+        get_reading_x() + scratch_third * get_font_width(SCREENS_READING_FONT_SIZE[screen]),
+        get_reading_y(),
+        SCREENS_READING_FONT_SIZE[screen],
+        !(get_paper() ^ SCREENS_READING_IS_INVERTED[screen]),
+        addr(GRAPH_UNIT[SCREENS_GRAPH[screen]])
+      );
+    }
+  }
+  if (SCREENS_PLOT_IS_SHOWN[screen]) {
+    scratch_fourth = place_column(
+      SCREENS_PLOT_ANCHOR[screen],
+      get_body_x() + SCREENS_PLOT_SPACING[screen],
+      get_body_width() - 2 * SCREENS_PLOT_SPACING[screen],
+      get_plot_width(),
+      SCREENS_PLOT_X[screen]
+    );
+    scratch_fifth = place_row(
+      SCREENS_PLOT_ANCHOR[screen],
+      get_body_y() + SCREENS_PLOT_SPACING[screen],
+      get_body_height() - 2 * SCREENS_PLOT_SPACING[screen],
+      get_plot_height(),
+      SCREENS_PLOT_Y[screen]
+    );
+    draw_box(
+      scratch_fourth,
+      scratch_fifth,
+      get_plot_width(),
+      get_plot_height(),
+      SCREENS_PLOT_IS_INVERTED[screen],
+      SCREENS_PLOT_BORDER[screen],
+      !get_plot_ink()
+    );
+    scratch_fourth = scratch_fourth + get_plot_inset();
+    scratch_fifth = scratch_fifth + get_plot_height() - get_plot_inset() - 1;
+    for (
+      scratch_second = 0;
+      scratch_second < graph_stored_count[SCREENS_GRAPH[screen]];
+      scratch_second++
+    ) {
+      scratch_first =
+        scratch_fourth +
+        get_plot_width() -
+        2 * get_plot_inset() -
+        1 -
+        (graph_stored_count[SCREENS_GRAPH[screen]] - 1 - scratch_second) *
+          (get_plot_width() - 2 * get_plot_inset() - 1) /
+          (GRAPH_SAMPLE_COUNT[SCREENS_GRAPH[screen]] - 1);
+      scratch_third =
+        read_graph_sample(SCREENS_GRAPH[screen], scratch_second) *
+        (get_plot_height() - 2 * get_plot_inset() - 1) /
+        255;
+      if (SCREENS_PLOT_STYLE[screen] == PLOT_STYLE_BARS)
+        line_oled(
+          scratch_first,
+          scratch_fifth,
+          scratch_first,
+          scratch_fifth - scratch_third,
+          1,
+          get_plot_ink()
+        );
+      else if (scratch_second)
+        line_oled(
+          graph_previous_x,
+          graph_previous_y,
+          scratch_first,
+          scratch_fifth - scratch_third,
+          1,
+          get_plot_ink()
+        );
+      else pixel_oled(scratch_first, scratch_fifth - scratch_third, get_plot_ink());
+      graph_previous_x = scratch_first;
+      graph_previous_y = scratch_fifth - scratch_third;
+    }
+  }
+}
+
+function handle_graph_screen() {
+  graph_milliseconds_waited = graph_milliseconds_waited + get_rtime();
+  if (graph_milliseconds_waited >= GRAPH_EVERY[SCREENS_GRAPH[screen]]) {
+    graph_milliseconds_waited = 0;
+    take_graph_sample(SCREENS_GRAPH[screen]);
+    is_dirty = TRUE;
+  }
+}

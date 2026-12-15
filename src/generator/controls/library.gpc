@@ -1,0 +1,16 @@
+function is_control_held(button, time) {
+  return get_ival(button) && get_ptime(button) >= time && get_ptime(button) < time + get_rtime();
+}
+
+function is_control_tapped_twice(button) {
+  return event_press(button) && get_brtime(button) < DOUBLE_TAP_MILLISECONDS;
+}
+
+function should_control_repeat(button) {
+  return event_press(button) ||
+    get_ival(button) &&
+      get_ptime(button) >= REPEAT_DELAY &&
+      (get_ptime(button) - REPEAT_DELAY) %
+        (get_ptime(button) < REPEAT_FAST_AFTER ? REPEAT_EVERY : REPEAT_FAST_EVERY) <
+        get_rtime();
+}

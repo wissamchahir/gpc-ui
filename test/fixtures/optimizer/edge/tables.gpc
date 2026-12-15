@@ -1,0 +1,22 @@
+data(10, 20, 30, 40, 50, 60, 70, 80);
+const int8 T[][] = {
+  { 1, 2, 3 },
+  { 4, 5, 6 }
+};
+const int8 P[] = { 5, 5, 5 };
+const int8 Q[] = { 3, 7, 3 };
+const string S[] = { "AB", "CD" };
+const string ONE[] = { "Z" };
+int i, j;
+main {
+  i = (get_ival(PS5_LX) + 100) / 50;
+  j = (get_ival(PS5_LY) + 100) / 70;
+  set_val(PS5_L2, dint8(i * 2) + T[i % 2][j % 3] + P[j % 3] + Q[j % 3]);
+  set_val(PS5_R2, T[1][2] + T[0][1] + dint16(2));
+  cls_oled(0);
+  print(0, 0, OLED_FONT_SMALL, OLED_WHITE, addr(S[i % 2]));
+  print(0, 20, OLED_FONT_SMALL, OLED_WHITE, addr(ONE[0]));
+  rect_oled(0, 40, 1 + i * 10, 4, TRUE, OLED_WHITE);
+  if (Q[j % 3] == 7) rect_oled(0, 50, 20, 4, TRUE, OLED_WHITE);
+  if (P[j % 3] == 5) pixel_oled(120, 60, OLED_WHITE);
+}

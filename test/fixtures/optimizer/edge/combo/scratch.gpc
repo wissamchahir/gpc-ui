@@ -1,0 +1,11 @@
+int x, y;
+main {
+  if (!combo_running(K)) combo_run(K);
+  set_val(PS5_RY, y);
+}
+combo K {
+  x = get_ival(PS5_LX);
+  wait(60);
+  y = x;
+  wait(40);
+}

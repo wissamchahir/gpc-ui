@@ -1,0 +1,33 @@
+int a, b, flags, v[3], n;
+function bump() {
+  n = n + 1;
+  return n;
+}
+main {
+  a = get_ival(PS5_LX);
+  b = a;
+  b += 3;
+  b -= 1;
+  b *= 2;
+  b /= 3;
+  b %= 50;
+  b <<= 1;
+  b >>= 1;
+  b |= 1;
+  b &= 255;
+  b ^= 3;
+  flags = 0;
+  if (a > 10) set_bit(flags, 3);
+  if (a < -10) set_bit(flags, 5);
+  if (a > 60) clear_bit(flags, 3);
+  set_bits(flags, 3, 8, 2);
+  v[1]++;
+  v[2] = v[1] + (get_ival(PS5_CROSS) ? 5 : 0);
+  if (0 && bump()) a = 1;
+  if (1 || bump()) a = a;
+  if (get_ival(PS5_SQUARE) && bump() > 3) set_val(PS5_L1, 100);
+  set_val(PS5_L2, flags + b);
+  set_val(PS5_R2, v[2] + (test_bit(flags, 3) ? 10 : 0));
+  set_val(PS5_RY, n);
+  set_val(PS5_RX, min(max(a, -20), 20) + abs(b) + clamp(a, -5, 5));
+}

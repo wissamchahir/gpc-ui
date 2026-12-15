@@ -1,0 +1,33 @@
+define NO_MENU_ACTION = -1;
+
+const string SUBMENU_MARKER = ">";
+const string CHECKBOX_TEXT[] = { "[ ]", "[x]" };
+
+int is_menu_open;
+int is_dirty;
+int idle_time;
+int has_changed;
+int profile;
+int written_profiles;
+int screen;
+int cursor;
+int first_visible_row;
+int setting[VALUE_CAPACITY];
+int folded_mask = FOLD_START;
+int scratch_first;
+int scratch_second;
+int listed_row_count;
+int screen_row_index;
+int scratch_third;
+int scratch_fourth;
+int scratch_fifth;
+int printed_length;
+int is_high_end;
+int menu_action = NO_MENU_ACTION;
+int trace_samples[TRACE_WORDS];
+int trace_slot[TRACE_COUNT];
+int trace_sample_count[TRACE_COUNT];
+int trace_age[TRACE_COUNT];
+int trace_y;
+int trace_last_x;
+int trace_last_y;

@@ -1,0 +1,19 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:best-practices", ":pinAllExceptPeerDependencies", "group:allNonMajor"],
+  rangeStrategy: "pin",
+  minimumReleaseAge: "3 days",
+  dependencyDashboard: { enabled: true },
+  lockFileMaintenance: { enabled: true },
+  vulnerabilityAlerts: { groupName: null, schedule: [] },
+  packageRules: [
+    {
+      matchPackageNames: ["typescript"],
+      allowedVersions: "<7",
+    },
+    {
+      matchDepNames: ["node"],
+      groupName: "node",
+    },
+  ],
+}

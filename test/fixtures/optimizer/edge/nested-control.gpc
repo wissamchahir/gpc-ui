@@ -1,0 +1,30 @@
+int a, b, n;
+function work(k) {
+  for (b = 0; b < 3; b++) {
+    switch (k + b) {
+      case 1: {
+        a = a + 1;
+        break;
+      }
+      case 2: {
+        if (a > 3) return 5;
+        a = a + 2;
+      }
+      case 3: {
+        a = a + 3;
+        break;
+      }
+      default: {
+        a = a - 1;
+      }
+    }
+    if (a > 40) break;
+  }
+  return a;
+}
+main {
+  n = work(get_ival(PS5_UP) ? 1 : get_ival(PS5_DOWN) ? 2 : 0);
+  if (n > 100 || n < -100) a = 0;
+  set_val(PS5_L2, n);
+  set_val(PS5_R2, a + b);
+}

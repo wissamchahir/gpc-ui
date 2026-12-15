@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "LICENSE", "vendor/**/LICENSE"]
+  pull_request:
+    paths-ignore: ["**.md", "LICENSE", "vendor/**/LICENSE"]
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/install-dependencies
+      - run: pnpm check
+      - run: pnpm test
+
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/install-dependencies
+      - run: pnpm test:slow

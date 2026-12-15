@@ -1,0 +1,7 @@
+int s;
+main {
+  if (event_press(PS5_CROSS)) combo_run(Nothing);
+  s = combo_running(Nothing);
+  set_val(PS5_RY, s * 50);
+}
+combo Nothing {}

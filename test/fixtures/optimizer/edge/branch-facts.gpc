@@ -1,0 +1,30 @@
+int pos, level, shown;
+function describe(item) {
+  if (item != 2) return 1;
+  if (item == 2) return level > 10 ? 3 : 2;
+  return 9;
+}
+function mark(item, flag) {
+  if (flag) rect_oled(item * 6, 0, 4, 4, TRUE, OLED_WHITE);
+}
+main {
+  pos = (get_ival(PS5_LX) + 100) / 40;
+  if (pos > 5) pos = 5;
+  level = get_ival(PS5_LY);
+  if (pos >= 1 && pos <= 4) {
+    if (pos == 1 || pos == 4) shown = shown + 1;
+    else if (pos == 2) shown = shown + 10;
+    else if (pos == 3 || pos == 2) shown = shown + 100;
+  }
+  if (pos > 2) {
+    if (pos < 2) shown = shown + 1000;
+    if (pos != 3) pos = pos - 1;
+    if (pos == 3) shown = shown + 7;
+  }
+  set_val(PS5_L2, describe(pos) + shown % 50);
+  cls_oled(0);
+  mark(pos, level > 20);
+  mark(1, level > 40);
+  mark(0, 0);
+  mark(2, level < 0);
+}

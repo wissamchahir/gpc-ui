@@ -1,0 +1,208 @@
+define DIGITS_KEEP_GLYPH_INSET = 3;
+define DIGITS_KEEP_TEXT_INSET = 13;
+define DIGITS_LEAVE_GLYPH_INSET = 9;
+define DIGITS_LEAVE_TEXT_INSET = 19;
+define DIGITS_CURSOR_WIDTH = 17;
+define DIGITS_HALF_ADVANCE = 9;
+define DIGITS_ADVANCE = 18;
+
+int digits_parent_screen;
+int digits_item;
+int digits_value;
+int is_digit_value_negative;
+int selected_digit_index;
+
+function open_digits_screen(item) {
+  digits_parent_screen = screen;
+  digits_item = item;
+  digits_value = abs(setting[get_setting_index(item)]);
+  is_digit_value_negative = ITEMS_MINIMUM[item] < 0 && setting[get_setting_index(item)] < 0;
+  selected_digit_index = 0;
+  screen = DIGITS_SCREEN;
+}
+
+const string DIGITS_KEEP = "Keep";
+const string DIGITS_CANCEL = "Cancel";
+
+function get_digits_footer_y() {
+  return get_floor_y() - get_font_height(OLED_FONT_SMALL);
+}
+
+function get_digits_range_y() {
+  return get_digits_footer_y() - 2 - get_font_height(OLED_FONT_SMALL);
+}
+
+function draw_digits_screen() {
+  if (is_title_shown() && is_title_vertical()) {
+    for (scratch_second = 0; scratch_second < ITEMS_LABEL_LENGTH[digits_item]; scratch_second++) {
+      putc_oled(1, DIGITS_TITLE_CODE[DIGITS_TITLE_FIRST[digits_item] + scratch_second]);
+      puts_oled(
+        place(
+          SCREENS_TITLE_ALIGN[screen],
+          get_title_inner_x(),
+          get_title_inner_width(),
+          get_font_width(SCREENS_TITLE_FONT_SIZE[screen])
+        ),
+        place(
+          SCREENS_TITLE_ALIGN[screen],
+          get_title_inner_y(),
+          get_title_inner_height(),
+          ITEMS_LABEL_LENGTH[digits_item] * get_font_height(SCREENS_TITLE_FONT_SIZE[screen])
+        ) +
+          scratch_second * get_font_height(SCREENS_TITLE_FONT_SIZE[screen]),
+        SCREENS_TITLE_FONT_SIZE[screen],
+        1,
+        !get_title_paper()
+      );
+    }
+  } else if (is_title_shown()) {
+    print(
+      place(
+        SCREENS_TITLE_ALIGN[screen],
+        get_title_inner_x(),
+        get_title_inner_width(),
+        (FULL_LABELS && ITEMS_FULL_LENGTH[digits_item]
+          ? ITEMS_FULL_LENGTH[digits_item]
+          : ITEMS_LABEL_LENGTH[digits_item]) *
+          get_font_width(SCREENS_TITLE_FONT_SIZE[screen])
+      ),
+      place(
+        ALIGN_CENTER,
+        get_title_inner_y(),
+        get_title_inner_height(),
+        get_font_height(SCREENS_TITLE_FONT_SIZE[screen])
+      ),
+      SCREENS_TITLE_FONT_SIZE[screen],
+      !get_title_paper(),
+      FULL_LABELS && ITEMS_FULL_LENGTH[digits_item]
+        ? addr(ITEMS_FULL[digits_item])
+        : addr(ITEMS_LABEL[digits_item])
+    );
+  }
+  print(
+    get_area_x() +
+      (get_area_width() - DIGITS_RANGE_LENGTH[digits_item] * get_font_width(OLED_FONT_SMALL)) / 2,
+    get_digits_range_y(),
+    OLED_FONT_SMALL,
+    !get_paper(),
+    addr(DIGITS_RANGE[digits_item])
+  );
+  putc_oled(1, ASCII_PS_CROSS);
+  puts_oled(
+    get_area_x() + DIGITS_KEEP_GLYPH_INSET,
+    get_digits_footer_y(),
+    OLED_FONT_SMALL,
+    1,
+    !get_paper()
+  );
+  print(
+    get_area_x() + DIGITS_KEEP_TEXT_INSET,
+    get_digits_footer_y(),
+    OLED_FONT_SMALL,
+    !get_paper(),
+    addr(DIGITS_KEEP)
+  );
+  putc_oled(1, ASCII_PS_CIRCLE);
+  puts_oled(
+    get_area_x() + get_area_width() / 2 + DIGITS_LEAVE_GLYPH_INSET,
+    get_digits_footer_y(),
+    OLED_FONT_SMALL,
+    1,
+    !get_paper()
+  );
+  print(
+    get_area_x() + get_area_width() / 2 + DIGITS_LEAVE_TEXT_INSET,
+    get_digits_footer_y(),
+    OLED_FONT_SMALL,
+    !get_paper(),
+    addr(DIGITS_CANCEL)
+  );
+  scratch_fourth =
+    DIGITS_LENGTH[digits_item] +
+    (ITEMS_MINIMUM[digits_item] < 0) +
+    (ITEMS_DECIMALS[digits_item] > 0);
+  scratch_fifth = get_body_y() + (get_digits_range_y() - get_body_y() - OLED_FONT_LARGE_HEIGHT) / 2;
+  scratch_first = digits_value;
+  for (
+    scratch_second = 0;
+    scratch_second < DIGITS_LENGTH[digits_item] + (ITEMS_MINIMUM[digits_item] < 0);
+    scratch_second++
+  ) {
+    scratch_third =
+      get_area_x() +
+      get_area_width() / 2 +
+      scratch_fourth * DIGITS_HALF_ADVANCE -
+      (scratch_second +
+        1 +
+        (ITEMS_DECIMALS[digits_item] && scratch_second >= ITEMS_DECIMALS[digits_item])) *
+        DIGITS_ADVANCE;
+    if (ITEMS_DECIMALS[digits_item] && scratch_second == ITEMS_DECIMALS[digits_item]) {
+      putc_oled(1, ASCII_PERIOD);
+      puts_oled(scratch_third + DIGITS_ADVANCE, scratch_fifth, OLED_FONT_LARGE, 1, !get_paper());
+    }
+    putc_oled(
+      1,
+      ITEMS_MINIMUM[digits_item] < 0 && scratch_second == DIGITS_LENGTH[digits_item]
+        ? (is_digit_value_negative ? ASCII_MINUS : ASCII_PLUS)
+        : ASCII_DIGIT0 + scratch_first % 10
+    );
+    if (scratch_second == selected_digit_index)
+      rect_oled(
+        scratch_third,
+        scratch_fifth,
+        DIGITS_CURSOR_WIDTH,
+        OLED_FONT_LARGE_HEIGHT,
+        TRUE,
+        !get_paper()
+      );
+    puts_oled(
+      scratch_third,
+      scratch_fifth,
+      OLED_FONT_LARGE,
+      1,
+      get_paper() ^ (scratch_second != selected_digit_index)
+    );
+    scratch_first /= 10;
+  }
+}
+
+function handle_digits_screen() {
+  if (
+    event_press(BUTTON_VALUE_LEFT) &&
+    selected_digit_index + 1 < DIGITS_LENGTH[digits_item] + (ITEMS_MINIMUM[digits_item] < 0)
+  ) {
+    selected_digit_index++;
+    is_dirty = TRUE;
+  }
+  if (event_press(BUTTON_VALUE_RIGHT) && selected_digit_index) {
+    selected_digit_index--;
+    is_dirty = TRUE;
+  }
+  if (event_press(BUTTON_UP) || event_press(BUTTON_DOWN)) {
+    if (ITEMS_MINIMUM[digits_item] < 0 && selected_digit_index == DIGITS_LENGTH[digits_item])
+      is_digit_value_negative = !is_digit_value_negative;
+    else {
+      scratch_first = 1;
+      for (scratch_second = 0; scratch_second < selected_digit_index; scratch_second++)
+        scratch_first *= 10;
+      scratch_fourth = digits_value / scratch_first % 10;
+      digits_value +=
+        ((scratch_fourth + (event_press(BUTTON_UP) ? 1 : 9)) % 10 - scratch_fourth) * scratch_first;
+    }
+    is_dirty = TRUE;
+  }
+  if (event_press(BUTTON_SELECT)) {
+    setting[get_setting_index(digits_item)] = clamp(
+      ITEMS_MINIMUM[digits_item] < 0 && is_digit_value_negative ? -digits_value : digits_value,
+      ITEMS_MINIMUM[digits_item],
+      ITEMS_MAXIMUM[digits_item]
+    );
+    has_changed = TRUE;
+    is_dirty = TRUE;
+    screen = digits_parent_screen;
+    if (DIGITS_THEN == THEN_CLOSE) close_menu();
+    if (DIGITS_THEN == THEN_HOME) {
+      go_home();
+    }
+  }
+}

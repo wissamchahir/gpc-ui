@@ -1,0 +1,6 @@
+{
+  "name": "One switch",
+  "menu": {
+    "items": [{ "switch": "Rapid fire", "id": "rapid_fire", "default": false }]
+  }
+}

@@ -1,0 +1,22 @@
+int a = 5,
+  b,
+  c = 2,
+  d[3];
+int ready;
+init {
+  b = a * 2;
+  c = c + 1;
+  d[0] = 1;
+  d[1] = 7;
+  d[2] = 3;
+}
+main {
+  if (!ready) {
+    ready = 1;
+    a = 6;
+  }
+  if (get_ival(PS5_CROSS)) {
+    a = a + 1;
+  }
+  set_val(PS5_L2, a + b + c + d[0] + d[1] + d[2]);
+}

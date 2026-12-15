@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "declarationDir": "../node_modules/.cache/engine-types",
+    "tsBuildInfoFile": "../node_modules/.cache/engine-types/tsconfig.tsbuildinfo",
+    "rootDir": "."
+  },
+  "include": ["."]
+}

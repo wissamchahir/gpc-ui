@@ -1,0 +1,233 @@
+function get_text_available_width() {
+  return get_body_width() - get_more_arrows_side_width();
+}
+function get_text_available_height() {
+  return get_body_height() - get_more_arrows_under_height();
+}
+function get_text_width() {
+  return SCREENS_TEXT_WIDTH[screen]
+    ? SCREENS_TEXT_WIDTH[screen]
+    : get_text_available_width() - 2 * SCREENS_TEXT_SPACING[screen];
+}
+function get_text_height() {
+  return SCREENS_TEXT_HEIGHT[screen]
+    ? SCREENS_TEXT_HEIGHT[screen]
+    : get_text_available_height() - 2 * SCREENS_TEXT_SPACING[screen];
+}
+function get_text_x() {
+  return place_column(
+    SCREENS_TEXT_ANCHOR[screen],
+    get_body_x() + SCREENS_TEXT_SPACING[screen],
+    get_text_available_width() - 2 * SCREENS_TEXT_SPACING[screen],
+    get_text_width(),
+    SCREENS_TEXT_X[screen]
+  );
+}
+function get_text_y() {
+  return place_row(
+    SCREENS_TEXT_ANCHOR[screen],
+    get_body_y() + SCREENS_TEXT_SPACING[screen],
+    get_text_available_height() - 2 * SCREENS_TEXT_SPACING[screen],
+    get_text_height(),
+    SCREENS_TEXT_Y[screen]
+  );
+}
+function get_text_inset() {
+  return SCREENS_TEXT_BORDER[screen] + SCREENS_TEXT_PADDING[screen];
+}
+function get_text_paper() {
+  return get_paper() ^ SCREENS_TEXT_IS_INVERTED[screen];
+}
+function get_text_font_height() {
+  return get_font_height(SCREENS_TEXT_FONT_SIZE[screen]);
+}
+function get_text_pitch() {
+  return get_text_font_height() + (HAS_TEXT_MARKS && SCREENS_TEXT_MARKED[screen] ? 2 : 0);
+}
+function get_text_rows() {
+  return max(
+    1,
+    (get_text_height() - 2 * SCREENS_TEXT_BORDER[screen] - SCREENS_TEXT_PADDING[screen]) /
+      get_text_pitch()
+  );
+}
+function get_text_character_width() {
+  return get_font_width(SCREENS_TEXT_FONT_SIZE[screen]);
+}
+function get_text_left() {
+  return get_text_x() + get_text_inset();
+}
+function get_text_inner_width() {
+  return get_text_width() - 2 * get_text_inset();
+}
+function get_text_boxed_width() {
+  return (get_text_inner_width() / get_text_character_width() - 2) * get_text_character_width();
+}
+function get_text_box_left() {
+  return get_text_left() + (get_text_inner_width() - get_text_boxed_width() - 6) / 2;
+}
+function get_text_box_right() {
+  return get_text_box_left() + get_text_boxed_width() + 5;
+}
+function get_text_line_kind(line) {
+  return HAS_TEXT_MARKS ? LINE_KIND[line] : LINE_KIND_PLAIN;
+}
+function get_text_line_box(line) {
+  return HAS_TEXT_MARKS ? LINE_BOX[line] : 0;
+}
+function get_text_line_x(line) {
+  return get_text_line_box(line) ? get_text_box_left() + 3 : get_text_left();
+}
+function get_text_line_width(line) {
+  return get_text_line_box(line) ? get_text_boxed_width() : get_text_inner_width();
+}
+function get_text_line_text_x(line) {
+  return place(
+    get_text_line_kind(line) == LINE_KIND_HEADING
+      ? 1
+      : get_text_line_kind(line) == LINE_KIND_ROW ? 0 : SCREENS_TEXT_ALIGN[screen],
+    get_text_line_x(line),
+    get_text_line_width(line),
+    LINE_LENGTH[line] * get_text_character_width()
+  );
+}
+
+function draw_text_lit_background(line, y) {
+  if (get_text_line_box(line))
+    rect_oled(
+      get_text_box_left(),
+      y - 1,
+      get_text_boxed_width() + 6,
+      get_text_font_height() + 1,
+      TRUE,
+      !get_text_paper()
+    );
+  else
+    rect_oled(
+      get_text_line_x(line) - 1,
+      y - 1,
+      get_text_line_width(line) + 2,
+      get_text_font_height() + 1,
+      TRUE,
+      !get_text_paper()
+    );
+}
+
+function draw_text_marks(line, y) {
+  if (get_text_line_kind(line) == LINE_KIND_HEADING) {
+    rect_oled(
+      get_text_line_x(line),
+      y + get_text_font_height() / 2 - 3,
+      get_text_line_text_x(line) - 1 - get_text_line_x(line),
+      1,
+      TRUE,
+      !get_text_paper()
+    );
+    rect_oled(
+      get_text_line_text_x(line) + LINE_LENGTH[line] * get_text_character_width() + 1,
+      y + get_text_font_height() / 2 - 3,
+      get_text_line_x(line) +
+        get_text_line_width(line) -
+        get_text_line_text_x(line) -
+        LINE_LENGTH[line] * get_text_character_width() -
+        1,
+      1,
+      TRUE,
+      !get_text_paper()
+    );
+  }
+  if (get_text_line_kind(line) == LINE_KIND_ROW)
+    rect_oled(
+      get_text_line_text_x(line) +
+        (LINE_LENGTH[line] - LINE_VALUE[line]) * get_text_character_width() -
+        2,
+      y - 2,
+      get_text_line_box(line)
+        ? get_text_box_right() -
+          get_text_line_text_x(line) -
+          (LINE_LENGTH[line] - LINE_VALUE[line]) * get_text_character_width() +
+          3
+        : LINE_VALUE[line] * get_text_character_width() + 4,
+      get_text_font_height() + 3,
+      FALSE,
+      !get_text_paper()
+    );
+  if (get_text_line_box(line)) {
+    rect_oled(get_text_box_left(), y - 2, 1, get_text_pitch() + 1, TRUE, !get_text_paper());
+    rect_oled(get_text_box_right(), y - 2, 1, get_text_pitch() + 1, TRUE, !get_text_paper());
+    if (get_text_line_box(line) & LINE_BOX_FIRST)
+      rect_oled(get_text_box_left(), y - 2, get_text_boxed_width() + 6, 1, TRUE, !get_text_paper());
+    if (get_text_line_box(line) & LINE_BOX_LAST)
+      rect_oled(
+        get_text_box_left(),
+        y + get_text_font_height(),
+        get_text_boxed_width() + 6,
+        1,
+        TRUE,
+        !get_text_paper()
+      );
+  }
+}
+
+function draw_text_screen() {
+  if (SCREENS_TEXT_IS_SHOWN[screen]) {
+    draw_box(
+      get_text_x(),
+      get_text_y(),
+      get_text_width(),
+      get_text_height(),
+      SCREENS_TEXT_IS_INVERTED[screen],
+      SCREENS_TEXT_BORDER[screen],
+      get_text_paper()
+    );
+    for (
+      scratch_second = 0;
+      scratch_second < min(get_text_rows(), SCREENS_LINE_COUNT[screen] - cursor);
+      scratch_second++
+    ) {
+      if (get_text_line_kind(SCREENS_LINE_FIRST[screen] + cursor + scratch_second) == LINE_KIND_LIT)
+        draw_text_lit_background(
+          SCREENS_LINE_FIRST[screen] + cursor + scratch_second,
+          get_text_y() + get_text_inset() + scratch_second * get_text_pitch()
+        );
+      print(
+        get_text_line_text_x(SCREENS_LINE_FIRST[screen] + cursor + scratch_second),
+        get_text_y() +
+          get_text_inset() +
+          scratch_second * get_text_pitch() -
+          (get_text_line_kind(SCREENS_LINE_FIRST[screen] + cursor + scratch_second) ==
+            LINE_KIND_HEADING),
+        SCREENS_TEXT_FONT_SIZE[screen],
+        get_text_line_kind(SCREENS_LINE_FIRST[screen] + cursor + scratch_second) == LINE_KIND_LIT
+          ? get_text_paper()
+          : !get_text_paper(),
+        addr(LINE_TEXT[SCREENS_LINE_FIRST[screen] + cursor + scratch_second])
+      );
+      if (HAS_TEXT_MARKS)
+        draw_text_marks(
+          SCREENS_LINE_FIRST[screen] + cursor + scratch_second,
+          get_text_y() + get_text_inset() + scratch_second * get_text_pitch()
+        );
+    }
+  }
+  if (is_more_arrows_shown())
+    draw_more_arrows(
+      get_body_x(),
+      get_body_y(),
+      get_body_width(),
+      get_body_height(),
+      cursor > 0,
+      cursor + get_text_rows() < SCREENS_LINE_COUNT[screen]
+    );
+}
+
+function handle_text_screen() {
+  if (event_press(BUTTON_DOWN) && cursor + get_text_rows() < SCREENS_LINE_COUNT[screen]) {
+    cursor++;
+    is_dirty = TRUE;
+  }
+  if (event_press(BUTTON_UP) && cursor > 0) {
+    cursor--;
+    is_dirty = TRUE;
+  }
+}

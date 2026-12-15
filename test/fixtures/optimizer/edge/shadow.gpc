@@ -1,0 +1,12 @@
+int v, w;
+function f(v) {
+  return v + 1;
+}
+function g(w) {
+  w = w + 2;
+  return w;
+}
+main {
+  set_val(PS5_L2, f(get_ival(PS5_UP)) + g(get_ival(PS5_DOWN)));
+  set_val(PS5_R2, v + w);
+}

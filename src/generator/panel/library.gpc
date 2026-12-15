@@ -1,0 +1,88 @@
+function count_value_characters(item) {
+  if (ITEMS_KIND[item] == KIND_SWITCH) return 3 - setting[get_setting_index(item)];
+  if (ITEMS_KIND[item] == KIND_CHOICE)
+    return OPTION_LENGTH[ITEMS_OPTION[item] + setting[get_setting_index(item)]];
+  return NUMBER_DIGITS_MINIMUM >= 3 ||
+    (NUMBER_DIGITS_MAXIMUM >= 3 && setting[get_setting_index(item)] >= 100)
+    ? 3
+    : NUMBER_DIGITS_MAXIMUM >= 2 &&
+      (NUMBER_DIGITS_MINIMUM >= 2 || setting[get_setting_index(item)] >= 10)
+      ? 2
+      : 1;
+}
+
+function draw_panel_value(item, x, y, room, align, size, ink) {
+  scratch_fifth = count_value_characters(item);
+  x = place(align, x, room, scratch_fifth * get_font_width(size));
+  if (ITEMS_KIND[item] == KIND_SWITCH)
+    print(x, y, size, ink, setting[get_setting_index(item)] ? addr(TEXT_ON) : addr(TEXT_OFF));
+  else if (ITEMS_KIND[item] == KIND_CHOICE)
+    print(
+      x,
+      y,
+      size,
+      ink,
+      addr(OPTION_TEXT[ITEMS_OPTION[item] + setting[get_setting_index(item)]])
+    );
+  else {
+    scratch_third = setting[get_setting_index(item)];
+    put_decimal_digits(
+      scratch_fifth == 1
+        ? scratch_third % 10
+        : scratch_fifth == 2 ? scratch_third % 100 : scratch_third,
+      1,
+      scratch_fifth
+    );
+    puts_oled(x, y, size, scratch_fifth, ink);
+  }
+}
+
+function draw_live_value(cell, x, y, room, align, size, ink) {
+  scratch_first = panel_read(cell);
+  if (HAS_PANEL_BAR && CELL_LIVE[cell] == CELL_LIVE_BAR) {
+    rect_oled(x, y, room, get_font_height(size), FALSE, ink);
+    if (scratch_first)
+      rect_oled(
+        x + 2,
+        y + 2,
+        max(1, (room - 4) * scratch_first / 100),
+        get_font_height(size) - 4,
+        TRUE,
+        ink
+      );
+  } else if (HAS_PANEL_SWITCH && CELL_LIVE[cell] == CELL_LIVE_SWITCH) {
+    print(
+      place(align, x, room, (scratch_first ? 2 : 3) * get_font_width(size)),
+      y,
+      size,
+      ink,
+      scratch_first ? addr(TEXT_ON) : addr(TEXT_OFF)
+    );
+  } else {
+    scratch_third = abs(scratch_first);
+    scratch_fourth = 1;
+    for (scratch_fifth = scratch_third; scratch_fifth > 9; scratch_fifth /= 10) scratch_fourth++;
+    scratch_fourth += (scratch_first < 0);
+    put_decimal_digits(
+      scratch_third < 0 ? scratch_third % 10 : scratch_third,
+      1 + (scratch_first < 0),
+      scratch_fourth
+    );
+    if (scratch_first < 0) putc_oled(1, ASCII_MINUS);
+    scratch_fifth = place(
+      align,
+      x,
+      room,
+      (scratch_fourth + CELL_UNIT_LENGTH[cell]) * get_font_width(size)
+    );
+    puts_oled(scratch_fifth, y, size, scratch_fourth, ink);
+    if (CELL_UNIT_LENGTH[cell])
+      print(
+        scratch_fifth + scratch_fourth * get_font_width(size),
+        y,
+        size,
+        ink,
+        addr(CELL_UNIT[IS_UNIT_SHARED ? 0 : cell])
+      );
+  }
+}

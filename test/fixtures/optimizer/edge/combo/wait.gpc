@@ -1,0 +1,24 @@
+int g, h, k;
+main {
+  g = get_ival(PS5_UP);
+  if (!combo_running(C1)) combo_run(C1);
+  set_val(PS5_RY, h + k);
+}
+combo C1 {
+  g = 0;
+  k = 3;
+  set_val(PS5_R1, 100);
+  wait(100);
+  set_val(PS5_L2, g * 10 + k);
+  h = g;
+  wait(100);
+  k = 0;
+  call(C2);
+  set_val(PS5_R2, h);
+}
+combo C2 {
+  k = 1;
+  wait(50);
+  set_val(PS5_L1, k * 50);
+  k = 2;
+}

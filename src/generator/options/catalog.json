@@ -1,0 +1,8657 @@
+{
+  "parts": [
+    {
+      "name": "screen",
+      "level": "screen",
+      "parent": null
+    },
+    {
+      "name": "title",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "list",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "scrollbar",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "hint",
+      "level": "item",
+      "parent": "screen"
+    },
+    {
+      "name": "legend",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "back",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "row",
+      "level": "item",
+      "parent": "list"
+    },
+    {
+      "name": "highlight",
+      "level": "item",
+      "parent": "row"
+    },
+    {
+      "name": "label",
+      "level": "item",
+      "parent": "row"
+    },
+    {
+      "name": "value",
+      "level": "item",
+      "parent": "row"
+    },
+    {
+      "name": "big",
+      "level": "item",
+      "parent": null
+    },
+    {
+      "name": "arrows",
+      "level": "item",
+      "parent": "row"
+    },
+    {
+      "name": "dialog",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "question",
+      "level": "screen",
+      "parent": "dialog"
+    },
+    {
+      "name": "answer",
+      "level": "screen",
+      "parent": "dialog"
+    },
+    {
+      "name": "picked",
+      "level": "screen",
+      "parent": "answer"
+    },
+    {
+      "name": "message",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "progress",
+      "level": "item",
+      "parent": "row"
+    },
+    {
+      "name": "text",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "page",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "heading",
+      "level": "screen",
+      "parent": "page"
+    },
+    {
+      "name": "dots",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "pager",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "tabs",
+      "level": "screen",
+      "parent": "title"
+    },
+    {
+      "name": "picture",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "splash",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "welcome",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "welcomeTitle",
+      "level": "screen",
+      "parent": "welcome"
+    },
+    {
+      "name": "welcomeFooter",
+      "level": "screen",
+      "parent": "welcome"
+    },
+    {
+      "name": "sticks",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "triggers",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "buttons",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "status",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "plot",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "reading",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "cells",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "caption",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "rows",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "header",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "tiles",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "labels",
+      "level": "screen",
+      "parent": "tiles"
+    },
+    {
+      "name": "more",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "paged",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "selector",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "carousel",
+      "level": "screen",
+      "parent": "screen"
+    },
+    {
+      "name": "controls",
+      "level": "screen",
+      "parent": null
+    }
+  ],
+  "options": [
+    {
+      "part": "screen",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "screen",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "screen",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "title",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "top",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "position",
+      "type": "enum",
+      "values": [
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "hidden"
+      ],
+      "default": "top",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "title",
+      "property": "line",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "list",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "list",
+      "property": "indent",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 24,
+      "default": 8,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "guide",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "list",
+      "property": "headerLine",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "side",
+      "type": "enum",
+      "values": [
+        "left",
+        "right"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "bar",
+        "thumb",
+        "arrows",
+        "dots",
+        "count"
+      ],
+      "default": "bar",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "thickness",
+      "type": "int",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "hideAtEnds",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "scrollbar",
+      "property": "dotCount",
+      "type": "int",
+      "minimum": 2,
+      "maximum": 12,
+      "default": 5,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "shown",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "hint",
+      "property": "line",
+      "type": "enum",
+      "values": [
+        "none",
+        "above",
+        "below"
+      ],
+      "default": "none",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "shown",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right",
+        "split"
+      ],
+      "default": "split",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "legend",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "none",
+        "arrow",
+        "text",
+        "arrowAndText"
+      ],
+      "default": "none",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "back",
+      "property": "position",
+      "type": "enum",
+      "values": [
+        "titleBar",
+        "topLeft",
+        "bottomLeft",
+        "bottomRight"
+      ],
+      "default": "titleBar",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "row",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "row",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "highlight",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "invert",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "highlight",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "highlight",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "label",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "switchLook",
+      "type": "enum",
+      "values": [
+        "words",
+        "checkbox",
+        "toggle",
+        "dot"
+      ],
+      "default": "words",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "sliderLook",
+      "type": "enum",
+      "values": [
+        "fill",
+        "handle",
+        "ticks",
+        "segments"
+      ],
+      "default": "fill",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "limits",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "value",
+      "property": "radioMark",
+      "type": "enum",
+      "values": [
+        "dot",
+        "filled",
+        "check",
+        "highlight"
+      ],
+      "default": "dot",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "big",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "large",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "shown",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "arrows",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "dialog",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": false
+    },
+    {
+      "part": "dialog",
+      "property": "background",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "layout",
+      "type": "enum",
+      "values": [
+        "box",
+        "screen",
+        "framedScreen"
+      ],
+      "default": "box",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "start",
+      "type": "enum",
+      "values": [
+        "yes",
+        "no"
+      ],
+      "default": "yes",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dialog",
+      "property": "wrap",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "top",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "question",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 40,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 8,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "layout",
+      "type": "enum",
+      "values": [
+        "sideBySide",
+        "stacked"
+      ],
+      "default": "sideBySide",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "answer",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "plain",
+        "border",
+        "filled"
+      ],
+      "default": "border",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picked",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "plain",
+        "border",
+        "filled"
+      ],
+      "default": "filled",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "background",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "plain",
+        "border",
+        "filled"
+      ],
+      "default": "filled",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "message",
+      "property": "duration",
+      "type": "int",
+      "minimum": 300,
+      "maximum": 10000,
+      "default": 1200,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "invert",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "line",
+        "row",
+        "screen",
+        "frame"
+      ],
+      "default": "line",
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "progress",
+      "property": "duration",
+      "type": "int",
+      "minimum": 300,
+      "maximum": 5000,
+      "default": 1000,
+      "levels": [
+        "menu",
+        "screen",
+        "item"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "text",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "page",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "top",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "heading",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 3,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "dots",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 3,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "pager",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "wrap",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "look",
+      "type": "enum",
+      "values": [
+        "arrows",
+        "underline",
+        "filled",
+        "boxed",
+        "dots"
+      ],
+      "default": "arrows",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tabs",
+      "property": "position",
+      "type": "enum",
+      "values": [
+        "top",
+        "bottom"
+      ],
+      "default": "top",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "picture",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "picture",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "splash",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcome",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "invert",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeTitle",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "invert",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "welcomeFooter",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "left",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 24,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 8,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "sticks",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "dot",
+        "numbers"
+      ],
+      "default": "dot",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 40,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 4,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "bar",
+        "number",
+        "both"
+      ],
+      "default": "bar",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "triggers",
+      "property": "labels",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "shown",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 6,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "buttons",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "top",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "invert",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "status",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "plot",
+      "property": "style",
+      "type": "enum",
+      "values": [
+        "line",
+        "bars"
+      ],
+      "default": "line",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "topLeft",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "reading",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "cells",
+      "property": "columns",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "anchor",
+      "type": "enum",
+      "values": [
+        "topLeft",
+        "top",
+        "topRight",
+        "left",
+        "center",
+        "right",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ],
+      "default": "bottom",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "width",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 128,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "height",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 64,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "caption",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "rows",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "rows",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "rows",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "rows",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "header",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "header",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "header",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "header",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "header",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "invert",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "tiles",
+      "property": "columns",
+      "type": "int",
+      "minimum": 1,
+      "maximum": 4,
+      "default": 2,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "labels",
+      "property": "shown",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "labels",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "labels",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "labels",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "more",
+      "property": "shown",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "more",
+      "property": "x",
+      "type": "int",
+      "minimum": -127,
+      "maximum": 127,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "more",
+      "property": "y",
+      "type": "int",
+      "minimum": -63,
+      "maximum": 63,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "more",
+      "property": "spacing",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "more",
+      "property": "position",
+      "type": "enum",
+      "values": [
+        "right",
+        "bottom",
+        "bottomLeft",
+        "bottomRight"
+      ],
+      "default": "right",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "large",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "header",
+      "type": "enum",
+      "values": [
+        "twoCells",
+        "oneCell",
+        "none"
+      ],
+      "default": "twoCells",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "headerFrame",
+      "type": "enum",
+      "values": [
+        "box",
+        "line"
+      ],
+      "default": "box",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "slider",
+      "type": "enum",
+      "values": [
+        "ticks",
+        "line",
+        "bar",
+        "none"
+      ],
+      "default": "ticks",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "hint",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "paged",
+      "property": "hintLine",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "align",
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "center",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "large",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "look",
+      "type": "enum",
+      "values": [
+        "neighbors",
+        "arrows",
+        "both"
+      ],
+      "default": "neighbors",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "frame",
+      "type": "enum",
+      "values": [
+        "none",
+        "line",
+        "box"
+      ],
+      "default": "none",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "selector",
+      "property": "wrap",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "border",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 3,
+      "default": 0,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "padding",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 8,
+      "default": 1,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "fontSize",
+      "type": "enum",
+      "values": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "large",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": true,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "look",
+      "type": "enum",
+      "values": [
+        "icon",
+        "name"
+      ],
+      "default": "icon",
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "dots",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "arrows",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "peek",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "carousel",
+      "property": "wrap",
+      "type": "bool",
+      "default": true,
+      "levels": [
+        "menu",
+        "screen"
+      ],
+      "inherits": false,
+      "table": true
+    },
+    {
+      "part": "controls",
+      "property": "open",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "OPTIONS",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "openWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "L2",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "openFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "openHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "close",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "OPTIONS",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "closeWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "closeFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "closeHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "back",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "CIRCLE",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "backWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "backFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "backHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "select",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "CROSS",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "selectWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "selectFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "selectHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "up",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "UP",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "upWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "upFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "upHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "down",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "DOWN",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "downWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "downFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "downHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueLeft",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "LEFT",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueLeftWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueLeftFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueLeftHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueRight",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "RIGHT",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueRightWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueRightFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "valueRightHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageLeft",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "L1",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageLeftWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageLeftFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageLeftHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageRight",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "R1",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageRightWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageRightFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "pageRightHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "reset",
+      "type": "enum",
+      "values": [
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "SQUARE",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "resetWith",
+      "type": "enum",
+      "values": [
+        "none",
+        "UP",
+        "DOWN",
+        "LEFT",
+        "RIGHT",
+        "CROSS",
+        "CIRCLE",
+        "SQUARE",
+        "TRIANGLE",
+        "L1",
+        "R1",
+        "L2",
+        "R2",
+        "L3",
+        "R3",
+        "OPTIONS",
+        "SHARE",
+        "TOUCH"
+      ],
+      "default": "none",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "resetFires",
+      "type": "enum",
+      "values": [
+        "press",
+        "release",
+        "hold",
+        "doubleTap"
+      ],
+      "default": "press",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "resetHold",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 5000,
+      "default": 500,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "doubleTap",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 1000,
+      "default": 300,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "repeat",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "arrowsFlipSwitch",
+      "type": "bool",
+      "default": false,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "repeatDelay",
+      "type": "int",
+      "minimum": 100,
+      "maximum": 2000,
+      "default": 350,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "repeatEvery",
+      "type": "int",
+      "minimum": 20,
+      "maximum": 1000,
+      "default": 80,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "repeatFastEvery",
+      "type": "int",
+      "minimum": 10,
+      "maximum": 1000,
+      "default": 40,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "repeatFastAfter",
+      "type": "int",
+      "minimum": 0,
+      "maximum": 10000,
+      "default": 1000,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "repeatFastStep",
+      "type": "int",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 4,
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    },
+    {
+      "part": "controls",
+      "property": "block",
+      "type": "enum",
+      "values": [
+        "all",
+        "menu",
+        "none"
+      ],
+      "default": "all",
+      "levels": [
+        "menu"
+      ],
+      "inherits": false,
+      "table": false
+    }
+  ]
+}

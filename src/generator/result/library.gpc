@@ -1,0 +1,73 @@
+define RESULT_ACTION_RESET = 1;
+define RESULT_ACTION_CLOSE = 2;
+define RESULT_ICON_BAND_HEIGHT = 13;
+define RESULT_LINE_PITCH = 11;
+
+function draw_result_screen() {
+  scratch_fourth = get_area_x() + get_area_width() / 2;
+  scratch_fifth =
+    get_body_y() +
+    (get_body_height() - RESULT_ICON_BAND_HEIGHT - RESULT_COUNT[screen] * RESULT_LINE_PITCH) / 2;
+  if (RESULT_ICON[screen] == MESSAGE_ICON_TICK) {
+    line_oled(
+      scratch_fourth - 6,
+      scratch_fifth + 5,
+      scratch_fourth - 2,
+      scratch_fifth + 9,
+      1,
+      !get_paper()
+    );
+    line_oled(
+      scratch_fourth - 2,
+      scratch_fifth + 9,
+      scratch_fourth + 6,
+      scratch_fifth,
+      1,
+      !get_paper()
+    );
+  } else if (RESULT_ICON[screen] == MESSAGE_ICON_CROSS) {
+    line_oled(
+      scratch_fourth - 5,
+      scratch_fifth,
+      scratch_fourth + 5,
+      scratch_fifth + 10,
+      1,
+      !get_paper()
+    );
+    line_oled(
+      scratch_fourth - 5,
+      scratch_fifth + 10,
+      scratch_fourth + 5,
+      scratch_fifth,
+      1,
+      !get_paper()
+    );
+  } else {
+    putc_oled(1, RESULT_ICON[screen] == MESSAGE_ICON_WARNING ? ASCII_EXCLAMATION : ASCII_LOWER_I);
+    puts_oled(scratch_fourth - 3, scratch_fifth, OLED_FONT_SMALL, 1, !get_paper());
+  }
+  for (scratch_second = 0; scratch_second < RESULT_COUNT[screen]; scratch_second++) {
+    scratch_first = RESULT_FIRST[screen] + scratch_second;
+    print(
+      scratch_fourth - RESULT_LENGTH[scratch_first] * OLED_FONT_SMALL_WIDTH / 2,
+      scratch_fifth + RESULT_ICON_BAND_HEIGHT + scratch_second * RESULT_LINE_PITCH,
+      OLED_FONT_SMALL,
+      !get_paper(),
+      addr(RESULT_TEXT[scratch_first])
+    );
+  }
+}
+
+function handle_result_screen() {
+  if (event_press(BUTTON_SELECT)) {
+    if (RESULT_ACTION[screen] == RESULT_ACTION_CLOSE) close_menu();
+    else {
+      if (RESULT_ACTION[screen] == RESULT_ACTION_RESET) {
+        reset_settings();
+        has_changed = TRUE;
+      }
+      if (RESULT_ACTION[screen] > RESULT_ACTION_CLOSE) menu_action = RESULT_ACTION[screen] - 1;
+      go_back();
+    }
+  }
+}

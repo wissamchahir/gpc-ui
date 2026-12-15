@@ -1,0 +1,14 @@
+int a, n;
+function f() {
+  n = n + 1;
+  return n;
+}
+main {
+  a = get_ival(PS5_UP);
+  if (get_pvar(SPVAR_3, 0, 9, 0) == 1) {}
+  if (a && f() > 2) {}
+  if (a || f() > 3) {} else {}
+  if (a ? f() : 0) {}
+  if (f() + f() > 100) {}
+  set_val(PS5_L2, n);
+}

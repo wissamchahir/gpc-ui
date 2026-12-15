@@ -1,0 +1,45 @@
+function get_picture_inset() {
+  return SCREENS_PICTURE_BORDER[screen] + SCREENS_PICTURE_PADDING[screen];
+}
+function get_picture_paper() {
+  return get_paper() ^ SCREENS_PICTURE_IS_INVERTED[screen];
+}
+
+function draw_picture_screen() {
+  if (SCREENS_PICTURE_IS_SHOWN[screen]) {
+    scratch_fourth = PICTURE_WIDTH[SCREENS_PICTURE[screen]] + 2 * get_picture_inset();
+    scratch_fifth = PICTURE_HEIGHT[SCREENS_PICTURE[screen]] + 2 * get_picture_inset();
+    scratch_second = place_column(
+      SCREENS_PICTURE_ANCHOR[screen],
+      get_body_x() + SCREENS_PICTURE_SPACING[screen],
+      get_body_width() - 2 * SCREENS_PICTURE_SPACING[screen],
+      scratch_fourth,
+      SCREENS_PICTURE_X[screen]
+    );
+    scratch_first = place_row(
+      SCREENS_PICTURE_ANCHOR[screen],
+      get_body_y() + SCREENS_PICTURE_SPACING[screen],
+      get_body_height() - 2 * SCREENS_PICTURE_SPACING[screen],
+      scratch_fifth,
+      SCREENS_PICTURE_Y[screen]
+    );
+    draw_box(
+      scratch_second,
+      scratch_first,
+      scratch_fourth,
+      scratch_fifth,
+      SCREENS_PICTURE_IS_INVERTED[screen],
+      SCREENS_PICTURE_BORDER[screen],
+      get_picture_paper()
+    );
+    image_oled(
+      scratch_second + get_picture_inset(),
+      scratch_first + get_picture_inset(),
+      !get_picture_paper(),
+      FALSE,
+      PICTURE_IMAGE[SCREENS_PICTURE[screen]]
+    );
+  }
+}
+
+function handle_picture_screen() {}

@@ -1,0 +1,18 @@
+enum {
+  MODE_A,
+  MODE_B,
+  MODE_C
+};
+define BASE = 10;
+define TOP = BASE * 3;
+define NEVER = TOP + 1;
+const int16 W[] = { 100, 200, 300 };
+const uint8 EMPTYISH[] = { 0 };
+int mode, hold;
+main {
+  if (event_press(PS5_CROSS)) mode = (mode + 1) % 3;
+  if (event_press(PS5_CIRCLE)) mode = MODE_A;
+  hold = W[mode] / 10 + TOP + EMPTYISH[mode % 1];
+  set_val(PS5_L2, hold);
+  if (mode == MODE_C) set_val(PS5_R2, 50);
+}

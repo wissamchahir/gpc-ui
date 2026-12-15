@@ -1,0 +1,71 @@
+define MORE_ARROW_PAIR_WIDTH = 12;
+define MORE_ARROW_PAIR_PITCH = 7;
+
+int more_arrows_row;
+int more_arrows_x;
+int more_arrows_y;
+
+function is_more_arrows_shown() {
+  return SCREENS_MORE_ARROWS_IS_SHOWN[screen];
+}
+
+function get_more_arrows_side_width() {
+  return is_more_arrows_shown() &&
+    SCREENS_MORE_ARROWS_POSITION[screen] == MORE_ARROWS_POSITION_RIGHT
+    ? MORE_ARROW_WIDTH + 2 * SCREENS_MORE_ARROWS_SPACING[screen]
+    : 0;
+}
+
+function get_more_arrows_under_height() {
+  return is_more_arrows_shown() &&
+    SCREENS_MORE_ARROWS_POSITION[screen] != MORE_ARROWS_POSITION_RIGHT
+    ? MORE_ARROW_HEIGHT + 2 * SCREENS_MORE_ARROWS_SPACING[screen]
+    : 0;
+}
+
+function draw_more_arrow(x, y, is_up) {
+  for (more_arrows_row = 0; more_arrows_row < 3; more_arrows_row++)
+    line_oled(
+      x + 2 - more_arrows_row,
+      y + (is_up ? more_arrows_row : 2 - more_arrows_row),
+      x + 2 + more_arrows_row,
+      y + (is_up ? more_arrows_row : 2 - more_arrows_row),
+      1,
+      !get_paper()
+    );
+}
+
+function draw_more_arrows(x, y, width, height, has_more_above, has_more_below) {
+  if (SCREENS_MORE_ARROWS_POSITION[screen] == MORE_ARROWS_POSITION_RIGHT) {
+    more_arrows_x =
+      x +
+      width -
+      SCREENS_MORE_ARROWS_SPACING[screen] -
+      MORE_ARROW_WIDTH +
+      SCREENS_MORE_ARROWS_X[screen];
+    if (has_more_above)
+      draw_more_arrow(
+        more_arrows_x,
+        y + SCREENS_MORE_ARROWS_SPACING[screen] + SCREENS_MORE_ARROWS_Y[screen],
+        TRUE
+      );
+    if (has_more_below)
+      draw_more_arrow(
+        more_arrows_x,
+        y + height - SCREENS_MORE_ARROWS_SPACING[screen] - 3 + SCREENS_MORE_ARROWS_Y[screen],
+        FALSE
+      );
+  } else {
+    more_arrows_x = SCREENS_MORE_ARROWS_POSITION[screen] == MORE_ARROWS_POSITION_BOTTOM_LEFT
+      ? x + SCREENS_MORE_ARROWS_SPACING[screen]
+      : SCREENS_MORE_ARROWS_POSITION[screen] == MORE_ARROWS_POSITION_BOTTOM
+        ? x + (width - MORE_ARROW_PAIR_WIDTH) / 2
+        : x + width - SCREENS_MORE_ARROWS_SPACING[screen] - 12;
+    more_arrows_x = more_arrows_x + SCREENS_MORE_ARROWS_X[screen];
+    more_arrows_y =
+      y + height - SCREENS_MORE_ARROWS_SPACING[screen] - 3 + SCREENS_MORE_ARROWS_Y[screen];
+    if (has_more_above) draw_more_arrow(more_arrows_x, more_arrows_y, TRUE);
+    if (has_more_below)
+      draw_more_arrow(more_arrows_x + MORE_ARROW_PAIR_PITCH, more_arrows_y, FALSE);
+  }
+}

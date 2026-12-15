@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "endOfLine": "lf",
+  "insertFinalNewline": true,
+  "semi": true,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "quoteProps": "as-needed",
+  "trailingComma": "all",
+  "proseWrap": "preserve",
+  "ignorePatterns": [
+    ".agents/**",
+    ".claude/**",
+    "vendor/**",
+    "pnpm-lock.yaml",
+    "src/generator/options/catalog.json"
+  ]
+}

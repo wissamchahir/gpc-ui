@@ -1,0 +1,18 @@
+int z;
+function g(p) {
+  set_val(PS5_R2, 0);
+  set_val(PS5_L2, p);
+}
+function h(p) {
+  set_val(PS5_R1, 0);
+  return p + 1;
+}
+function twice(p, q) {
+  z = z + 1;
+  set_val(PS5_L1, p + q + z);
+}
+main {
+  g(get_val(PS5_R2));
+  set_val(PS5_RX, h(get_val(PS5_R1)));
+  twice(get_ival(PS5_UP), get_ival(PS5_DOWN));
+}

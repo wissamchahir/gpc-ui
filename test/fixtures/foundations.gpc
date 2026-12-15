@@ -1,0 +1,480 @@
+enum {
+  SCREEN_HOME,
+  SCREEN_SETTINGS,
+  SCREEN_ABOUT
+};
+define _SCREENS_HOME = SCREEN_HOME;
+
+enum {
+  SPEED,
+  RUMBLE,
+  COUNT
+};
+define _SETTING_SAVED_COUNT = COUNT;
+define _SAVE_SCRIPT_ID = 4711;
+define _SAVE_SETTINGS_VERSION = 1;
+
+const int8 _SETTING_MINIMUM[] = { 0, 0 };
+const int8 _SETTING_MAXIMUM[] = { 100, 1 };
+const int8 _SETTING_DEFAULT[] = { 50, 1 };
+const uint8 _SETTING_SAVED_BITS[] = { 7, 1 };
+
+define _INPUT_REPEAT_DELAY_MILLISECONDS = 400;
+define _INPUT_REPEAT_SLOW_MILLISECONDS = 120;
+define _INPUT_REPEAT_FAST_MILLISECONDS = 40;
+define _INPUT_REPEAT_FAST_AFTER_MILLISECONDS = 1500;
+
+define _INPUT_BUTTON_MENU = 1;
+define _INPUT_BUTTON_UP = 2;
+define _INPUT_BUTTON_DOWN = 4;
+define _INPUT_BUTTON_LEFT = 8;
+define _INPUT_BUTTON_RIGHT = 16;
+define _INPUT_BUTTON_ACCEPT = 32;
+define _INPUT_BUTTON_BACK = 64;
+define _INPUT_BUTTON_PREVIOUS = 128;
+define _INPUT_BUTTON_NEXT = 256;
+define _INPUT_BUTTON_ALTERNATE = 512;
+define _INPUT_BUTTON_COUNT = 10;
+define _INPUT_BUTTONS_THAT_REPEAT = 30;
+
+const uint8 _INPUT_BUTTON_CODES[] = {
+  PS5_OPTIONS,
+  PS5_UP,
+  PS5_DOWN,
+  PS5_LEFT,
+  PS5_RIGHT,
+  PS5_CROSS,
+  PS5_CIRCLE,
+  PS5_L1,
+  PS5_R1,
+  PS5_SQUARE
+};
+
+int _input_pressed_buttons;
+int _input_buttons_held;
+int _input_is_repeat;
+int _input_elapsed_milliseconds;
+
+int _input_repeating_button;
+int _input_repeating_held_milliseconds;
+int _input_repeat_timer_milliseconds;
+int _input_repeat_gap_milliseconds;
+int _input_buttons_down_now;
+int _input_button_index;
+
+function _input_scan() {
+  _input_buttons_down_now = 0;
+  for (_input_button_index = 0; _input_button_index < _INPUT_BUTTON_COUNT; _input_button_index++) {
+    if (get_ival(_INPUT_BUTTON_CODES[_input_button_index]))
+      _input_buttons_down_now = _input_buttons_down_now | (1 << _input_button_index);
+  }
+  _input_pressed_buttons = _input_buttons_down_now & ~_input_buttons_held;
+  _input_buttons_held = _input_buttons_down_now;
+}
+
+main {
+  _input_elapsed_milliseconds = get_rtime();
+  _input_is_repeat = FALSE;
+
+  if (!is_menu_open) {
+    _input_pressed_buttons = 0;
+    if (get_ival(_INPUT_BUTTON_CODES[0])) {
+      if (!(_input_buttons_held & _INPUT_BUTTON_MENU)) _input_pressed_buttons = _INPUT_BUTTON_MENU;
+      _input_buttons_held = _INPUT_BUTTON_MENU;
+    } else {
+      _input_buttons_held = 0;
+    }
+  } else {
+    _input_scan();
+
+    if (_input_pressed_buttons & _INPUT_BUTTONS_THAT_REPEAT) {
+      _input_repeating_button = _INPUT_BUTTON_RIGHT;
+      while (!(_input_pressed_buttons & _input_repeating_button))
+        _input_repeating_button = _input_repeating_button >> 1;
+      _input_repeating_held_milliseconds = 0;
+      _input_repeat_timer_milliseconds = _INPUT_REPEAT_SLOW_MILLISECONDS;
+    }
+
+    if (_input_repeating_button) {
+      if (!(_input_buttons_held & _input_repeating_button)) {
+        _input_repeating_button = 0;
+      } else if (!(_input_pressed_buttons & _input_repeating_button)) {
+        _input_repeating_held_milliseconds =
+          _input_repeating_held_milliseconds + _input_elapsed_milliseconds;
+
+        if (_input_repeating_held_milliseconds >= _INPUT_REPEAT_DELAY_MILLISECONDS) {
+          _input_repeat_gap_milliseconds = _INPUT_REPEAT_SLOW_MILLISECONDS;
+          if (_input_repeating_held_milliseconds >= _INPUT_REPEAT_FAST_AFTER_MILLISECONDS) {
+            _input_repeat_gap_milliseconds = _INPUT_REPEAT_FAST_MILLISECONDS;
+            _input_repeating_held_milliseconds = _INPUT_REPEAT_FAST_AFTER_MILLISECONDS;
+          }
+
+          _input_repeat_timer_milliseconds =
+            _input_repeat_timer_milliseconds + _input_elapsed_milliseconds;
+          if (_input_repeat_timer_milliseconds >= _input_repeat_gap_milliseconds) {
+            _input_repeat_timer_milliseconds =
+              _input_repeat_timer_milliseconds - _input_repeat_gap_milliseconds;
+            _input_pressed_buttons = _input_pressed_buttons | _input_repeating_button;
+            _input_is_repeat = TRUE;
+          }
+        }
+      }
+    }
+  }
+}
+
+define _SCREENS_MAXIMUM_DEPTH = 1;
+define _SCREENS_OPEN_HOLD_BUTTON = PS5_L2;
+
+int is_menu_open;
+int _screens_current;
+int _screens_cursor;
+int _screen_needs_drawing;
+
+int _screens_history_depth;
+int _screens_saved_screens[_SCREENS_MAXIMUM_DEPTH];
+int _screens_saved_cursors[_SCREENS_MAXIMUM_DEPTH];
+int _screens_swallowed_buttons;
+int _screens_button_index;
+
+main {
+  if (!is_menu_open) {
+    if ((_input_pressed_buttons & _INPUT_BUTTON_MENU) && get_ival(_SCREENS_OPEN_HOLD_BUTTON))
+      _screens_open();
+  } else if (_input_pressed_buttons & _INPUT_BUTTON_MENU) {
+    _screens_close();
+  } else if (_input_pressed_buttons & _INPUT_BUTTON_BACK) {
+    _screens_back();
+  }
+
+  if (is_menu_open) {
+    block_all_inputs();
+  } else if (_screens_swallowed_buttons) {
+    for (
+      _screens_button_index = 0;
+      _screens_button_index < _INPUT_BUTTON_COUNT;
+      _screens_button_index++
+    ) {
+      if (_screens_swallowed_buttons & (1 << _screens_button_index)) {
+        if (get_ival(_INPUT_BUTTON_CODES[_screens_button_index])) {
+          set_val(_INPUT_BUTTON_CODES[_screens_button_index], 0);
+        } else {
+          _screens_swallowed_buttons = _screens_swallowed_buttons ^ (1 << _screens_button_index);
+        }
+      }
+    }
+  }
+}
+
+function _screens_open() {
+  is_menu_open = TRUE;
+  _screens_history_depth = 0;
+  _screens_current = _SCREENS_HOME;
+  _screens_cursor = 0;
+  _screen_needs_drawing = TRUE;
+
+  _input_scan();
+  _input_pressed_buttons = _INPUT_BUTTON_MENU;
+  _input_repeating_button = 0;
+}
+
+function _screens_push(_screens_push_screen) {
+  if (_screens_history_depth < _SCREENS_MAXIMUM_DEPTH) {
+    _screens_saved_screens[_screens_history_depth] = _screens_current;
+    _screens_saved_cursors[_screens_history_depth] = _screens_cursor;
+    _screens_history_depth++;
+    _screens_current = _screens_push_screen;
+    _screens_cursor = 0;
+    _screen_needs_drawing = TRUE;
+  }
+}
+
+function _screens_back() {
+  if (_screens_history_depth > 0) {
+    _screens_history_depth--;
+    _screens_current = _screens_saved_screens[_screens_history_depth];
+    _screens_cursor = _screens_saved_cursors[_screens_history_depth];
+    _screen_needs_drawing = TRUE;
+  } else {
+    _screens_close();
+  }
+}
+
+function _screens_close() {
+  is_menu_open = FALSE;
+
+  _screens_swallowed_buttons = _input_buttons_held;
+
+  cls_oled(OLED_BLACK);
+  if (_save_has_unsaved_changes) write_saved_settings();
+}
+
+define _SAVE_HEADER = (_SAVE_SCRIPT_ID << 8) | _SAVE_SETTINGS_VERSION;
+
+int setting[_SETTING_SAVED_COUNT];
+int _save_has_unsaved_changes;
+
+int _save_read_slot;
+int _save_word;
+int _save_bits_used;
+int _save_setting_bits;
+int _save_value;
+int _save_setting_index;
+
+init {
+  _save_load();
+}
+
+main {}
+
+function setting_step(_save_setting, _save_amount) {
+  _save_value = setting[_save_setting] + _save_amount;
+  if (_save_value < _SETTING_MINIMUM[_save_setting]) _save_value = _SETTING_MINIMUM[_save_setting];
+  if (_save_value > _SETTING_MAXIMUM[_save_setting]) _save_value = _SETTING_MAXIMUM[_save_setting];
+  if (_save_value == setting[_save_setting]) return FALSE;
+
+  setting[_save_setting] = _save_value;
+  _save_has_unsaved_changes = TRUE;
+  return TRUE;
+}
+
+function _setting_cycle(_save_setting) {
+  if (setting[_save_setting] >= _SETTING_MAXIMUM[_save_setting]) {
+    setting[_save_setting] = _SETTING_MINIMUM[_save_setting];
+  } else {
+    setting[_save_setting] = setting[_save_setting] + 1;
+  }
+  _save_has_unsaved_changes = TRUE;
+}
+
+function _setting_reset() {
+  for (_save_setting_index = 0; _save_setting_index < _SETTING_SAVED_COUNT; _save_setting_index++) {
+    if (setting[_save_setting_index] != _SETTING_DEFAULT[_save_setting_index]) {
+      setting[_save_setting_index] = _SETTING_DEFAULT[_save_setting_index];
+      _save_has_unsaved_changes = TRUE;
+    }
+  }
+}
+
+function write_saved_settings() {
+  set_pvar(SPVAR_1, _SAVE_HEADER);
+
+  _save_read_slot = SPVAR_2;
+  _save_word = 0;
+  _save_bits_used = 0;
+
+  for (_save_setting_index = 0; _save_setting_index < _SETTING_SAVED_COUNT; _save_setting_index++) {
+    _save_setting_bits = _SETTING_SAVED_BITS[_save_setting_index];
+    _save_value = setting[_save_setting_index] - _SETTING_MINIMUM[_save_setting_index];
+    _save_word = _save_word | (_save_value << _save_bits_used);
+    _save_bits_used = _save_bits_used + _save_setting_bits;
+  }
+
+  set_pvar(_save_read_slot, _save_word);
+  _save_has_unsaved_changes = FALSE;
+}
+
+function _save_load() {
+  for (_save_setting_index = 0; _save_setting_index < _SETTING_SAVED_COUNT; _save_setting_index++) {
+    setting[_save_setting_index] = _SETTING_DEFAULT[_save_setting_index];
+  }
+  _save_has_unsaved_changes = FALSE;
+
+  if (get_pvar(SPVAR_1, 0, INT32_MAX, 0) != _SAVE_HEADER) return;
+
+  _save_read_slot = SPVAR_2;
+  _save_word = get_pvar(_save_read_slot, 0, INT32_MAX, 0);
+  _save_bits_used = 0;
+
+  for (_save_setting_index = 0; _save_setting_index < _SETTING_SAVED_COUNT; _save_setting_index++) {
+    _save_setting_bits = _SETTING_SAVED_BITS[_save_setting_index];
+    _save_value =
+      ((_save_word >> _save_bits_used) & ((1 << _save_setting_bits) - 1)) +
+      _SETTING_MINIMUM[_save_setting_index];
+    if (_save_value <= _SETTING_MAXIMUM[_save_setting_index])
+      setting[_save_setting_index] = _save_value;
+    _save_bits_used = _save_bits_used + _save_setting_bits;
+  }
+}
+
+define _TEXT_MAXIMUM_CHARACTERS = 18;
+
+int _text_length;
+int _text_number_divisor;
+int _text_number_remaining;
+
+function _text_begin() {
+  _text_length = 0;
+}
+
+function _text_character(_text_character_code) {
+  if (_text_length < _TEXT_MAXIMUM_CHARACTERS) {
+    _text_length++;
+    putc_oled(_text_length, _text_character_code);
+  }
+}
+
+function _text_number(_text_number_value) {
+  _text_number_remaining = _text_number_value;
+  if (_text_number_remaining < 0) {
+    _text_character(ASCII_MINUS);
+    _text_number_remaining = -_text_number_remaining;
+  }
+  _text_number_divisor = 1;
+  while (_text_number_remaining / _text_number_divisor >= 10) {
+    _text_number_divisor = _text_number_divisor * 10;
+  }
+  while (_text_number_divisor > 0) {
+    _text_character(ASCII_DIGIT0 + (_text_number_remaining / _text_number_divisor) % 10);
+    _text_number_divisor = _text_number_divisor / 10;
+  }
+}
+
+function _text_width(_text_font) {
+  if (_text_font == OLED_FONT_LARGE) return _text_length * 16;
+  if (_text_font == OLED_FONT_MEDIUM) return _text_length * 11;
+  return _text_length * 7;
+}
+
+function _text_draw(_text_draw_x, _text_draw_y, _text_font, _text_draw_color) {
+  if (_text_draw_x < 0) _text_draw_x = 0;
+  if (_text_length > 0)
+    puts_oled(_text_draw_x, _text_draw_y, _text_font, _text_length, _text_draw_color);
+}
+
+function _text_draw_right(_text_draw_x, _text_draw_y, _text_font, _text_draw_color) {
+  _text_draw(_text_draw_x - _text_width(_text_font), _text_draw_y, _text_font, _text_draw_color);
+}
+
+enum {
+  ROW_OPEN,
+  ROW_NUMBER,
+  ROW_TOGGLE,
+  ROW_RESET
+};
+
+const string SCREEN_TITLES[] = { "MAIN MENU", "SETTINGS", "ABOUT" };
+
+const string ROW_LABELS[] = { "Settings", "About", "Speed", "Rumble", "Reset all" };
+const uint8 ROW_KINDS[] = { ROW_OPEN, ROW_OPEN, ROW_NUMBER, ROW_TOGGLE, ROW_RESET };
+const uint8 ROW_ARGS[] = { SCREEN_SETTINGS, SCREEN_ABOUT, SPEED, RUMBLE, 0 };
+
+const uint8 SCREEN_FIRST_ROW[] = { 0, 2, 5 };
+const uint8 SCREEN_ROW_COUNT[] = { 2, 3, 0 };
+
+const string TEXT_ON = "ON";
+const string TEXT_OFF = "OFF";
+const string TEXT_ABOUT_1 = "gpc-ui foundations";
+const string TEXT_SAVED = "All saved";
+const string TEXT_UNSAVED = "Saves on close";
+
+define ROW_TOP = 13;
+define ROW_HEIGHT = 12;
+
+int app_rows;
+int app_row;
+int app_kind;
+int app_arg;
+int app_i;
+int app_y;
+int app_color;
+
+main {
+  if (is_menu_open) {
+    app_menu_input();
+    if (_screen_needs_drawing) {
+      app_draw();
+      _screen_needs_drawing = FALSE;
+    }
+  } else {
+    set_val(TRACE_1, setting[SPEED]);
+    set_val(TRACE_2, setting[RUMBLE]);
+  }
+}
+
+function app_menu_input() {
+  app_rows = SCREEN_ROW_COUNT[_screens_current];
+  if (app_rows == 0) return;
+
+  if (_input_pressed_buttons & _INPUT_BUTTON_UP) {
+    if (_screens_cursor > 0) _screens_cursor--;
+    else if (!_input_is_repeat) _screens_cursor = app_rows - 1;
+    _screen_needs_drawing = TRUE;
+  }
+  if (_input_pressed_buttons & _INPUT_BUTTON_DOWN) {
+    if (_screens_cursor < app_rows - 1) _screens_cursor++;
+    else if (!_input_is_repeat) _screens_cursor = 0;
+    _screen_needs_drawing = TRUE;
+  }
+
+  app_row = SCREEN_FIRST_ROW[_screens_current] + _screens_cursor;
+  app_kind = ROW_KINDS[app_row];
+  app_arg = ROW_ARGS[app_row];
+
+  if (_input_pressed_buttons & _INPUT_BUTTON_ACCEPT) {
+    if (app_kind == ROW_OPEN) _screens_push(app_arg);
+    else if (app_kind == ROW_TOGGLE) _setting_cycle(app_arg);
+    else if (app_kind == ROW_RESET) _setting_reset();
+    _screen_needs_drawing = TRUE;
+  }
+
+  if (app_kind == ROW_NUMBER) {
+    if ((_input_pressed_buttons & _INPUT_BUTTON_LEFT) && setting_step(app_arg, -1))
+      _screen_needs_drawing = TRUE;
+    if ((_input_pressed_buttons & _INPUT_BUTTON_RIGHT) && setting_step(app_arg, 1))
+      _screen_needs_drawing = TRUE;
+  } else if (app_kind == ROW_TOGGLE) {
+    if (
+      (_input_pressed_buttons & _INPUT_BUTTON_LEFT) ||
+      (_input_pressed_buttons & _INPUT_BUTTON_RIGHT)
+    ) {
+      if (!_input_is_repeat) {
+        _setting_cycle(app_arg);
+        _screen_needs_drawing = TRUE;
+      }
+    }
+  }
+}
+
+function app_draw() {
+  cls_oled(OLED_BLACK);
+  rect_oled(0, 0, 128, 11, TRUE, OLED_WHITE);
+  print(2, 1, OLED_FONT_SMALL, OLED_BLACK, SCREEN_TITLES[_screens_current]);
+
+  if (_screens_current == SCREEN_ABOUT) {
+    print(1, ROW_TOP + 4, OLED_FONT_SMALL, OLED_WHITE, addr(TEXT_ABOUT_1));
+    if (_save_has_unsaved_changes)
+      print(1, ROW_TOP + 20, OLED_FONT_SMALL, OLED_WHITE, addr(TEXT_UNSAVED));
+    else print(1, ROW_TOP + 20, OLED_FONT_SMALL, OLED_WHITE, addr(TEXT_SAVED));
+    return;
+  }
+
+  app_rows = SCREEN_ROW_COUNT[_screens_current];
+  for (app_i = 0; app_i < app_rows; app_i++) {
+    app_row = SCREEN_FIRST_ROW[_screens_current] + app_i;
+    app_y = ROW_TOP + app_i * ROW_HEIGHT;
+
+    app_color = OLED_WHITE;
+    if (app_i == _screens_cursor) {
+      rect_oled(0, app_y - 1, 128, ROW_HEIGHT, TRUE, OLED_WHITE);
+      app_color = OLED_BLACK;
+    }
+
+    print(3, app_y, OLED_FONT_SMALL, app_color, ROW_LABELS[app_row]);
+
+    app_kind = ROW_KINDS[app_row];
+    app_arg = ROW_ARGS[app_row];
+    if (app_kind == ROW_OPEN) {
+      _text_begin();
+      _text_character(ASCII_GREATER_THAN);
+      _text_draw_right(125, app_y, OLED_FONT_SMALL, app_color);
+    } else if (app_kind == ROW_NUMBER) {
+      _text_begin();
+      _text_number(setting[app_arg]);
+      _text_draw_right(125, app_y, OLED_FONT_SMALL, app_color);
+    } else if (app_kind == ROW_TOGGLE) {
+      if (setting[app_arg]) print(111, app_y, OLED_FONT_SMALL, app_color, addr(TEXT_ON));
+      else print(104, app_y, OLED_FONT_SMALL, app_color, addr(TEXT_OFF));
+    }
+  }
+}

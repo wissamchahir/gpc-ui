@@ -1,0 +1,14 @@
+int value[1];
+int item;
+function touch(slot) {
+  if (item == slot) value[slot] = !value[slot];
+}
+init {
+  item = get_pvar(SPVAR_1, 0, 9, 0);
+}
+main {
+  touch(-2);
+  touch(-3);
+  if (event_press(PS5_CROSS)) value[0] = !value[0];
+  set_val(PS5_L2, value[0] * 100);
+}

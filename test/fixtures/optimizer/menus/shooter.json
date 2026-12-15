@@ -1,0 +1,73 @@
+{
+  "name": "Shooter",
+  "code": "main { if (event_press(PS5_L3)) value_show(0); }",
+  "status": {
+    "show": ["rapid_fire", "anti_recoil"]
+  },
+  "profiles": {
+    "count": 2,
+    "names": ["Ranked", "Casual"]
+  },
+  "menu": {
+    "title": "MAIN MENU",
+    "items": [
+      {
+        "profile": "Profile"
+      },
+      {
+        "menu": "Combat",
+        "items": [
+          {
+            "switch": "Rapid fire",
+            "id": "rapid_fire",
+            "default": false
+          },
+          {
+            "number": "Fire delay",
+            "id": "fire_delay",
+            "minimum": 20,
+            "maximum": 300,
+            "default": 60,
+            "step": 5,
+            "unit": "ms",
+            "when": "rapid_fire"
+          },
+          {
+            "switch": "Anti-recoil",
+            "id": "anti_recoil",
+            "default": true
+          },
+          {
+            "number": "Pull down",
+            "id": "pull_down",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 30,
+            "bar": true,
+            "when": "anti_recoil"
+          }
+        ]
+      },
+      {
+        "menu": "Movement",
+        "items": [
+          {
+            "switch": "Slide cancel",
+            "id": "slide_cancel",
+            "default": false
+          },
+          {
+            "switch": "Auto sprint",
+            "id": "auto_sprint",
+            "default": true
+          }
+        ]
+      },
+      {
+        "action": "Reset all",
+        "do": "reset",
+        "confirm": "Reset everything?"
+      }
+    ]
+  }
+}

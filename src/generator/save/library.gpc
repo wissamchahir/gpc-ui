@@ -1,0 +1,151 @@
+define PROFILE_BITS = 4;
+define PROFILE_MASK = 15;
+define SAVE_ITEM_COUNT_MASK = 255;
+define SAVE_ITEM_COUNT_BITS = 8;
+define SAVE_HASH_LEFT_SHIFT = 5;
+define SAVE_HASH_RIGHT_SHIFT = 15;
+define SAVE_HASH_MASK = 1048575;
+
+define UNSET_PERSISTENT_VALUE = -1;
+
+function write_persistent_value(slot, value) {
+  if (get_pvar(slot, 0, INT32_MAX, UNSET_PERSISTENT_VALUE) != value) set_pvar(slot, value);
+}
+
+function get_save_slot(index) {
+  return SPVAR_1 + BLOCKS_START + index * PROFILE_COUNT + profile;
+}
+function read_save_layout() {
+  return get_pvar(SPVAR_2, 0, INT32_MAX, 0);
+}
+
+function pack_saved_settings() {
+  if (SAVE_ITEM_COUNT == 1)
+    write_persistent_value(get_save_slot(0), setting[SAVE_ITEM[0]] - SAVE_MINIMUM[0]);
+  else
+    for (scratch_third = 0; scratch_third < SAVE_WORD_COUNT; scratch_third++) {
+      scratch_fifth = 0;
+      for (scratch_second = 0; scratch_second < SAVE_ITEM_COUNT; scratch_second++)
+        if (SAVE_WORD_INDEX[scratch_second] == scratch_third)
+          scratch_fifth =
+            scratch_fifth |
+            (setting[SAVE_ITEM[scratch_second]] - SAVE_MINIMUM[scratch_second]) <<
+              SAVE_SHIFT[scratch_second];
+      write_persistent_value(get_save_slot(scratch_third), scratch_fifth);
+    }
+}
+
+function write_profile_state() {
+  write_persistent_value(SPVAR_3, profile | (written_profiles << PROFILE_BITS));
+}
+
+function write_saved_settings() {
+  write_persistent_value(SPVAR_1, SAVE_HEADER);
+  write_persistent_value(SPVAR_2, SAVE_LAYOUT);
+  pack_saved_settings();
+  if (HAS_PROFILES) {
+    written_profiles = written_profiles | (1 << profile);
+    write_profile_state();
+  }
+  has_changed = FALSE;
+}
+
+function read_saved_settings(item_count) {
+  if (SAVE_ITEM_COUNT == 1)
+    setting[SAVE_ITEM[0]] =
+      get_pvar(get_save_slot(0), 0, SAVE_MAXIMUM[0] - SAVE_MINIMUM[0], 0) + SAVE_MINIMUM[0];
+  else
+    for (scratch_third = 0; scratch_third < SAVE_WORD_COUNT; scratch_third++) {
+      scratch_fifth = get_pvar(get_save_slot(scratch_third), 0, INT32_MAX, 0);
+      for (scratch_second = 0; scratch_second < SAVE_ITEM_COUNT; scratch_second++) {
+        if (SAVE_WORD_INDEX[scratch_second] == scratch_third && scratch_second < item_count) {
+          setting[SAVE_ITEM[scratch_second]] =
+            (scratch_fifth >> SAVE_SHIFT[scratch_second] & (1 << SAVE_BITS[scratch_second]) - 1) +
+            SAVE_MINIMUM[scratch_second];
+          if (SAVE_CLAMP[scratch_second])
+            setting[SAVE_ITEM[scratch_second]] = clamp(
+              setting[SAVE_ITEM[scratch_second]],
+              SAVE_MINIMUM[scratch_second],
+              SAVE_MAXIMUM[scratch_second]
+            );
+        }
+      }
+    }
+}
+
+function is_save_matching() {
+  if (get_pvar(SPVAR_1, 0, INT32_MAX, UNSET_PERSISTENT_VALUE) != SAVE_HEADER) return FALSE;
+  if (SAVE_ITEM_COUNT == 1) return read_save_layout() == SAVE_LAYOUT;
+  if ((read_save_layout() & SAVE_ITEM_COUNT_MASK) > SAVE_ITEM_COUNT) return FALSE;
+  if (SAVE_PREFIXES)
+    return SAVE_PREFIX[read_save_layout() & SAVE_ITEM_COUNT_MASK] == read_save_layout();
+  scratch_fifth = 0;
+  for (
+    scratch_second = 0;
+    scratch_second < (read_save_layout() & SAVE_ITEM_COUNT_MASK);
+    scratch_second++
+  )
+    scratch_fifth =
+      ((scratch_fifth << SAVE_HASH_LEFT_SHIFT) ^
+        (scratch_fifth >> SAVE_HASH_RIGHT_SHIFT) ^
+        SAVE_KEY[scratch_second]) &
+      SAVE_HASH_MASK;
+  return scratch_fifth == read_save_layout() >> SAVE_ITEM_COUNT_BITS;
+}
+
+function migrate_saved_settings(keep) {
+  profile = 0;
+  while (profile < PROFILE_COUNT) {
+    if (written_profiles & (1 << profile)) {
+      reset_settings();
+      read_saved_settings(read_save_layout() & SAVE_ITEM_COUNT_MASK);
+      pack_saved_settings();
+    }
+    profile++;
+  }
+  write_persistent_value(SPVAR_2, SAVE_LAYOUT);
+  profile = keep;
+  reset_settings();
+}
+
+function load_saved_settings() {
+  if (!SAVE_ITEM_COUNT) {
+    profile =
+      get_pvar(SPVAR_1, SAVE_HEADER + 1, SAVE_HEADER + PROFILE_COUNT, SAVE_HEADER + 1) -
+      (SAVE_HEADER + 1);
+    return;
+  }
+  if (SAVE_ITEM_COUNT == 1 && !HAS_PROFILES) {
+    if (
+      get_pvar(SPVAR_1, 0, INT32_MAX, UNSET_PERSISTENT_VALUE) == SAVE_HEADER &&
+      get_pvar(SPVAR_2, 0, INT32_MAX, 0) == SAVE_LAYOUT
+    )
+      read_saved_settings(1);
+    return;
+  }
+  if (!is_save_matching()) return;
+  if (HAS_PROFILES) {
+    profile = get_pvar(SPVAR_3, 0, INT32_MAX, 0) & PROFILE_MASK;
+    written_profiles = get_pvar(SPVAR_3, 0, INT32_MAX, 0) >> PROFILE_BITS;
+    if (profile >= PROFILE_COUNT) profile = 0;
+    if (SAVE_ITEM_COUNT > 1 && read_save_layout() != SAVE_LAYOUT) migrate_saved_settings(profile);
+  }
+  if (SAVE_ITEM_COUNT && (!HAS_PROFILES || (written_profiles & (1 << profile))))
+    read_saved_settings(SAVE_ITEM_COUNT == 1 ? 1 : read_save_layout() & SAVE_ITEM_COUNT_MASK);
+}
+
+function switch_profile(step) {
+  if (SAVE_ITEM_COUNT && (has_changed || !written_profiles)) write_saved_settings();
+  profile = PROFILE_COUNT == 2 ? !profile : (profile + step) % PROFILE_COUNT;
+  reset_settings();
+  if (SAVE_ITEM_COUNT && (written_profiles & (1 << profile))) read_saved_settings(SAVE_ITEM_COUNT);
+  if (!SAVE_ITEM_COUNT) write_persistent_value(SPVAR_1, SAVE_HEADER + 1 + profile);
+  else write_profile_state();
+  if (SHOULD_SHOW_SAVED_ON_PROFILE) show_message(MESSAGE_SAVED);
+  is_dirty = TRUE;
+}
+
+function reset_settings() {
+  for (scratch_second = 0; scratch_second < SETTING_COUNT; scratch_second++)
+    setting[scratch_second] = ITEMS_DEFAULT[scratch_second];
+}

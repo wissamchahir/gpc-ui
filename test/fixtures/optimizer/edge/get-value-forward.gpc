@@ -1,0 +1,12 @@
+int t, u, v, w;
+main {
+  t = get_val(PS5_R2);
+  set_val(PS5_R2, 0);
+  u = t + 1;
+  set_val(PS5_L2, u);
+  v = get_val(PS5_R2);
+  set_val(PS5_L1, v + 5);
+  w = get_val(PS5_LX);
+  set_val(PS5_LX, w / 2);
+  set_val(PS5_RX, w);
+}

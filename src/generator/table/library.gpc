@@ -1,0 +1,172 @@
+function get_table_x() {
+  return get_body_x() + SCREENS_ROWS_PADDING[screen];
+}
+function get_table_width() {
+  return get_body_width() - get_more_arrows_side_width() - 2 * SCREENS_ROWS_PADDING[screen];
+}
+function get_table_header_height() {
+  return SCREENS_HEADER_IS_SHOWN[screen]
+    ? get_font_height(SCREENS_HEADER_FONT_SIZE[screen]) +
+      SCREENS_HEADER_SPACING[screen] +
+      SCREENS_HEADER_BORDER[screen]
+    : 0;
+}
+function get_table_body() {
+  return get_body_y() + get_table_header_height();
+}
+function get_table_pitch() {
+  return get_font_height(SCREENS_ROWS_FONT_SIZE[screen]) +
+    SCREENS_ROWS_SPACING[screen] +
+    SCREENS_ROWS_BORDER[screen];
+}
+function get_table_rows() {
+  return max(
+    1,
+    (get_body_height() -
+      get_more_arrows_under_height() -
+      get_table_header_height() +
+      SCREENS_ROWS_SPACING[screen]) /
+      get_table_pitch()
+  );
+}
+function get_table_character_width() {
+  return get_font_width(SCREENS_ROWS_FONT_SIZE[screen]);
+}
+function get_table_column_gap() {
+  return SCREENS_TABLE_COLUMNS[screen] > 1
+    ? max(0, get_table_width() - SCREENS_TABLE_CHARACTERS[screen] * get_table_character_width()) /
+      (SCREENS_TABLE_COLUMNS[screen] - 1)
+    : 0;
+}
+function get_table_column_x(column) {
+  return get_table_x() +
+    COLUMN_BEFORE[column] * get_table_character_width() +
+    (column - SCREENS_TABLE_COLUMN[screen]) * get_table_column_gap();
+}
+function get_table_column_width(column) {
+  return COLUMN_CHARACTERS[column] * get_table_character_width();
+}
+
+function get_table_visible_row_count() {
+  return min(get_table_rows(), SCREENS_COUNT[screen] - first_visible_row);
+}
+
+function draw_table_cell(cell, y) {
+  if (CELL_LIVE[cell])
+    draw_live_value(
+      cell,
+      get_table_column_x(CELL_COLUMN[cell]),
+      y,
+      get_table_column_width(CELL_COLUMN[cell]),
+      COLUMN_ALIGN[CELL_COLUMN[cell]],
+      SCREENS_ROWS_FONT_SIZE[screen],
+      !get_paper()
+    );
+  else if (CELL_ITEM[cell])
+    draw_panel_value(
+      CELL_ITEM[cell] - 1,
+      get_table_column_x(CELL_COLUMN[cell]),
+      y,
+      get_table_column_width(CELL_COLUMN[cell]),
+      COLUMN_ALIGN[CELL_COLUMN[cell]],
+      SCREENS_ROWS_FONT_SIZE[screen],
+      !get_paper()
+    );
+  else
+    print(
+      place(
+        COLUMN_ALIGN[CELL_COLUMN[cell]],
+        get_table_column_x(CELL_COLUMN[cell]),
+        get_table_column_width(CELL_COLUMN[cell]),
+        CELL_LENGTH[cell] * get_table_character_width()
+      ),
+      y,
+      SCREENS_ROWS_FONT_SIZE[screen],
+      !get_paper(),
+      addr(CELL_TEXT[cell])
+    );
+}
+
+function draw_table_screen() {
+  if (SCREENS_HEADER_IS_SHOWN[screen]) {
+    draw_box(
+      get_body_x(),
+      get_body_y(),
+      get_body_width(),
+      get_font_height(SCREENS_HEADER_FONT_SIZE[screen]),
+      SCREENS_HEADER_IS_INVERTED[screen],
+      0,
+      get_paper() ^ SCREENS_HEADER_IS_INVERTED[screen]
+    );
+    for (scratch_second = 0; scratch_second < SCREENS_TABLE_COLUMNS[screen]; scratch_second++) {
+      print(
+        place(
+          COLUMN_ALIGN[SCREENS_TABLE_COLUMN[screen] + scratch_second],
+          get_table_column_x(SCREENS_TABLE_COLUMN[screen] + scratch_second),
+          get_table_column_width(SCREENS_TABLE_COLUMN[screen] + scratch_second),
+          COLUMN_TITLE_LENGTH[SCREENS_TABLE_COLUMN[screen] + scratch_second] *
+            get_font_width(SCREENS_HEADER_FONT_SIZE[screen])
+        ),
+        get_body_y(),
+        SCREENS_HEADER_FONT_SIZE[screen],
+        !(get_paper() ^ SCREENS_HEADER_IS_INVERTED[screen]),
+        addr(COLUMN_TITLE[SCREENS_TABLE_COLUMN[screen] + scratch_second])
+      );
+    }
+    if (SCREENS_HEADER_BORDER[screen])
+      rect_oled(
+        get_body_x(),
+        get_body_y() +
+          get_font_height(SCREENS_HEADER_FONT_SIZE[screen]) +
+          SCREENS_HEADER_SPACING[screen] / 2,
+        get_body_width(),
+        SCREENS_HEADER_BORDER[screen],
+        TRUE,
+        !get_paper()
+      );
+  }
+  if (SINGLE_ROW_COLUMNS) {
+    for (scratch_second = 0; scratch_second < SINGLE_ROW_COLUMNS; scratch_second++)
+      draw_table_cell(SCREENS_TABLE_FIRST[screen] + scratch_second, get_table_body());
+  } else {
+    for (
+      scratch_second = 0;
+      scratch_second < get_table_visible_row_count() * SCREENS_TABLE_COLUMNS[screen];
+      scratch_second++
+    ) {
+      draw_table_cell(
+        SCREENS_TABLE_FIRST[screen] +
+          first_visible_row * SCREENS_TABLE_COLUMNS[screen] +
+          scratch_second,
+        get_table_body() + scratch_second / SCREENS_TABLE_COLUMNS[screen] * get_table_pitch()
+      );
+    }
+  }
+  if (SCREENS_ROWS_BORDER[screen]) {
+    for (scratch_second = 0; scratch_second + 1 < get_table_visible_row_count(); scratch_second++)
+      rect_oled(
+        get_table_x(),
+        get_table_body() +
+          scratch_second * get_table_pitch() +
+          get_font_height(SCREENS_ROWS_FONT_SIZE[screen]) +
+          SCREENS_ROWS_SPACING[screen] / 2,
+        get_table_width(),
+        SCREENS_ROWS_BORDER[screen],
+        TRUE,
+        !get_paper()
+      );
+  }
+  if (is_more_arrows_shown())
+    draw_more_arrows(
+      get_body_x(),
+      get_table_body(),
+      get_body_width(),
+      get_body_height() - get_table_header_height(),
+      !SINGLE_ROW_COLUMNS && first_visible_row > 0,
+      !SINGLE_ROW_COLUMNS && first_visible_row + get_table_rows() < SCREENS_COUNT[screen]
+    );
+}
+
+function handle_table_screen() {
+  scroll_list(get_table_rows(), SCREENS_COUNT[screen]);
+}

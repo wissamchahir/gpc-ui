@@ -1,0 +1,156 @@
+define CAROUSEL_DOTS_BAND_HEIGHT = 6;
+define CAROUSEL_ARROW_BAND_WIDTH = 9;
+define CAROUSEL_PEEK_BAND_WIDTH = 7;
+define CAROUSEL_RIGHT_ARROW_INSET = 8;
+define CAROUSEL_PEEK_VERTICAL_INSET = 4;
+define CAROUSEL_PEEK_STRIP_WIDTH = 5;
+define CAROUSEL_PEEK_VERTICAL_INSETS = 8;
+define CAROUSEL_DOT_PITCH = 6;
+
+int carousel_item;
+int carousel_left;
+int carousel_top;
+int carousel_width;
+int carousel_height;
+int carousel_font_size;
+int carousel_index;
+int carousel_previous_index;
+int carousel_next_index;
+int carousel_side_width;
+int carousel_padding;
+int carousel_icon_index;
+int carousel_content_height;
+int carousel_y;
+
+function draw_carousel_arrow(x, character_code) {
+  putc_oled(1, character_code);
+  puts_oled(
+    x,
+    carousel_top + (carousel_height - get_font_height(OLED_FONT_SMALL)) / 2,
+    OLED_FONT_SMALL,
+    1,
+    !get_paper()
+  );
+}
+
+function draw_carousel_screen() {
+  carousel_item = SCREENS_FIRST[screen] + cursor;
+  carousel_left = get_body_x();
+  carousel_top = get_body_y();
+  carousel_width = get_body_width();
+  carousel_height =
+    get_body_height() - (SCREENS_CAROUSEL_DOTS[screen] ? CAROUSEL_DOTS_BAND_HEIGHT : 0);
+  carousel_previous_index = find_screen_neighbor(cursor, -1, SCREENS_CAROUSEL_SHOULD_WRAP[screen]);
+  carousel_next_index = find_screen_neighbor(cursor, 1, SCREENS_CAROUSEL_SHOULD_WRAP[screen]);
+  carousel_side_width =
+    (SCREENS_CAROUSEL_ARROWS[screen] ? CAROUSEL_ARROW_BAND_WIDTH : 0) +
+    (SCREENS_CAROUSEL_PEEK[screen] ? CAROUSEL_PEEK_BAND_WIDTH : 0);
+  if (SCREENS_CAROUSEL_ARROWS[screen]) {
+    if (carousel_previous_index >= 0) draw_carousel_arrow(carousel_left + 1, ASCII_LESS_THAN);
+    if (carousel_next_index >= 0)
+      draw_carousel_arrow(
+        carousel_left + carousel_width - CAROUSEL_RIGHT_ARROW_INSET,
+        ASCII_GREATER_THAN
+      );
+  }
+  if (SCREENS_CAROUSEL_PEEK[screen]) {
+    if (carousel_previous_index >= 0)
+      rect_oled(
+        carousel_left + carousel_side_width - CAROUSEL_PEEK_BAND_WIDTH,
+        carousel_top + CAROUSEL_PEEK_VERTICAL_INSET,
+        CAROUSEL_PEEK_STRIP_WIDTH,
+        carousel_height - CAROUSEL_PEEK_VERTICAL_INSETS,
+        FALSE,
+        !get_paper()
+      );
+    if (carousel_next_index >= 0)
+      rect_oled(
+        carousel_left + carousel_width - carousel_side_width + 2,
+        carousel_top + CAROUSEL_PEEK_VERTICAL_INSET,
+        CAROUSEL_PEEK_STRIP_WIDTH,
+        carousel_height - CAROUSEL_PEEK_VERTICAL_INSETS,
+        FALSE,
+        !get_paper()
+      );
+  }
+  carousel_left = carousel_left + carousel_side_width;
+  carousel_width = carousel_width - 2 * carousel_side_width;
+  for (
+    carousel_index = 0;
+    carousel_index < max(SCREENS_CAROUSEL_BORDER[screen], SCREENS_CAROUSEL_PEEK[screen]);
+    carousel_index++
+  )
+    rect_oled(
+      carousel_left + carousel_index,
+      carousel_top + carousel_index,
+      carousel_width - 2 * carousel_index,
+      carousel_height - 2 * carousel_index,
+      FALSE,
+      !get_paper()
+    );
+  carousel_padding =
+    SCREENS_CAROUSEL_PADDING[screen] +
+    max(SCREENS_CAROUSEL_BORDER[screen], SCREENS_CAROUSEL_PEEK[screen]);
+  carousel_icon_index = SCREENS_CAROUSEL_LOOK[screen] == CAROUSEL_LOOK_ICON
+    ? ITEMS_CAROUSEL_ICON[carousel_item]
+    : 0;
+  carousel_font_size = SCREENS_CAROUSEL_FONT_SIZE[screen];
+  while (
+    carousel_font_size &&
+    (ITEMS_LABEL_LENGTH[carousel_item] * get_font_width(carousel_font_size) >
+      carousel_width - 2 * carousel_padding ||
+      CAROUSEL_ICON_HEIGHT[carousel_icon_index] +
+        2 * (carousel_icon_index > 0) +
+        get_font_height(carousel_font_size) >
+        carousel_height - 2 * carousel_padding)
+  )
+    carousel_font_size--;
+  carousel_content_height =
+    CAROUSEL_ICON_HEIGHT[carousel_icon_index] +
+    2 * (carousel_icon_index > 0) +
+    get_font_height(carousel_font_size);
+  carousel_y = carousel_top + (carousel_height - carousel_content_height) / 2;
+  if (carousel_icon_index)
+    image_oled(
+      carousel_left + (carousel_width - CAROUSEL_ICON_WIDTH[carousel_icon_index]) / 2,
+      carousel_y,
+      !get_paper(),
+      FALSE,
+      CAROUSEL_IMAGE[carousel_icon_index]
+    );
+  print(
+    carousel_left +
+      (carousel_width - ITEMS_LABEL_LENGTH[carousel_item] * get_font_width(carousel_font_size)) / 2,
+    carousel_y + carousel_content_height - get_font_height(carousel_font_size),
+    carousel_font_size,
+    !get_paper(),
+    addr(ITEMS_LABEL[carousel_item])
+  );
+  if (SCREENS_CAROUSEL_DOTS[screen])
+    for (carousel_index = 0; carousel_index < SCREENS_COUNT[screen]; carousel_index++)
+      circle_oled(
+        get_body_x() +
+          (get_body_width() - CAROUSEL_DOT_PITCH * SCREENS_COUNT[screen]) / 2 +
+          CAROUSEL_DOT_PITCH * carousel_index +
+          3,
+        carousel_top + carousel_height + 3,
+        2,
+        carousel_index == cursor,
+        !get_paper()
+      );
+}
+
+function handle_carousel_screen() {
+  if (event_press(BUTTON_VALUE_LEFT) || event_press(BUTTON_VALUE_RIGHT)) {
+    carousel_index = find_screen_neighbor(
+      cursor,
+      event_press(BUTTON_VALUE_LEFT) ? -1 : 1,
+      SCREENS_CAROUSEL_SHOULD_WRAP[screen]
+    );
+    if (carousel_index >= 0) {
+      cursor = carousel_index;
+      is_dirty = TRUE;
+    }
+  }
+  handle_item(SCREENS_FIRST[screen] + cursor);
+}

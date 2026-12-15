@@ -1,0 +1,119 @@
+define STATUS_SCREEN = 0;
+define STATUS_HASH_MULTIPLIER = 257;
+
+define NO_STATUS_ROW_SELECTED = -1;
+
+function get_status_strip_height() {
+  return SCREENS_STATUS_IS_SHOWN[STATUS_SCREEN]
+    ? get_box_size(
+      SCREENS_STATUS_HEIGHT[STATUS_SCREEN],
+      get_font_height(SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN]),
+      SCREENS_STATUS_BORDER[STATUS_SCREEN],
+      SCREENS_STATUS_PADDING[STATUS_SCREEN]
+    ) +
+      SCREENS_STATUS_SPACING[STATUS_SCREEN]
+    : 0;
+}
+
+int status_row_offset;
+int previous_status_values_hash;
+
+function draw_status_rows() {
+  cursor = NO_STATUS_ROW_SELECTED;
+  status_row_offset = get_area_y() + get_status_strip_height() - get_list_y();
+  for (scratch_second = 0; scratch_second < STATUS_COUNT; scratch_second++)
+    draw_row(STATUS_ITEM[scratch_second], scratch_second);
+  status_row_offset = 0;
+}
+
+function wake_status() {
+  is_dirty = TRUE;
+}
+
+function run_status() {
+  screen = 0;
+  for (scratch_second = PS5_R2; scratch_second <= PS5_SQUARE; scratch_second++)
+    if (get_val(scratch_second) != get_lval(scratch_second)) is_dirty = TRUE;
+  if (IS_STATUS_LIVE) {
+    scratch_third = 0;
+    for (scratch_second = 0; scratch_second < STATUS_COUNT; scratch_second++)
+      scratch_third =
+        scratch_third * STATUS_HASH_MULTIPLIER + get_info_value(STATUS_ITEM[scratch_second]);
+    if (scratch_third != previous_status_values_hash) {
+      previous_status_values_hash = scratch_third;
+      is_dirty = TRUE;
+    }
+  }
+  if (is_dirty) {
+    is_dirty = FALSE;
+    cls_oled(get_paper());
+    if (SCREENS_STATUS_IS_SHOWN[STATUS_SCREEN]) {
+      scratch_fourth = SCREENS_STATUS_WIDTH[STATUS_SCREEN]
+        ? SCREENS_STATUS_WIDTH[STATUS_SCREEN]
+        : get_area_width();
+      scratch_fifth = get_status_strip_height() - SCREENS_STATUS_SPACING[STATUS_SCREEN];
+      scratch_second =
+        place(
+          SCREENS_STATUS_ANCHOR[STATUS_SCREEN] % ANCHOR_COLUMNS,
+          get_area_x(),
+          get_area_width(),
+          scratch_fourth
+        ) +
+        SCREENS_STATUS_X[STATUS_SCREEN];
+      scratch_first = get_area_y() + SCREENS_STATUS_Y[STATUS_SCREEN];
+      draw_box(
+        scratch_second,
+        scratch_first,
+        scratch_fourth,
+        scratch_fifth,
+        SCREENS_STATUS_IS_INVERTED[STATUS_SCREEN],
+        SCREENS_STATUS_BORDER[STATUS_SCREEN],
+        get_paper() ^ SCREENS_STATUS_IS_INVERTED[STATUS_SCREEN]
+      );
+      print(
+        place(
+          SCREENS_STATUS_ALIGN[STATUS_SCREEN],
+          scratch_second +
+            SCREENS_STATUS_BORDER[STATUS_SCREEN] +
+            SCREENS_STATUS_PADDING[STATUS_SCREEN],
+          scratch_fourth -
+            2 * (SCREENS_STATUS_BORDER[STATUS_SCREEN] + SCREENS_STATUS_PADDING[STATUS_SCREEN]),
+          STATUS_NAME_LENGTH * get_font_width(SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN])
+        ),
+        place(
+          ALIGN_CENTER,
+          scratch_first +
+            SCREENS_STATUS_BORDER[STATUS_SCREEN] +
+            SCREENS_STATUS_PADDING[STATUS_SCREEN],
+          scratch_fifth -
+            2 * (SCREENS_STATUS_BORDER[STATUS_SCREEN] + SCREENS_STATUS_PADDING[STATUS_SCREEN]),
+          get_font_height(SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN])
+        ),
+        SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN],
+        !(get_paper() ^ SCREENS_STATUS_IS_INVERTED[STATUS_SCREEN]),
+        addr(STATUS_NAME)
+      );
+    }
+    if (HAS_STATUS_ROWS) draw_status_rows();
+    else if (HAS_STATUS_HINT)
+      print(
+        place(
+          ALIGN_CENTER,
+          get_area_x(),
+          get_area_width(),
+          STATUS_HINT_LENGTH * get_font_width(SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN])
+        ),
+        place(
+          ALIGN_CENTER,
+          get_area_y() + get_status_strip_height(),
+          get_area_height() - get_status_strip_height(),
+          get_font_height(SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN])
+        ),
+        SCREENS_STATUS_FONT_SIZE[STATUS_SCREEN],
+        !get_paper(),
+        addr(STATUS_HINT_TEXT)
+      );
+    else draw_input();
+    draw_frame();
+  }
+}

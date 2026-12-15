@@ -1,0 +1,55 @@
+const string GLYPH_SAMPLE = "Ag";
+const string SIZE_SAMPLE = "Ag0";
+
+int result;
+int counter;
+int frame_count;
+int elapsed;
+int frames_per_second;
+int is_drawn;
+
+init {
+  set_rgb(255, 0, 0);
+  counter = 5;
+  result = counter++;
+  set_val(TRACE_1, result);
+  set_val(TRACE_2, counter);
+  counter = 5;
+  result = counter--;
+  set_val(TRACE_3, result);
+}
+
+main {
+  set_val(TRACE_1, 0);
+  counter = 5;
+  result = counter++;
+  set_val(TRACE_1, result);
+  set_val(TRACE_2, counter);
+  counter = 5;
+  result = counter--;
+  set_val(TRACE_3, result);
+  result = -7;
+  set_val(TRACE_4, result % 3);
+  set_val(TRACE_5, result / 2);
+
+  frame_count++;
+  elapsed += get_rtime();
+  if (elapsed >= 1000) {
+    frames_per_second = frame_count;
+    frame_count = 0;
+    elapsed -= 1000;
+  }
+  set_val(TRACE_6, frames_per_second);
+
+  if (!is_drawn) {
+    is_drawn = TRUE;
+    cls_oled(OLED_BLACK);
+    rect_oled(0, 0, 40, 12, OLED_WHITE, OLED_WHITE);
+    print(2, 1, OLED_FONT_SMALL, OLED_BLACK, addr(GLYPH_SAMPLE));
+    line_oled(10, 14, 10, 30, 1, OLED_WHITE);
+    print(6, 18, OLED_FONT_SMALL, OLED_WHITE, addr(GLYPH_SAMPLE));
+    print(50, 0, OLED_FONT_SMALL, OLED_WHITE, addr(SIZE_SAMPLE));
+    print(50, 12, OLED_FONT_MEDIUM, OLED_WHITE, addr(SIZE_SAMPLE));
+    print(50, 32, OLED_FONT_LARGE, OLED_WHITE, addr(SIZE_SAMPLE));
+  }
+}

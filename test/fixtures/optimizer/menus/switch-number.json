@@ -1,0 +1,17 @@
+{
+  "name": "Switch and number",
+  "menu": {
+    "items": [
+      { "switch": "Rapid fire", "id": "rapid_fire", "default": false },
+      {
+        "number": "Fire delay",
+        "id": "fire_delay",
+        "minimum": 20,
+        "maximum": 300,
+        "default": 60,
+        "step": 5,
+        "unit": "ms"
+      }
+    ]
+  }
+}

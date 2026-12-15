@@ -1,0 +1,262 @@
+define HOLD_BAR_HEIGHT = 2;
+
+define NO_HOLD_OPEN_ITEM = 0;
+
+int hold_open_item;
+int hold_elapsed_milliseconds;
+int hold_fill_x;
+int hold_right;
+int hold_text_y;
+int hold_width;
+int hold_height;
+int hold_cell;
+int hold_character_paper;
+int hold_label_band_y;
+
+function is_hold_required(item) {
+  return ITEMS_HOLDS[item];
+}
+
+function handle_hold(item) {
+  if (ITEMS_HOLDS[item]) {
+    if (event_press(BUTTON_SELECT)) {
+      hold_open_item = item + 1;
+      hold_elapsed_milliseconds = 0;
+    }
+    if (hold_open_item == item + 1) {
+      is_dirty = TRUE;
+      if (!get_ival(BUTTON_SELECT)) {
+        hold_open_item = NO_HOLD_OPEN_ITEM;
+      } else {
+        hold_elapsed_milliseconds = hold_elapsed_milliseconds + get_rtime();
+        if (hold_elapsed_milliseconds >= ITEMS_PROGRESS_DURATION[item]) {
+          hold_open_item = NO_HOLD_OPEN_ITEM;
+          perform_action(item);
+          is_dirty = is_menu_open;
+        }
+      }
+    }
+  }
+}
+
+function draw_hold_bar(item, x, y, width) {
+  hold_width =
+    width *
+    min(hold_elapsed_milliseconds, ITEMS_PROGRESS_DURATION[item]) /
+    ITEMS_PROGRESS_DURATION[item];
+  if (hold_open_item == item + 1 && ITEMS_PROGRESS_IS_SHOWN[item] && hold_width > 0)
+    rect_oled(
+      place(ITEMS_PROGRESS_ALIGN[item], x, width, hold_width),
+      y,
+      hold_width,
+      HOLD_BAR_HEIGHT,
+      TRUE,
+      !get_paper()
+    );
+}
+
+function is_hold_progress_fullscreen(item) {
+  return ITEMS_PROGRESS_STYLE[item] == PROGRESS_STYLE_SCREEN;
+}
+function get_hold_progress_width(item) {
+  return is_hold_progress_fullscreen(item)
+    ? OLED_WIDTH
+    : ITEMS_PROGRESS_WIDTH[item]
+      ? ITEMS_PROGRESS_WIDTH[item]
+      : get_row_width() - 2 * ITEMS_PROGRESS_SPACING[item];
+}
+function get_hold_progress_height(item) {
+  return is_hold_progress_fullscreen(item)
+    ? OLED_HEIGHT
+    : ITEMS_PROGRESS_HEIGHT[item] && ITEMS_PROGRESS_STYLE[item] == PROGRESS_STYLE_LINE
+      ? ITEMS_PROGRESS_HEIGHT[item]
+      : get_row_height() - 2 * ITEMS_PROGRESS_SPACING[item];
+}
+function get_hold_progress_x(item) {
+  if (is_hold_progress_fullscreen(item)) return 0;
+  return place_column(
+    ITEMS_PROGRESS_ANCHOR[item],
+    get_row_x(item) + ITEMS_PROGRESS_SPACING[item],
+    get_row_width() - 2 * ITEMS_PROGRESS_SPACING[item],
+    get_hold_progress_width(item),
+    ITEMS_PROGRESS_X[item]
+  );
+}
+function get_hold_progress_y(item, row_top_y) {
+  if (is_hold_progress_fullscreen(item)) return 0;
+  return place_row(
+    ITEMS_PROGRESS_ANCHOR[item],
+    row_top_y + ITEMS_PROGRESS_SPACING[item],
+    get_row_height() - 2 * ITEMS_PROGRESS_SPACING[item],
+    get_hold_progress_height(item),
+    ITEMS_PROGRESS_Y[item]
+  );
+}
+function get_hold_progress_inset(item) {
+  return ITEMS_PROGRESS_BORDER[item] + ITEMS_PROGRESS_PADDING[item];
+}
+function get_hold_progress_paper(item) {
+  return (is_hold_progress_fullscreen(item) ? get_paper() : get_text_parent_paper(item, TRUE)) ^
+    ITEMS_PROGRESS_IS_INVERTED[item];
+}
+function get_hold_progress_fill_width(item) {
+  return (get_hold_progress_width(item) - 2 * get_hold_progress_inset(item)) *
+    min(hold_elapsed_milliseconds, ITEMS_PROGRESS_DURATION[item]) /
+    ITEMS_PROGRESS_DURATION[item];
+}
+
+function get_hold_progress_fill_x(item) {
+  return place(
+    ITEMS_PROGRESS_ALIGN[item],
+    get_hold_progress_x(item) + get_hold_progress_inset(item),
+    get_hold_progress_width(item) - 2 * get_hold_progress_inset(item),
+    get_hold_progress_fill_width(item)
+  );
+}
+
+function draw_hold(is_behind) {
+  if (
+    SCREENS_KIND[screen] == SCREEN_LIST &&
+    SCREENS_LIST_IS_SHOWN[screen] &&
+    hold_open_item &&
+    is_hold_progress_fullscreen(hold_open_item - 1) == is_behind
+  )
+    draw_hold_progress(
+      hold_open_item - 1,
+      get_row_y(hold_open_item - 1, cursor - first_visible_row)
+    );
+}
+
+function draw_hold_progress(item, row_top_y) {
+  if (
+    ITEMS_ROW_IS_SHOWN[item] &&
+    ITEMS_PROGRESS_IS_SHOWN[item] &&
+    ITEMS_PROGRESS_STYLE[item] == PROGRESS_STYLE_FRAME
+  )
+    draw_hold_frame(item, row_top_y);
+  else if (ITEMS_ROW_IS_SHOWN[item] && ITEMS_PROGRESS_IS_SHOWN[item]) {
+    for (scratch_third = 0; scratch_third < ITEMS_PROGRESS_BORDER[item]; scratch_third++)
+      rect_oled(
+        get_hold_progress_x(item) + scratch_third,
+        get_hold_progress_y(item, row_top_y) + scratch_third,
+        get_hold_progress_width(item) - 2 * scratch_third,
+        get_hold_progress_height(item) - 2 * scratch_third,
+        FALSE,
+        get_hold_progress_paper(item)
+      );
+    if (get_hold_progress_fill_width(item) > 0) {
+      rect_oled(
+        get_hold_progress_fill_x(item),
+        get_hold_progress_y(item, row_top_y) + get_hold_progress_inset(item),
+        get_hold_progress_fill_width(item),
+        get_hold_progress_height(item) - 2 * get_hold_progress_inset(item),
+        TRUE,
+        get_hold_progress_paper(item)
+      );
+      draw_hold_label(item, row_top_y);
+    }
+  }
+}
+
+function draw_hold_label(item, row_top_y) {
+  hold_fill_x = get_hold_progress_fill_x(item);
+  hold_right = hold_fill_x + get_hold_progress_fill_width(item);
+  hold_text_y = get_label_text_y(item, row_top_y);
+  hold_width = get_font_width(SCREENS_LABEL_FONT_SIZE[screen]);
+  hold_label_band_y = max(
+    get_hold_progress_y(item, row_top_y) + get_hold_progress_inset(item),
+    row_top_y
+  );
+  hold_height =
+    min(
+      get_hold_progress_y(item, row_top_y) +
+        get_hold_progress_height(item) -
+        get_hold_progress_inset(item),
+      row_top_y + get_row_height()
+    ) -
+    hold_label_band_y;
+  if (
+    ITEMS_LABEL_IS_SHOWN[item] &&
+    hold_text_y >= get_hold_progress_y(item, row_top_y) + get_hold_progress_inset(item) &&
+    hold_text_y + get_font_height(SCREENS_LABEL_FONT_SIZE[screen]) <=
+      get_hold_progress_y(item, row_top_y) +
+        get_hold_progress_height(item) -
+        get_hold_progress_inset(item)
+  ) {
+    for (scratch_third = 0; scratch_third < ITEMS_LABEL_LENGTH[item]; scratch_third++) {
+      hold_cell = get_label_text_x(item) + scratch_third * hold_width;
+      if (hold_cell < hold_right && hold_cell + hold_width > hold_fill_x) {
+        hold_character_paper = hold_cell + hold_width / 2 >= hold_fill_x &&
+          hold_cell + hold_width / 2 < hold_right
+          ? get_hold_progress_paper(item)
+          : get_text_parent_paper(item, TRUE) ^ ITEMS_LABEL_IS_INVERTED[item];
+        rect_oled(
+          hold_cell,
+          hold_label_band_y,
+          hold_width,
+          hold_height,
+          TRUE,
+          hold_character_paper
+        );
+        putc_oled(1, ITEMS_LABEL_CODES[ITEMS_LABEL_START[item] + scratch_third]);
+        puts_oled(
+          hold_cell,
+          hold_text_y,
+          SCREENS_LABEL_FONT_SIZE[screen],
+          1,
+          !hold_character_paper
+        );
+      }
+    }
+  }
+}
+
+function draw_hold_frame(item, row_top_y) {
+  hold_fill_x = get_hold_progress_x(item);
+  hold_text_y = get_hold_progress_y(item, row_top_y);
+  hold_width = get_hold_progress_width(item);
+  hold_height = get_hold_progress_height(item);
+  hold_right =
+    2 *
+    (hold_width + hold_height) *
+    min(hold_elapsed_milliseconds, ITEMS_PROGRESS_DURATION[item]) /
+    ITEMS_PROGRESS_DURATION[item];
+  if (hold_right > 0)
+    rect_oled(
+      hold_fill_x,
+      hold_text_y,
+      min(hold_right, hold_width),
+      1,
+      TRUE,
+      get_hold_progress_paper(item)
+    );
+  if (hold_right > hold_width)
+    rect_oled(
+      hold_fill_x + hold_width - 1,
+      hold_text_y,
+      1,
+      min(hold_right - hold_width, hold_height),
+      TRUE,
+      get_hold_progress_paper(item)
+    );
+  hold_cell = min(hold_right - hold_width - hold_height, hold_width);
+  if (hold_cell > 0)
+    rect_oled(
+      hold_fill_x + hold_width - hold_cell,
+      hold_text_y + hold_height - 1,
+      hold_cell,
+      1,
+      TRUE,
+      get_hold_progress_paper(item)
+    );
+  hold_cell = min(hold_right - 2 * hold_width - hold_height, hold_height);
+  if (hold_cell > 0)
+    rect_oled(
+      hold_fill_x,
+      hold_text_y + hold_height - hold_cell,
+      1,
+      hold_cell,
+      TRUE,
+      get_hold_progress_paper(item)
+    );
+}

@@ -1,0 +1,3 @@
+export const FORMATTED_NUMBER_LIMIT = 99999;
+
+export const PLAIN_NUMBER_LIMIT = 999;

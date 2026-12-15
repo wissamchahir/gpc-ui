@@ -1,0 +1,280 @@
+define PAGED_TEXT_HORIZONTAL_MARGIN = 4;
+define PAGED_TRACK_HORIZONTAL_INSETS = 12;
+define PAGED_TRACK_INSET = 6;
+define PAGED_SLIDER_VALUE_BAND_OFFSET = 9;
+define PAGED_TRACK_TICK_INTERVALS = 10;
+define PAGED_TRACK_MAJOR_TICK_INTERVAL = 5;
+define PAGED_TRACK_MINOR_TICK_REACH = 1;
+define PAGED_TRACK_MAJOR_TICK_REACH = 2;
+define PAGED_KNOB_WIDTH = 3;
+define PAGED_KNOB_HEIGHT = 7;
+
+int paged_item;
+int paged_x;
+int paged_y;
+int paged_width;
+int paged_height;
+int paged_header_height;
+int paged_hint_height;
+int paged_cell;
+int paged_font_size;
+int paged_track_width;
+int paged_knob_x;
+int paged_scratch;
+
+function get_paged_value() {
+  return setting[get_setting_index(paged_item)];
+}
+
+function fit_paged_font(length, height) {
+  paged_font_size = SCREENS_PAGED_FONT_SIZE[screen];
+  while (
+    paged_font_size &&
+    (length * get_font_width(paged_font_size) > paged_width - PAGED_TEXT_HORIZONTAL_MARGIN ||
+      get_font_height(paged_font_size) > height)
+  )
+    paged_font_size--;
+}
+
+function print_paged_centered(band_y, height, text, length) {
+  fit_paged_font(length, height);
+  print(
+    place(ALIGN_CENTER, paged_x, paged_width, length * get_font_width(paged_font_size)),
+    place(ALIGN_CENTER, band_y, height, get_font_height(paged_font_size)),
+    paged_font_size,
+    !get_paper(),
+    text
+  );
+}
+
+function draw_paged_slider(slider_y, height) {
+  paged_track_width = paged_width - PAGED_TRACK_HORIZONTAL_INSETS;
+  paged_knob_x =
+    paged_x +
+    PAGED_TRACK_INSET +
+    (get_paged_value() - ITEMS_MINIMUM[paged_item]) *
+      paged_track_width /
+      max(1, ITEMS_MAXIMUM[paged_item] - ITEMS_MINIMUM[paged_item]);
+  print(paged_x + 2, slider_y, OLED_FONT_SMALL, !get_paper(), addr(PAGED_LOW[paged_item]));
+  print(
+    paged_x + paged_width - 2 - PAGED_HIGH_LENGTH[paged_item] * get_font_width(OLED_FONT_SMALL),
+    slider_y,
+    OLED_FONT_SMALL,
+    !get_paper(),
+    addr(PAGED_HIGH[paged_item])
+  );
+  format_number(paged_item, get_paged_value());
+  fit_paged_font(printed_length, height - PAGED_SLIDER_VALUE_BAND_OFFSET);
+  puts_oled(
+    place(ALIGN_CENTER, paged_x, paged_width, printed_length * get_font_width(paged_font_size)),
+    place(
+      ALIGN_CENTER,
+      slider_y,
+      height - PAGED_SLIDER_VALUE_BAND_OFFSET,
+      get_font_height(paged_font_size)
+    ),
+    paged_font_size,
+    printed_length,
+    !get_paper()
+  );
+  paged_scratch = slider_y + height - 4;
+  if (SCREENS_PAGED_SLIDER[screen] == PAGED_SLIDER_BAR) {
+    rect_oled(
+      paged_x + PAGED_TRACK_INSET,
+      paged_scratch - 3,
+      paged_track_width + 1,
+      7,
+      FALSE,
+      !get_paper()
+    );
+    rect_oled(
+      paged_x + PAGED_TRACK_INSET,
+      paged_scratch - 3,
+      paged_knob_x - paged_x - 5,
+      7,
+      TRUE,
+      !get_paper()
+    );
+    return;
+  }
+  line_oled(
+    paged_x + PAGED_TRACK_INSET,
+    paged_scratch,
+    paged_x + PAGED_TRACK_INSET + paged_track_width,
+    paged_scratch,
+    1,
+    !get_paper()
+  );
+  if (SCREENS_PAGED_SLIDER[screen] == PAGED_SLIDER_TICKS) {
+    for (paged_cell = 0; paged_cell <= PAGED_TRACK_TICK_INTERVALS; paged_cell++)
+      line_oled(
+        paged_x + PAGED_TRACK_INSET + paged_cell * paged_track_width / PAGED_TRACK_TICK_INTERVALS,
+        paged_scratch -
+          (paged_cell % PAGED_TRACK_MAJOR_TICK_INTERVAL
+            ? PAGED_TRACK_MINOR_TICK_REACH
+            : PAGED_TRACK_MAJOR_TICK_REACH),
+        paged_x + PAGED_TRACK_INSET + paged_cell * paged_track_width / PAGED_TRACK_TICK_INTERVALS,
+        paged_scratch +
+          (paged_cell % PAGED_TRACK_MAJOR_TICK_INTERVAL
+            ? PAGED_TRACK_MINOR_TICK_REACH
+            : PAGED_TRACK_MAJOR_TICK_REACH),
+        1,
+        !get_paper()
+      );
+  }
+  rect_oled(
+    paged_knob_x - 1,
+    paged_scratch - 3,
+    PAGED_KNOB_WIDTH,
+    PAGED_KNOB_HEIGHT,
+    TRUE,
+    !get_paper()
+  );
+}
+
+function draw_paged_screen() {
+  paged_item = SCREENS_FIRST[screen] + cursor;
+  for (paged_scratch = 0; paged_scratch < SCREENS_PAGED_BORDER[screen]; paged_scratch++)
+    rect_oled(
+      get_area_x() + paged_scratch,
+      get_area_y() + paged_scratch,
+      get_area_width() - 2 * paged_scratch,
+      get_area_height() - 2 * paged_scratch,
+      FALSE,
+      !get_paper()
+    );
+  paged_x = get_area_x() + SCREENS_PAGED_BORDER[screen];
+  paged_y = get_area_y() + SCREENS_PAGED_BORDER[screen];
+  paged_width = get_area_width() - 2 * SCREENS_PAGED_BORDER[screen];
+  paged_height = get_area_height() - 2 * SCREENS_PAGED_BORDER[screen];
+  paged_header_height = SCREENS_PAGED_HEADER[screen] == PAGED_HEADER_NONE
+    ? 0
+    : get_font_height(OLED_FONT_SMALL) + 3;
+  if (paged_header_height) {
+    if (
+      SCREENS_PAGED_HEADER_FRAME[screen] == PAGED_HEADER_FRAME_BOX && !SCREENS_PAGED_BORDER[screen]
+    )
+      rect_oled(paged_x, paged_y, paged_width, paged_header_height, FALSE, !get_paper());
+    line_oled(
+      paged_x,
+      paged_y + paged_header_height - 1,
+      paged_x + paged_width - 1,
+      paged_y + paged_header_height - 1,
+      1,
+      !get_paper()
+    );
+    paged_cell = 0;
+    if (SCREENS_PAGED_HEADER[screen] == PAGED_HEADER_TWO_CELLS) {
+      paged_cell = PAGED_HEADER_CELL_LENGTH[paged_item] * get_font_width(OLED_FONT_SMALL) + 4;
+      print(
+        paged_x + 2,
+        paged_y + 1,
+        OLED_FONT_SMALL,
+        !get_paper(),
+        addr(PAGED_HEADER_CELL[paged_item])
+      );
+      line_oled(
+        paged_x + paged_cell,
+        paged_y,
+        paged_x + paged_cell,
+        paged_y + paged_header_height - 1,
+        1,
+        !get_paper()
+      );
+    }
+    print(
+      place(
+        ALIGN_CENTER,
+        paged_x + paged_cell,
+        paged_width - paged_cell,
+        PAGED_HEADER_LABEL_LENGTH[paged_item] * get_font_width(OLED_FONT_SMALL)
+      ),
+      paged_y + 1,
+      OLED_FONT_SMALL,
+      !get_paper(),
+      addr(PAGED_HEADER_LABEL[paged_item])
+    );
+  }
+  paged_hint_height = SCREENS_PAGED_HINT[screen]
+    ? get_font_height(OLED_FONT_SMALL) + 2 + 2 * SCREENS_PAGED_HINT_LINE[screen]
+    : 0;
+  if (paged_hint_height) {
+    if (SCREENS_PAGED_HINT_LINE[screen])
+      line_oled(
+        paged_x,
+        paged_y + paged_height - paged_hint_height,
+        paged_x + paged_width - 1,
+        paged_y + paged_height - paged_hint_height,
+        1,
+        !get_paper()
+      );
+    print(
+      place(
+        ALIGN_CENTER,
+        paged_x,
+        paged_width,
+        PAGED_HINT_LENGTH[paged_item] * get_font_width(OLED_FONT_SMALL)
+      ),
+      paged_y + paged_height - get_font_height(OLED_FONT_SMALL) - 1,
+      OLED_FONT_SMALL,
+      !get_paper(),
+      addr(PAGED_HINT[paged_item])
+    );
+  }
+  paged_y = paged_y + paged_header_height + 1;
+  paged_height = paged_height - paged_header_height - paged_hint_height - 2;
+  if (PAGED_SWITCHES && ITEMS_KIND[paged_item] == KIND_SWITCH)
+    print_paged_centered(
+      paged_y,
+      paged_height,
+      addr(PAGED_SWITCH[!get_paged_value()]),
+      PAGED_SWITCH_LENGTH[!get_paged_value()]
+    );
+  else if (PAGED_CHOICES && ITEMS_KIND[paged_item] == KIND_CHOICE)
+    print_paged_centered(
+      paged_y,
+      paged_height,
+      addr(OPTION_TEXT[ITEMS_OPTION[paged_item] + get_paged_value()]),
+      OPTION_LENGTH[ITEMS_OPTION[paged_item] + get_paged_value()]
+    );
+  else if (!PAGED_NUMBERS || ITEMS_KIND[paged_item] != KIND_NUMBER) return;
+  else if (SCREENS_PAGED_SLIDER[screen] != PAGED_SLIDER_NONE)
+    draw_paged_slider(paged_y, paged_height);
+  else {
+    format_number(paged_item, get_paged_value());
+    fit_paged_font(printed_length, paged_height);
+    puts_oled(
+      place(ALIGN_CENTER, paged_x, paged_width, printed_length * get_font_width(paged_font_size)),
+      place(ALIGN_CENTER, paged_y, paged_height, get_font_height(paged_font_size)),
+      paged_font_size,
+      printed_length,
+      !get_paper()
+    );
+  }
+}
+
+function handle_paged_screen() {
+  if (event_press(BUTTON_UP)) {
+    cursor = cursor ? cursor - 1 : SCREENS_COUNT[screen] - 1;
+    is_dirty = TRUE;
+  }
+  if (event_press(BUTTON_DOWN)) {
+    cursor = (cursor + 1) % SCREENS_COUNT[screen];
+    is_dirty = TRUE;
+  }
+  paged_item = SCREENS_FIRST[screen] + cursor;
+  if (
+    !ARROWS_FLIP_SWITCH &&
+    PAGED_SWITCHES &&
+    ITEMS_KIND[paged_item] == KIND_SWITCH &&
+    (event_press(BUTTON_VALUE_LEFT) || event_press(BUTTON_VALUE_RIGHT))
+  ) {
+    setting[get_setting_index(paged_item)] = !setting[get_setting_index(paged_item)];
+    has_changed = TRUE;
+    is_dirty = TRUE;
+  }
+  if (PAGED_SWITCHES) handle_item(paged_item);
+  else
+    for (paged_scratch = 0; paged_scratch < ITEM_COUNT; paged_scratch++)
+      if (paged_item == paged_scratch) handle_item(paged_scratch);
+}

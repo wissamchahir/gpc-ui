@@ -1,0 +1,677 @@
+define SLIDER_SEGMENT_COUNT = 10;
+define SLIDER_TICK_INTERVALS = 10;
+define SLIDER_MAJOR_TICK_INTERVALS = 5;
+define SLIDER_KNOB_WIDTH = 3;
+define BIG_SLIDER_SIDE_MARGIN = 2;
+define BIG_SLIDER_TOTAL_SIDE_MARGIN = 4;
+define BIG_SLIDER_TRACK_HEIGHT = 6;
+define TRACE_WORD_INDEX_SHIFT = 2;
+define TRACE_SAMPLE_INDEX_MASK = 3;
+define TRACE_SAMPLE_BITS = 8;
+define TRACE_SAMPLE_MAXIMUM = 255;
+define TRACE_BOTTOM_INSET = 3;
+define TRACE_VERTICAL_INSETS = 4;
+
+function draw_value_box(item, slot, length) {
+  draw_box(
+    get_value_x(item, length),
+    get_value_y(item, get_row_y(item, slot)),
+    get_value_width(item, length),
+    get_value_height(item),
+    ITEMS_VALUE_IS_INVERTED[item],
+    ITEMS_VALUE_BORDER[item],
+    get_text_parent_paper(item, is_selected(item, slot)) ^ ITEMS_VALUE_IS_INVERTED[item]
+  );
+}
+
+function put_decimal_digits(number, first, last) {
+  while (last > first) {
+    putc_oled(last, ASCII_DIGIT0 + number % 10);
+    number /= 10;
+    last--;
+  }
+  putc_oled(first, ASCII_DIGIT0 + number);
+}
+
+function append_digits(number) {
+  if (number < 10) {
+    printed_length++;
+    putc_oled(printed_length, ASCII_DIGIT0 + number % 10);
+    return;
+  }
+  scratch_fifth = count_digits(number);
+  put_decimal_digits(number, printed_length + 1, printed_length + scratch_fifth);
+  printed_length += scratch_fifth;
+}
+
+function format_number(item, number) {
+  scratch_first = number < 0 ? -number : number;
+  scratch_third = 1;
+  for (scratch_fourth = scratch_first; scratch_fourth > 9; scratch_fourth /= 10) scratch_third++;
+  scratch_third = max(scratch_third, ITEMS_DECIMALS[item] + 1);
+  scratch_fourth = scratch_third + (ITEMS_DECIMALS[item] > 0) + (number < 0);
+  printed_length = scratch_fourth + ITEMS_UNIT_LENGTH[item];
+  for (scratch_fifth = 0; scratch_fifth < ITEMS_UNIT_LENGTH[item]; scratch_fifth++)
+    putc_oled(scratch_fourth + 1 + scratch_fifth, UNIT_CODE[ITEMS_UNIT[item] + scratch_fifth]);
+  for (scratch_fifth = 0; scratch_fifth < scratch_third; scratch_fifth++) {
+    if (scratch_fifth == ITEMS_DECIMALS[item] && scratch_fifth) {
+      putc_oled(scratch_fourth, ASCII_PERIOD);
+      scratch_fourth--;
+    }
+    putc_oled(scratch_fourth, ASCII_DIGIT0 + scratch_first % 10);
+    scratch_first /= 10;
+    scratch_fourth--;
+  }
+  if (number < 0) putc_oled(1, ASCII_MINUS);
+}
+
+function print_value(item, slot, length, text) {
+  print(
+    get_value_text_x(item, length),
+    get_value_text_y(item, get_row_y(item, slot)),
+    SCREENS_VALUE_FONT_SIZE[screen],
+    get_value_ink(item, is_selected(item, slot)),
+    text
+  );
+}
+function put_value(item, slot, length) {
+  puts_oled(
+    get_value_text_x(item, length),
+    get_value_text_y(item, get_row_y(item, slot)),
+    SCREENS_VALUE_FONT_SIZE[screen],
+    length,
+    get_value_ink(item, is_selected(item, slot))
+  );
+}
+
+function draw_number(item, slot, number) {
+  if (HAS_FORMATTED_VALUES) {
+    format_number(item, number);
+    draw_value_box(item, slot, printed_length);
+    put_value(item, slot, printed_length);
+    return;
+  }
+  if (HAS_RANGES) {
+    printed_length = 0;
+    append_digits(number);
+    draw_value_box(item, slot, printed_length);
+    put_value(item, slot, printed_length);
+    return;
+  }
+  printed_length = NUMBER_DIGITS_MAXIMUM >= 3 && (NUMBER_DIGITS_MINIMUM >= 3 || number >= 100)
+    ? 3
+    : NUMBER_DIGITS_MAXIMUM >= 2 && (NUMBER_DIGITS_MINIMUM >= 2 || number >= 10) ? 2 : 1;
+  draw_value_box(item, slot, printed_length);
+  if (printed_length == 1) putc_oled(1, ASCII_DIGIT0 + number);
+  else put_decimal_digits(number, 1, printed_length);
+  put_value(item, slot, printed_length);
+}
+
+function get_display_kind(item) {
+  return HAS_INFO || HAS_BARS || HAS_SEGMENTS || HAS_RADIO_OPTIONS
+    ? ITEMS_DISPLAY_KIND[item]
+    : ITEMS_KIND[item];
+}
+
+function draw_segments(item, slot) {
+  printed_length = ITEMS_SEGMENT_WIDTH[item] * get_font_width(SCREENS_VALUE_FONT_SIZE[screen]) + 4;
+  scratch_fourth = place_column(
+    ITEMS_VALUE_ANCHOR[item],
+    get_row_content_x(item) + ITEMS_VALUE_SPACING[item],
+    get_row_content_width() - 2 * ITEMS_VALUE_SPACING[item],
+    (ITEMS_CHOICE_MAXIMUM[item] + 1) * (printed_length - 1) + 1,
+    ITEMS_VALUE_X[item]
+  );
+  scratch_fifth = place_row(
+    ITEMS_VALUE_ANCHOR[item],
+    get_row_y(item, slot) + get_row_inset() + ITEMS_VALUE_SPACING[item],
+    get_row_content_height() - 2 * ITEMS_VALUE_SPACING[item],
+    get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) + 2,
+    ITEMS_VALUE_Y[item]
+  );
+  for (scratch_third = 0; scratch_third <= ITEMS_CHOICE_MAXIMUM[item]; scratch_third++) {
+    if (scratch_third == setting[get_setting_index(item)])
+      rect_oled(
+        scratch_fourth + scratch_third * (printed_length - 1) + 2,
+        scratch_fifth + 1,
+        printed_length - 4,
+        get_font_height(SCREENS_VALUE_FONT_SIZE[screen]),
+        TRUE,
+        get_value_ink(item, is_selected(item, slot))
+      );
+    print(
+      scratch_fourth +
+        scratch_third * (printed_length - 1) +
+        2 +
+        (ITEMS_SEGMENT_WIDTH[item] - OPTION_LENGTH[ITEMS_OPTION[item] + scratch_third]) *
+          get_font_width(SCREENS_VALUE_FONT_SIZE[screen]) /
+          2,
+      scratch_fifth + 2,
+      SCREENS_VALUE_FONT_SIZE[screen],
+      scratch_third == setting[get_setting_index(item)]
+        ? !get_value_ink(item, is_selected(item, slot))
+        : get_value_ink(item, is_selected(item, slot)),
+      addr(OPTION_TEXT[ITEMS_OPTION[item] + scratch_third])
+    );
+    rect_oled(
+      scratch_fourth + scratch_third * (printed_length - 1),
+      scratch_fifth,
+      printed_length,
+      get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) + 2,
+      FALSE,
+      get_value_ink(item, is_selected(item, slot))
+    );
+  }
+}
+
+int slider_x;
+int slider_y;
+int slider_width;
+int slider_cells;
+int slider_tick;
+
+function draw_slider_track(item, x, y, width, height, ink, value) {
+  if (ITEMS_VALUE_SLIDER_LOOK[item] == VALUE_SLIDER_LOOK_FILL) {
+    rect_oled(x, y, width, height, FALSE, ink);
+    if (value > ITEMS_MINIMUM[item])
+      rect_oled(
+        x + 2,
+        y + 2,
+        (min(value, ITEMS_MAXIMUM[item]) - ITEMS_MINIMUM[item]) *
+          (width - 4) /
+          (ITEMS_MAXIMUM[item] - ITEMS_MINIMUM[item]),
+        height - 4,
+        TRUE,
+        ink
+      );
+  } else if (ITEMS_VALUE_SLIDER_LOOK[item] == VALUE_SLIDER_LOOK_SEGMENTS) {
+    for (slider_tick = 0; slider_tick < SLIDER_SEGMENT_COUNT; slider_tick++)
+      rect_oled(
+        x + slider_tick * ((width + 1) / SLIDER_SEGMENT_COUNT),
+        y,
+        (width + 1) / SLIDER_SEGMENT_COUNT - 1,
+        height,
+        (value - ITEMS_MINIMUM[item]) *
+          SLIDER_SEGMENT_COUNT /
+          (ITEMS_MAXIMUM[item] - ITEMS_MINIMUM[item]) >
+          slider_tick,
+        ink
+      );
+  } else {
+    line_oled(x, y + height / 2, x + width - 1, y + height / 2, 1, ink);
+    if (ITEMS_VALUE_SLIDER_LOOK[item] == VALUE_SLIDER_LOOK_TICKS)
+      for (slider_tick = 0; slider_tick <= SLIDER_TICK_INTERVALS; slider_tick++)
+        line_oled(
+          x + slider_tick * (width - 1) / SLIDER_TICK_INTERVALS,
+          y + height / 2 - 2 + (slider_tick % SLIDER_MAJOR_TICK_INTERVALS > 0),
+          x + slider_tick * (width - 1) / SLIDER_TICK_INTERVALS,
+          y + height / 2 + 2 - (slider_tick % SLIDER_MAJOR_TICK_INTERVALS > 0),
+          1,
+          ink
+        );
+    rect_oled(
+      x +
+        (value - ITEMS_MINIMUM[item]) *
+          (width - SLIDER_KNOB_WIDTH) /
+          (ITEMS_MAXIMUM[item] - ITEMS_MINIMUM[item]),
+      y,
+      SLIDER_KNOB_WIDTH,
+      height,
+      TRUE,
+      ink
+    );
+  }
+}
+
+function place_slider_limits(item, x, y, width, size, ink) {
+  slider_x = x;
+  slider_width = width;
+  if (ITEMS_VALUE_LIMITS[item]) {
+    format_number(item, ITEMS_MINIMUM[item]);
+    puts_oled(x, y, size, printed_length, ink);
+    slider_x = x + printed_length * get_font_width(size) + 2;
+    slider_width = width - printed_length * get_font_width(size) - 2;
+    format_number(item, ITEMS_MAXIMUM[item]);
+    puts_oled(x + width - printed_length * get_font_width(size), y, size, printed_length, ink);
+    slider_width = slider_width - printed_length * get_font_width(size) - 2;
+  }
+}
+
+function draw_bar(item, slot) {
+  draw_slider(item, slot, setting[get_setting_index(item)]);
+}
+
+function draw_slider(item, slot, slider_value) {
+  slider_cells = max(
+    3,
+    ITEMS_VALUE_WIDTH[item]
+      ? (ITEMS_VALUE_WIDTH[item] - 2 * get_value_inset(item)) /
+        get_font_width(SCREENS_VALUE_FONT_SIZE[screen])
+      : (get_row_content_width() -
+        2 * ITEMS_VALUE_SPACING[item] -
+        2 * get_value_inset(item) -
+        (ITEMS_LABEL_IS_SHOWN[item] ? get_label_width(item) + ITEMS_LABEL_SPACING[item] : 0) -
+        4) /
+        get_font_width(SCREENS_VALUE_FONT_SIZE[screen])
+  );
+  draw_value_box(item, slot, slider_cells);
+  slider_y = get_value_text_y(item, get_row_y(item, slot));
+  place_slider_limits(
+    item,
+    get_value_text_x(item, slider_cells),
+    slider_y,
+    slider_cells * get_font_width(SCREENS_VALUE_FONT_SIZE[screen]),
+    SCREENS_VALUE_FONT_SIZE[screen],
+    get_value_ink(item, is_selected(item, slot))
+  );
+  draw_slider_track(
+    item,
+    slider_x,
+    slider_y,
+    slider_width,
+    get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) -
+      (ITEMS_HIGHLIGHT_IS_SHOWN[item] && ITEMS_HIGHLIGHT_BORDER[item] ? 2 : 0),
+    get_value_ink(item, is_selected(item, slot)),
+    slider_value
+  );
+  printed_length = slider_cells;
+}
+
+function draw_big_slider(item, slot) {
+  format_number(item, setting[get_setting_index(item)]);
+  puts_oled(
+    place(
+      ALIGN_CENTER,
+      get_row_content_x(item),
+      get_row_content_width(),
+      printed_length * get_font_width(SCREENS_BIG_FONT_SIZE[screen])
+    ),
+    get_big_value_top(item, slot),
+    SCREENS_BIG_FONT_SIZE[screen],
+    printed_length,
+    !get_row_paper(item)
+  );
+  slider_y = get_big_value_top(item, slot) + get_font_height(SCREENS_BIG_FONT_SIZE[screen]) + 1;
+  place_slider_limits(
+    item,
+    get_row_content_x(item) + BIG_SLIDER_SIDE_MARGIN,
+    slider_y - get_font_height(OLED_FONT_SMALL) - 1,
+    get_row_content_width() - BIG_SLIDER_TOTAL_SIDE_MARGIN,
+    OLED_FONT_SMALL,
+    !get_row_paper(item)
+  );
+  draw_slider_track(
+    item,
+    get_row_content_x(item) + BIG_SLIDER_SIDE_MARGIN,
+    slider_y,
+    get_row_content_width() - BIG_SLIDER_TOTAL_SIDE_MARGIN,
+    BIG_SLIDER_TRACK_HEIGHT,
+    !get_row_paper(item),
+    setting[get_setting_index(item)]
+  );
+}
+
+function read_trace_sample(graph, point) {
+  point = trace_slot[graph] - trace_sample_count[graph] + point;
+  if (point < 0) point = point + TRACE_CAPACITY[graph];
+  return trace_samples[TRACE_WORD[graph] + (point >> TRACE_WORD_INDEX_SHIFT)] >>
+    ((point & TRACE_SAMPLE_INDEX_MASK) * TRACE_SAMPLE_BITS) &
+    TRACE_SAMPLE_MAXIMUM;
+}
+
+function record_trace_samples() {
+  for (scratch_second = 0; scratch_second < TRACE_COUNT; scratch_second++) {
+    if (TRACE_SCREEN[scratch_second] == screen) {
+      trace_age[scratch_second] = trace_age[scratch_second] + get_rtime();
+      if (trace_age[scratch_second] >= TRACE_EVERY[scratch_second]) {
+        trace_age[scratch_second] = 0;
+        scratch_third =
+          TRACE_WORD[scratch_second] + (trace_slot[scratch_second] >> TRACE_WORD_INDEX_SHIFT);
+        scratch_fifth = (trace_slot[scratch_second] & TRACE_SAMPLE_INDEX_MASK) * TRACE_SAMPLE_BITS;
+        trace_samples[scratch_third] =
+          trace_samples[scratch_third] & ~(TRACE_SAMPLE_MAXIMUM << scratch_fifth) |
+          (get_info_value(TRACE_ITEM[scratch_second]) - ITEMS_MINIMUM[TRACE_ITEM[scratch_second]]) *
+            TRACE_SAMPLE_MAXIMUM /
+            (ITEMS_MAXIMUM[TRACE_ITEM[scratch_second]] -
+              ITEMS_MINIMUM[TRACE_ITEM[scratch_second]]) <<
+            scratch_fifth;
+        trace_slot[scratch_second] = trace_slot[scratch_second] + 1 ==
+          TRACE_CAPACITY[scratch_second]
+          ? 0
+          : trace_slot[scratch_second] + 1;
+        trace_sample_count[scratch_second] = min(
+          TRACE_CAPACITY[scratch_second],
+          trace_sample_count[scratch_second] + 1
+        );
+        is_dirty = TRUE;
+      }
+    }
+  }
+}
+
+function draw_trace(item, slot) {
+  printed_length = METER_CELLS;
+  draw_value_box(item, slot, METER_CELLS);
+  for (scratch_third = 0; scratch_third < trace_sample_count[ITEMS_TRACE[item]]; scratch_third++) {
+    scratch_fifth =
+      get_value_text_x(item, METER_CELLS) +
+      METER_CELLS * get_font_width(SCREENS_VALUE_FONT_SIZE[screen]) -
+      1 -
+      (trace_sample_count[ITEMS_TRACE[item]] - 1 - scratch_third) *
+        (METER_CELLS * get_font_width(SCREENS_VALUE_FONT_SIZE[screen]) - 1) /
+        (TRACE_CAPACITY[ITEMS_TRACE[item]] - 1);
+    trace_y =
+      get_value_text_y(item, get_row_y(item, slot)) +
+      get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) -
+      TRACE_BOTTOM_INSET -
+      read_trace_sample(ITEMS_TRACE[item], scratch_third) *
+        (get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) - TRACE_VERTICAL_INSETS) /
+        TRACE_SAMPLE_MAXIMUM;
+    if (scratch_third)
+      line_oled(
+        trace_last_x,
+        trace_last_y,
+        scratch_fifth,
+        trace_y,
+        1,
+        get_value_ink(item, is_selected(item, slot))
+      );
+    else pixel_oled(scratch_fifth, trace_y, get_value_ink(item, is_selected(item, slot)));
+    trace_last_x = scratch_fifth;
+    trace_last_y = trace_y;
+  }
+}
+
+function get_big_width(item, length) {
+  return get_box_size(
+    ITEMS_BIG_WIDTH[item],
+    length * get_font_width(SCREENS_BIG_FONT_SIZE[screen]),
+    ITEMS_BIG_BORDER[item],
+    ITEMS_BIG_PADDING[item]
+  );
+}
+function get_big_height(item) {
+  return get_box_size(
+    ITEMS_BIG_HEIGHT[item],
+    get_font_height(SCREENS_BIG_FONT_SIZE[screen]),
+    ITEMS_BIG_BORDER[item],
+    ITEMS_BIG_PADDING[item]
+  );
+}
+function get_big_value_top(item, slot) {
+  return get_row_y(item, slot) + get_row_inset() + get_font_height(SCREENS_LABEL_FONT_SIZE[screen]);
+}
+function get_big_room(item) {
+  return (ITEMS_SPAN[item] - 1) * get_row_pitch() +
+    get_row_height() -
+    2 * get_row_inset() -
+    get_font_height(SCREENS_LABEL_FONT_SIZE[screen]);
+}
+function get_big_x(item, length) {
+  return place_column(
+    !ITEMS_BIG_WIDTH[item] && ITEMS_BIG_ALIGN[item]
+      ? ITEMS_BIG_ALIGN[item]
+      : ITEMS_BIG_ANCHOR[item],
+    get_row_content_x(item) + ITEMS_BIG_SPACING[item],
+    get_row_content_width() - 2 * ITEMS_BIG_SPACING[item],
+    get_big_width(item, length),
+    ITEMS_BIG_X[item]
+  );
+}
+function get_big_y(item, slot) {
+  return place_row(
+    ITEMS_BIG_ANCHOR[item],
+    get_big_value_top(item, slot) + ITEMS_BIG_SPACING[item],
+    get_big_room(item) - 2 * ITEMS_BIG_SPACING[item],
+    get_big_height(item),
+    ITEMS_BIG_Y[item]
+  );
+}
+
+function draw_big(item, slot) {
+  if (HAS_BARS && get_display_kind(item) == KIND_BAR) {
+    draw_big_slider(item, slot);
+    return;
+  }
+  if (get_display_kind(item) == KIND_INFO_SWITCH) {
+    printed_length = get_info_value(item) ? 2 : 3;
+    putc_oled(1, ASCII_UPPER_O);
+    putc_oled(2, get_info_value(item) ? ASCII_UPPER_N : ASCII_UPPER_F);
+    if (!get_info_value(item)) putc_oled(3, ASCII_UPPER_F);
+  } else {
+    printed_length = 0;
+    append_digits(get_info_value(item));
+  }
+  draw_box(
+    get_big_x(item, printed_length),
+    get_big_y(item, slot),
+    get_big_width(item, printed_length),
+    get_big_height(item),
+    ITEMS_BIG_IS_INVERTED[item],
+    ITEMS_BIG_BORDER[item],
+    get_row_paper(item) ^ ITEMS_BIG_IS_INVERTED[item]
+  );
+  puts_oled(
+    place(
+      ITEMS_BIG_ALIGN[item],
+      get_big_x(item, printed_length) + ITEMS_BIG_BORDER[item] + ITEMS_BIG_PADDING[item],
+      get_big_width(item, printed_length) - 2 * (ITEMS_BIG_BORDER[item] + ITEMS_BIG_PADDING[item]),
+      printed_length * get_font_width(SCREENS_BIG_FONT_SIZE[screen])
+    ),
+    ITEMS_BIG_HEIGHT[item]
+      ? place(
+        ALIGN_CENTER,
+        get_big_y(item, slot) + ITEMS_BIG_BORDER[item] + ITEMS_BIG_PADDING[item],
+        get_big_height(item) - 2 * (ITEMS_BIG_BORDER[item] + ITEMS_BIG_PADDING[item]),
+        get_font_height(SCREENS_BIG_FONT_SIZE[screen])
+      )
+      : get_big_y(item, slot) + ITEMS_BIG_BORDER[item] + ITEMS_BIG_PADDING[item],
+    SCREENS_BIG_FONT_SIZE[screen],
+    printed_length,
+    !(get_row_paper(item) ^ ITEMS_BIG_IS_INVERTED[item])
+  );
+}
+
+int mark_x;
+int mark_y;
+int mark_size;
+int mark_ink;
+
+function place_mark(item, slot, width) {
+  mark_size = get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) - 2;
+  printed_length =
+    (width + get_font_width(SCREENS_VALUE_FONT_SIZE[screen]) - 1) /
+    get_font_width(SCREENS_VALUE_FONT_SIZE[screen]);
+  draw_value_box(item, slot, printed_length);
+  mark_x = place(
+    ITEMS_VALUE_ALIGN[item],
+    get_value_text_x(item, printed_length),
+    printed_length * get_font_width(SCREENS_VALUE_FONT_SIZE[screen]),
+    width
+  );
+  mark_y = get_value_text_y(item, get_row_y(item, slot));
+  mark_ink = get_value_ink(item, is_selected(item, slot));
+}
+
+function draw_switch(item, slot, is_on) {
+  if (ITEMS_VALUE_SWITCH_LOOK[item] == VALUE_SWITCH_LOOK_WORDS) {
+    if (ITEMS_SWITCH_TEXT[item])
+      printed_length = SWITCH_TEXT_LENGTH[ITEMS_SWITCH_TEXT[item] + !is_on];
+    else printed_length = is_on ? TEXT_ON_LENGTH : TEXT_OFF_LENGTH;
+    draw_value_box(item, slot, printed_length);
+    if (ITEMS_SWITCH_TEXT[item])
+      print_value(item, slot, printed_length, addr(SWITCH_TEXT[ITEMS_SWITCH_TEXT[item] + !is_on]));
+    else if (is_on) print_value(item, slot, printed_length, addr(TEXT_ON));
+    else print_value(item, slot, printed_length, addr(TEXT_OFF));
+  } else if (ITEMS_VALUE_SWITCH_LOOK[item] == VALUE_SWITCH_LOOK_TOGGLE) {
+    place_mark(item, slot, 2 * get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) - 4);
+    rect_oled(mark_x, mark_y, 2 * mark_size, mark_size, is_on, mark_ink);
+    rect_oled(
+      mark_x + (is_on ? mark_size + 1 : 2),
+      mark_y + 2,
+      mark_size - 3,
+      mark_size - 4,
+      TRUE,
+      is_on ? !mark_ink : mark_ink
+    );
+  } else if (ITEMS_VALUE_SWITCH_LOOK[item] == VALUE_SWITCH_LOOK_DOT) {
+    place_mark(item, slot, get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) - 2);
+    circle_oled(mark_x + mark_size / 2, mark_y + mark_size / 2, mark_size / 2, is_on, mark_ink);
+  } else {
+    place_mark(item, slot, get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) - 2);
+    rect_oled(mark_x, mark_y, mark_size, mark_size, FALSE, mark_ink);
+    if (is_on) {
+      line_oled(
+        mark_x + 2,
+        mark_y + mark_size / 2,
+        mark_x + mark_size / 2 - 1,
+        mark_y + mark_size - 3,
+        1,
+        mark_ink
+      );
+      line_oled(
+        mark_x + mark_size / 2 - 1,
+        mark_y + mark_size - 3,
+        mark_x + mark_size - 3,
+        mark_y + 2,
+        1,
+        mark_ink
+      );
+    }
+  }
+}
+
+function draw_range(item, slot) {
+  printed_length = 0;
+  append_digits(setting[get_setting_index(item)]);
+  printed_length++;
+  putc_oled(printed_length, ASCII_MINUS);
+  append_digits(setting[get_setting_index(item) + 1]);
+  draw_value_box(item, slot, printed_length);
+  put_value(item, slot, printed_length);
+  if (is_selected(item, slot)) {
+    scratch_fifth = is_high_end ? count_digits(setting[get_setting_index(item)]) + 1 : 0;
+    line_oled(
+      get_value_text_x(item, printed_length) +
+        scratch_fifth * get_font_width(SCREENS_VALUE_FONT_SIZE[screen]),
+      get_value_text_y(item, get_row_y(item, slot)) +
+        get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) -
+        1,
+      get_value_text_x(item, printed_length) +
+        (scratch_fifth + count_digits(setting[get_setting_index(item) + is_high_end])) *
+          get_font_width(SCREENS_VALUE_FONT_SIZE[screen]) -
+        2,
+      get_value_text_y(item, get_row_y(item, slot)) +
+        get_font_height(SCREENS_VALUE_FONT_SIZE[screen]) -
+        1,
+      1,
+      get_value_ink(item, TRUE)
+    );
+  }
+}
+
+function draw_several(item, slot) {
+  scratch_fifth = 0;
+  for (scratch_third = 0; scratch_third < SEVERAL_BITS; scratch_third++)
+    scratch_fifth += setting[get_setting_index(item)] >> scratch_third & 1;
+  printed_length = SEVERAL_WIDE && scratch_fifth > 9 ? 5 : 4;
+  draw_value_box(item, slot, printed_length);
+  print_value(item, slot, printed_length, addr(SEVERAL_TEXT[scratch_fifth]));
+}
+
+function draw_value(item, slot) {
+  if (HAS_SWITCHES && get_display_kind(item) == KIND_SWITCH) {
+    draw_switch(item, slot, setting[get_setting_index(item)]);
+  } else if (HAS_INFO && get_display_kind(item) == KIND_INFO_SWITCH) {
+    draw_switch(item, slot, get_info_value(item));
+  } else if (HAS_INFO && get_display_kind(item) == KIND_METER) {
+    draw_slider(item, slot, get_info_value(item));
+  } else if (HAS_TRACES && get_display_kind(item) == KIND_TRACE) {
+    draw_trace(item, slot);
+  } else if (HAS_BARS && get_display_kind(item) == KIND_BAR) {
+    draw_bar(item, slot);
+  } else if (HAS_NUMBERS && get_display_kind(item) == KIND_NUMBER) {
+    draw_number(item, slot, setting[get_setting_index(item)]);
+  } else if (HAS_INFO && get_display_kind(item) == KIND_INFO_NUMBER) {
+    draw_number(item, slot, get_info_value(item));
+  } else if (HAS_SEGMENTS && get_display_kind(item) == KIND_SEGMENTS) {
+    draw_segments(item, slot);
+  } else if (CHOICE_OPTIONS_MAXIMUM && get_display_kind(item) == KIND_CHOICE) {
+    printed_length = OPTION_LENGTH[ITEMS_OPTION[item] + setting[get_setting_index(item)]];
+    draw_value_box(item, slot, printed_length);
+    print_value(
+      item,
+      slot,
+      printed_length,
+      addr(OPTION_TEXT[ITEMS_OPTION[item] + setting[get_setting_index(item)]])
+    );
+  } else if (HAS_PROFILES && ITEMS_KIND[item] == KIND_PROFILE) {
+    printed_length = PROFILE_LENGTH[profile];
+    draw_value_box(item, slot, printed_length);
+    print_value(item, slot, printed_length, addr(PROFILE_NAME[profile]));
+  } else if (HAS_RANGES && ITEMS_KIND[item] == KIND_RANGE) {
+    draw_range(item, slot);
+  } else if (HAS_SEVERAL_ITEMS && ITEMS_KIND[item] == KIND_SEVERAL) {
+    draw_several(item, slot);
+  } else if (HAS_SEVERAL_ITEMS && ITEMS_KIND[item] == KIND_PICK) {
+    printed_length = 3;
+    draw_value_box(item, slot, 3);
+    print_value(
+      item,
+      slot,
+      3,
+      addr(CHECKBOX_TEXT[setting[ITEMS_TARGET[item]] >> (item - SCREENS_FIRST[screen]) & 1])
+    );
+  } else if (ITEMS_KIND[item] == KIND_SUBMENU) {
+    printed_length = 1;
+    draw_value_box(item, slot, 1);
+    print_value(item, slot, 1, addr(SUBMENU_MARKER));
+  }
+  if (has_arrows(item))
+    draw_arrows(
+      item,
+      slot,
+      printed_length,
+      get_text_parent_paper(item, is_selected(item, slot)) ^ ITEMS_ARROWS_IS_INVERTED[item]
+    );
+}
+
+function draw_arrows(item, slot, length, arrows_paper) {
+  draw_box(
+    get_arrows_x(item, length),
+    get_arrows_y(item, get_row_y(item, slot)),
+    get_arrows_width(item, length),
+    get_arrows_height(item),
+    ITEMS_ARROWS_IS_INVERTED[item],
+    ITEMS_ARROWS_BORDER[item],
+    arrows_paper
+  );
+  putc_oled(1, ASCII_LESS_THAN);
+  puts_oled(
+    get_arrows_pair_x(item, length),
+    get_arrows_y(item, get_row_y(item, slot)) +
+      get_arrows_inset(item) +
+      (get_arrows_height(item) -
+        2 * get_arrows_inset(item) -
+        get_font_height(SCREENS_ARROWS_FONT_SIZE[screen])) /
+        2,
+    SCREENS_ARROWS_FONT_SIZE[screen],
+    1,
+    !arrows_paper
+  );
+  putc_oled(1, ASCII_GREATER_THAN);
+  puts_oled(
+    get_arrows_pair_x(item, length) +
+      get_arrows_pair(item, length) -
+      get_font_width(SCREENS_ARROWS_FONT_SIZE[screen]),
+    get_arrows_y(item, get_row_y(item, slot)) +
+      get_arrows_inset(item) +
+      (get_arrows_height(item) -
+        2 * get_arrows_inset(item) -
+        get_font_height(SCREENS_ARROWS_FONT_SIZE[screen])) /
+        2,
+    SCREENS_ARROWS_FONT_SIZE[screen],
+    1,
+    !arrows_paper
+  );
+}

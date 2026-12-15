@@ -1,0 +1,22 @@
+int phase, cnt;
+main {
+  if (get_ival(PS5_L1)) combo_run(Burst);
+  else combo_stop(Burst);
+  if (event_press(PS5_R1)) combo_run(Outer);
+  set_val(PS5_RY, cnt);
+}
+fcombo Burst {
+  set_val(PS5_R2, 100);
+  wait(40);
+  set_val(PS5_R2, 0);
+  wait(40);
+  cnt = cnt + 1;
+}
+combo Outer {
+  phase = 1;
+  wait(30);
+  if (phase == 1) set_val(PS5_L2, 40);
+  phase = 2;
+  wait(30);
+  set_val(PS5_L2, phase * 20);
+}

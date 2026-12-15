@@ -1,0 +1,78 @@
+define PROGRESS_BAR_WIDTH = 79;
+define PROGRESS_BAR_HEIGHT = 9;
+define PROGRESS_SEGMENT_COUNT = 10;
+define PROGRESS_SEGMENT_PITCH = 8;
+define PROGRESS_SEGMENT_WIDTH = 7;
+
+int progress_drawn_value;
+int progress_percent;
+int progress_x;
+int progress_y;
+int progress_width;
+int progress_height;
+int progress_segment;
+
+function draw_progress_screen() {
+  progress_drawn_value = get_info_value(SCREENS_FIRST[screen]);
+  progress_percent =
+    (clamp(
+      progress_drawn_value,
+      ITEMS_MINIMUM[SCREENS_FIRST[screen]],
+      ITEMS_MAXIMUM[SCREENS_FIRST[screen]]
+    ) -
+      ITEMS_MINIMUM[SCREENS_FIRST[screen]]) *
+    100 /
+    (ITEMS_MAXIMUM[SCREENS_FIRST[screen]] - ITEMS_MINIMUM[SCREENS_FIRST[screen]]);
+  printed_length = 0;
+  if (SCREENS_PROGRESS_LOOK[screen] == PROGRESS_LOOK_PERCENT) {
+    append_digits(progress_percent);
+    printed_length++;
+    putc_oled(printed_length, ASCII_PERCENT);
+  }
+  progress_width = SCREENS_PROGRESS_LOOK[screen] == PROGRESS_LOOK_PERCENT
+    ? printed_length * get_font_width(OLED_FONT_LARGE)
+    : PROGRESS_BAR_WIDTH;
+  progress_height = SCREENS_PROGRESS_LOOK[screen] == PROGRESS_LOOK_PERCENT
+    ? get_font_height(OLED_FONT_LARGE)
+    : PROGRESS_BAR_HEIGHT;
+  progress_x = place(
+    SCREENS_PROGRESS_ANCHOR[screen] % ANCHOR_COLUMNS,
+    get_body_x() + 4,
+    get_body_width() - 8,
+    progress_width
+  );
+  progress_y = place(
+    SCREENS_PROGRESS_ANCHOR[screen] / ANCHOR_COLUMNS,
+    get_body_y() + 4,
+    get_body_height() - 8,
+    progress_height
+  );
+  if (SCREENS_PROGRESS_LOOK[screen] == PROGRESS_LOOK_PERCENT) {
+    puts_oled(progress_x, progress_y, OLED_FONT_LARGE, printed_length, !get_paper());
+  } else if (SCREENS_PROGRESS_LOOK[screen] == PROGRESS_LOOK_SEGMENTS) {
+    for (progress_segment = 0; progress_segment < PROGRESS_SEGMENT_COUNT; progress_segment++)
+      rect_oled(
+        progress_x + progress_segment * PROGRESS_SEGMENT_PITCH,
+        progress_y,
+        PROGRESS_SEGMENT_WIDTH,
+        progress_height,
+        progress_segment * 10 + 10 <= progress_percent,
+        !get_paper()
+      );
+  } else {
+    rect_oled(progress_x, progress_y, progress_width, progress_height, FALSE, !get_paper());
+    if (progress_percent > 0)
+      rect_oled(
+        progress_x + 2,
+        progress_y + 2,
+        max(1, (progress_width - 4) * progress_percent / 100),
+        progress_height - 4,
+        TRUE,
+        !get_paper()
+      );
+  }
+}
+
+function handle_progress_screen() {
+  if (get_info_value(SCREENS_FIRST[screen]) != progress_drawn_value) is_dirty = TRUE;
+}

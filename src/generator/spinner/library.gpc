@@ -1,0 +1,85 @@
+define SPINNER_FRAME_INTERVAL = 100;
+define SPINNER_FRAME_COUNT = 8;
+define SPINNER_TAIL_LENGTH = 3;
+define SPINNER_DIAMETER = 15;
+define SPINNER_RADIUS = 7;
+
+int spinner_frame;
+int spinner_elapsed_milliseconds;
+int is_spinner_previously_busy;
+int spinner_x;
+int spinner_y;
+int spinner_index;
+
+function is_spinner_busy() {
+  return !IS_SPINNER_LIVE || !SCREENS_COUNT[screen] || get_info_value(SCREENS_FIRST[screen]) != 0;
+}
+
+function draw_spinner_screen() {
+  is_spinner_previously_busy = is_spinner_busy();
+  spinner_x =
+    place(
+      SCREENS_SPINNER_ANCHOR[screen] % ANCHOR_COLUMNS,
+      get_body_x() + 4,
+      get_body_width() - 8,
+      SPINNER_DIAMETER
+    ) +
+    SPINNER_RADIUS;
+  spinner_y =
+    place(
+      SCREENS_SPINNER_ANCHOR[screen] / ANCHOR_COLUMNS,
+      get_body_y() + 4,
+      get_body_height() - 8,
+      SPINNER_DIAMETER
+    ) +
+    SPINNER_RADIUS;
+  if (!is_spinner_previously_busy) return;
+  if (SCREENS_SPINNER_LOOK[screen] == SPINNER_LOOK_DOTS) {
+    for (spinner_index = 0; spinner_index < SPINNER_FRAME_COUNT; spinner_index++) {
+      if (spinner_index == spinner_frame)
+        rect_oled(
+          spinner_x + SPINNER_OFFSET_X[spinner_index] - 1,
+          spinner_y + SPINNER_OFFSET_Y[spinner_index] - 1,
+          3,
+          3,
+          TRUE,
+          !get_paper()
+        );
+      else
+        pixel_oled(
+          spinner_x + SPINNER_OFFSET_X[spinner_index],
+          spinner_y + SPINNER_OFFSET_Y[spinner_index],
+          !get_paper()
+        );
+    }
+  } else if (SCREENS_SPINNER_LOOK[screen] == SPINNER_LOOK_LINE) {
+    line_oled(
+      spinner_x - SPINNER_OFFSET_X[spinner_frame],
+      spinner_y - SPINNER_OFFSET_Y[spinner_frame],
+      spinner_x + SPINNER_OFFSET_X[spinner_frame],
+      spinner_y + SPINNER_OFFSET_Y[spinner_frame],
+      1,
+      !get_paper()
+    );
+  } else {
+    for (spinner_index = 0; spinner_index < SPINNER_TAIL_LENGTH; spinner_index++)
+      line_oled(
+        spinner_x + SPINNER_OFFSET_X[(spinner_frame + spinner_index) % SPINNER_FRAME_COUNT],
+        spinner_y + SPINNER_OFFSET_Y[(spinner_frame + spinner_index) % SPINNER_FRAME_COUNT],
+        spinner_x + SPINNER_OFFSET_X[(spinner_frame + spinner_index + 1) % SPINNER_FRAME_COUNT],
+        spinner_y + SPINNER_OFFSET_Y[(spinner_frame + spinner_index + 1) % SPINNER_FRAME_COUNT],
+        1,
+        !get_paper()
+      );
+  }
+}
+
+function handle_spinner_screen() {
+  spinner_elapsed_milliseconds = spinner_elapsed_milliseconds + get_rtime();
+  if (spinner_elapsed_milliseconds >= SPINNER_FRAME_INTERVAL) {
+    spinner_elapsed_milliseconds = 0;
+    spinner_frame = (spinner_frame + 1) % SPINNER_FRAME_COUNT;
+    if (is_spinner_previously_busy) is_dirty = TRUE;
+  }
+  if (is_spinner_busy() != is_spinner_previously_busy) is_dirty = TRUE;
+}

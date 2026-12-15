@@ -1,0 +1,9 @@
+int a, b, c;
+main {
+  a = random(0, 100);
+  b = random(0, 100);
+  c = random(0, 100);
+  set_val(PS5_L2, b);
+  set_val(PS5_R2, a);
+  if (get_ival(PS5_CROSS)) set_val(PS5_L1, c);
+}

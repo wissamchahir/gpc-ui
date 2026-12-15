@@ -1,0 +1,31 @@
+int i, j, acc, arr[4], m[3];
+int sticky;
+main {
+  acc = 0;
+  for (i = 0; i < 3; i++) {
+    acc = acc + i * get_ival(PS5_UP);
+    arr[i] = acc;
+  }
+  for (i = 0; i < 4; i++) {
+    if (i == 2) continue;
+    if (acc > 150 && i == 3) break;
+    m[i % 3] = m[i % 3] + 1;
+  }
+  j = 0;
+  while (j < 10) {
+    j = j + 3;
+    if (get_ival(PS5_DOWN) && j > 5) break;
+  }
+  do {
+    j = j - 1;
+  } while (j > 7);
+  for (i = 0; i < 2; i++) {
+    for (j = 0; j < 2; j++) acc = acc + i + j;
+  }
+  sticky = sticky + (get_ival(PS5_RIGHT) ? 1 : 0);
+  if (sticky > 50) sticky = 0;
+  set_val(PS5_L2, acc);
+  set_val(PS5_R2, arr[1] + arr[2] + m[0] + m[1] + m[2]);
+  set_val(PS5_L1, j * 10 + i);
+  set_val(PS5_R1, sticky);
+}

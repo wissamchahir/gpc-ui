@@ -1,0 +1,8 @@
+define FROM = PS5_CROSS;
+define TO = PS5_CIRCLE;
+define UNUSED = 7;
+remap FROM -> TO;
+unmap PS5_TRIANGLE;
+main {
+  set_val(PS5_RY, get_ival(PS5_UP) * 30);
+}

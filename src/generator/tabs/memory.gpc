@@ -1,0 +1,10 @@
+int tab_cursor[TAB_SLOTS];
+function reset_tab_memory() {
+  for (scratch_first = 0; scratch_first < TAB_SLOTS; scratch_first++) tab_cursor[scratch_first] = 0;
+}
+function leave_tab() {
+  tab_cursor[screen] = cursor;
+}
+function arrive_at_tab() {
+  cursor = tab_cursor[screen];
+}

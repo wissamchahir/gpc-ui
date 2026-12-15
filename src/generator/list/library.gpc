@@ -1,0 +1,834 @@
+define FOLD_MARK_STROKES = 3;
+define FOLD_MARK_SPAN = 4;
+
+define NO_SCREEN_NEIGHBOR = -1;
+
+function get_setting_index(item) {
+  return VALUE_HOLES ? ITEMS_VALUE_INDEX[item] : item - VALUE_BASE;
+}
+
+function is_enabled(item) {
+  return !HAS_CONDITIONS ||
+    ITEMS_WHEN[item] == 0 ||
+    ((!HAS_INVERTED_CONDITIONS || ITEMS_WHEN[item] > 0)
+      ? setting[get_setting_index(ITEMS_WHEN[item] - 1)] > ITEMS_FLOOR[ITEMS_WHEN[item] - 1]
+      : setting[get_setting_index(-ITEMS_WHEN[item] - 1)] <= ITEMS_FLOOR[-ITEMS_WHEN[item] - 1]);
+}
+
+int fold_depth;
+
+function is_folded_away(item) {
+  if (!FOLD_NESTED)
+    return HAS_FOLDABLE_ITEMS && ITEMS_FOLD[item] && (folded_mask >> (ITEMS_FOLD[item] - 1) & 1);
+  for (fold_depth = ITEMS_FOLD[item]; fold_depth; fold_depth = FOLD_PARENT[fold_depth - 1])
+    if (folded_mask >> (fold_depth - 1) & 1) return TRUE;
+  return FALSE;
+}
+function is_listed(item) {
+  return (!WHEN_REMOVES || is_enabled(item)) && !is_folded_away(item);
+}
+function is_selectable(item) {
+  return !(ITEMS_KIND[item] == KIND_HEADER ||
+    ITEMS_KIND[item] == KIND_INFO ||
+    ITEMS_KIND[item] == KIND_SPACE) &&
+    (!HAS_HIDDEN_ITEMS || is_enabled(item)) &&
+    !is_folded_away(item);
+}
+
+int neighbor_row_index;
+int neighbor_step;
+
+function find_screen_neighbor(from, direction, should_wrap) {
+  if (SCREENS_COUNT[screen] < 2) return NO_SCREEN_NEIGHBOR;
+  neighbor_row_index = from + direction;
+  for (neighbor_step = 0; neighbor_step < SCREENS_COUNT[screen]; neighbor_step++) {
+    if (neighbor_row_index < 0 || neighbor_row_index >= SCREENS_COUNT[screen]) {
+      if (!should_wrap) return NO_SCREEN_NEIGHBOR;
+      neighbor_row_index = neighbor_row_index < 0 ? SCREENS_COUNT[screen] - 1 : 0;
+    }
+    if (neighbor_row_index == from) return NO_SCREEN_NEIGHBOR;
+    if (is_selectable(SCREENS_FIRST[screen] + neighbor_row_index)) return neighbor_row_index;
+    neighbor_row_index = neighbor_row_index + direction;
+  }
+  return NO_SCREEN_NEIGHBOR;
+}
+
+function move_cursor(direction) {
+  scratch_second = cursor + direction;
+  while (
+    scratch_second >= 0 &&
+    scratch_second < SCREENS_COUNT[screen] &&
+    !is_selectable(SCREENS_FIRST[screen] + scratch_second)
+  )
+    scratch_second += direction;
+  if (SHOULD_WRAP_LIST && (scratch_second < 0 || scratch_second >= SCREENS_COUNT[screen])) {
+    scratch_second = direction > 0 ? 0 : SCREENS_COUNT[screen] - 1;
+    while (
+      scratch_second >= 0 &&
+      scratch_second < SCREENS_COUNT[screen] &&
+      !is_selectable(SCREENS_FIRST[screen] + scratch_second)
+    )
+      scratch_second += direction;
+  }
+  if (scratch_second >= 0 && scratch_second < SCREENS_COUNT[screen]) {
+    if (HAS_RANGES) is_high_end = FALSE;
+    cursor = scratch_second;
+    is_dirty = TRUE;
+  }
+}
+
+function wrap_cursor(count) {
+  if (event_press(BUTTON_UP)) {
+    cursor = (cursor + count - 1) % count;
+    is_dirty = TRUE;
+  }
+  if (event_press(BUTTON_DOWN)) {
+    cursor = (cursor + 1) % count;
+    is_dirty = TRUE;
+  }
+}
+
+function scroll_list(shown, total) {
+  if (total > shown) {
+    if (event_press(BUTTON_UP) && first_visible_row) {
+      first_visible_row--;
+      is_dirty = TRUE;
+    }
+    if (event_press(BUTTON_DOWN) && first_visible_row + shown < total) {
+      first_visible_row++;
+      is_dirty = TRUE;
+    }
+  }
+}
+
+function settle_cursor() {
+  if (HAS_SKIPPED_ITEMS && !is_selectable(SCREENS_FIRST[screen] + cursor)) {
+    move_cursor(1);
+    if (HAS_HIDDEN_ITEMS && !is_selectable(SCREENS_FIRST[screen] + cursor)) move_cursor(-1);
+  }
+}
+
+function get_first_row() {
+  return can_show_entire_list() ? 0 : first_visible_row;
+}
+function get_list_row() {
+  return CAN_MOVE_LIST_CURSOR || HAS_SKIPPED_ITEMS ? cursor : 0;
+}
+function is_selected(item, slot) {
+  return HIDE_REMOVE
+    ? item == SCREENS_FIRST[screen] + cursor
+    : HAS_SINGLE_SCREEN ? item == cursor : get_first_row() + slot == get_list_row();
+}
+
+function draw_row_frame(item, slot) {
+  draw_box(
+    get_row_x(item),
+    get_row_y(item, slot),
+    get_row_width(),
+    get_row_height(),
+    ITEMS_ROW_IS_INVERTED[item],
+    SCREENS_ROW_BORDER[screen],
+    get_row_paper(item)
+  );
+  if (is_selected(item, slot) && ITEMS_HIGHLIGHT_IS_SHOWN[item]) {
+    draw_box(
+      get_highlight_x(item),
+      get_highlight_y(item, get_row_y(item, slot)),
+      get_highlight_width(item),
+      get_highlight_height(item),
+      ITEMS_HIGHLIGHT_IS_INVERTED[item],
+      ITEMS_HIGHLIGHT_BORDER[item],
+      get_row_paper(item) ^ ITEMS_HIGHLIGHT_IS_INVERTED[item]
+    );
+  }
+  if (ITEMS_LABEL_IS_SHOWN[item]) {
+    draw_box(
+      get_label_x(item),
+      get_label_y(item, get_row_y(item, slot)),
+      get_label_width(item),
+      get_label_height(item),
+      ITEMS_LABEL_IS_INVERTED[item],
+      ITEMS_LABEL_BORDER[item],
+      get_text_parent_paper(item, is_selected(item, slot)) ^ ITEMS_LABEL_IS_INVERTED[item]
+    );
+    print(
+      get_label_text_x(item),
+      get_label_text_y(item, get_row_y(item, slot)),
+      SCREENS_LABEL_FONT_SIZE[screen],
+      get_label_ink(item, is_selected(item, slot)),
+      addr(ITEMS_LABEL[item])
+    );
+  }
+}
+
+function draw_placeholder(item, slot) {
+  draw_box(
+    get_row_x(item),
+    get_row_y(item, slot),
+    get_row_width(),
+    get_row_height(),
+    ITEMS_ROW_IS_INVERTED[item],
+    SCREENS_ROW_BORDER[screen],
+    get_row_paper(item)
+  );
+  if (!PLACEHOLDER_BLANK && ITEMS_LABEL_IS_SHOWN[item])
+    print(
+      get_label_text_x(item),
+      get_label_text_y(item, get_row_y(item, slot)),
+      SCREENS_LABEL_FONT_SIZE[screen],
+      get_label_ink(item, FALSE),
+      addr(PLACEHOLDER_TEXT)
+    );
+}
+
+function draw_radio_mark(item, slot) {
+  mark_y =
+    get_label_text_y(item, get_row_y(item, slot)) +
+    get_font_height(SCREENS_LABEL_FONT_SIZE[screen]) / 2 -
+    4;
+  mark_ink = get_label_ink(item, is_selected(item, slot));
+  mark_size = setting[get_setting_index(ITEMS_TARGET[item])] == ITEMS_SETTING_INDEX[item];
+  if (ITEMS_VALUE_RADIO_MARK[item] == VALUE_RADIO_MARK_DOT) {
+    circle_oled(get_label_text_x(item) - 7, mark_y + 3, 3, FALSE, mark_ink);
+    if (mark_size) rect_oled(get_label_text_x(item) - 8, mark_y + 2, 3, 3, TRUE, mark_ink);
+  } else if (ITEMS_VALUE_RADIO_MARK[item] == VALUE_RADIO_MARK_FILLED) {
+    circle_oled(get_label_text_x(item) - 7, mark_y + 3, 3, mark_size, mark_ink);
+  } else if (mark_size) {
+    if (ITEMS_VALUE_RADIO_MARK[item] == VALUE_RADIO_MARK_CHECK) {
+      line_oled(
+        get_label_text_x(item) - 10,
+        mark_y + 3,
+        get_label_text_x(item) - 8,
+        mark_y + 5,
+        1,
+        mark_ink
+      );
+      line_oled(
+        get_label_text_x(item) - 8,
+        mark_y + 5,
+        get_label_text_x(item) - 4,
+        mark_y + 1,
+        1,
+        mark_ink
+      );
+    } else
+      rect_oled(
+        get_row_x(item),
+        get_row_y(item, slot),
+        get_row_width(),
+        get_row_height(),
+        FALSE,
+        !get_row_paper(item)
+      );
+  }
+}
+
+function draw_fold_mark(x, y, is_shut, ink) {
+  for (scratch_third = 0; scratch_third < FOLD_MARK_STROKES; scratch_third++) {
+    if (is_shut)
+      line_oled(
+        x + scratch_third,
+        y + scratch_third,
+        x + scratch_third,
+        y + FOLD_MARK_SPAN - scratch_third,
+        1,
+        ink
+      );
+    else
+      line_oled(
+        x + scratch_third,
+        y + scratch_third,
+        x + FOLD_MARK_SPAN - scratch_third,
+        y + scratch_third,
+        1,
+        ink
+      );
+  }
+}
+
+function draw_row(item, slot) {
+  if (HIDE_PLACEHOLDER && !is_enabled(item)) {
+    if (ITEMS_ROW_IS_SHOWN[item]) draw_placeholder(item, slot);
+  } else if (
+    ITEMS_ROW_IS_SHOWN[item] &&
+    !(HAS_BIG_VALUES &&
+      (ITEMS_KIND[item] == KIND_SPACE ||
+        (ITEMS_SPAN[item] &&
+          slot + ITEMS_SPAN[item] > get_visible_rows() &&
+          ITEMS_KIND[item] != KIND_NUMBER)))
+  ) {
+    draw_row_frame(item, slot);
+    if (HAS_RADIO_OPTIONS && ITEMS_KIND[item] == KIND_OPTION) draw_radio_mark(item, slot);
+    if (HAS_NESTED_ITEMS && SCREENS_LIST_GUIDE[screen])
+      for (fold_depth = 1; fold_depth <= ITEMS_DEPTH[item]; fold_depth++)
+        line_oled(
+          get_label_text_x(item) -
+            fold_depth * SCREENS_LIST_INDENT[screen] -
+            (HAS_RADIO_OPTIONS && ITEMS_KIND[item] == KIND_OPTION
+              ? 8
+              : HAS_FOLDABLE_ITEMS && ITEMS_KIND[item] == KIND_FOLD ? 6 : -2),
+          get_row_y(item, slot),
+          get_label_text_x(item) -
+            fold_depth * SCREENS_LIST_INDENT[screen] -
+            (HAS_RADIO_OPTIONS && ITEMS_KIND[item] == KIND_OPTION
+              ? 8
+              : HAS_FOLDABLE_ITEMS && ITEMS_KIND[item] == KIND_FOLD ? 6 : -2),
+          get_row_y(item, slot) + get_row_height() - 1,
+          1,
+          get_label_ink(item, is_selected(item, slot))
+        );
+    if (HAS_FOLDABLE_ITEMS && ITEMS_KIND[item] == KIND_FOLD)
+      draw_fold_mark(
+        get_label_text_x(item) - 8,
+        get_label_text_y(item, get_row_y(item, slot)) +
+          get_font_height(SCREENS_LABEL_FONT_SIZE[screen]) / 2 -
+          2,
+        folded_mask >> ITEMS_TARGET[item] & 1,
+        get_label_ink(item, is_selected(item, slot))
+      );
+    if (HAS_BIG_VALUES && ITEMS_SPAN[item] && slot + ITEMS_SPAN[item] <= get_visible_rows()) {
+      if (ITEMS_BIG_IS_SHOWN[item]) draw_big(item, slot);
+    } else if (
+      ITEMS_VALUE_IS_SHOWN[item] &&
+      ITEMS_KIND[item] != KIND_BUTTON &&
+      ITEMS_KIND[item] != KIND_HEADER
+    )
+      draw_value(item, slot);
+    if (
+      SCREENS_LIST_HEADER_LINE[screen] &&
+      (ITEMS_KIND[item] == KIND_HEADER || ITEMS_KIND[item] == KIND_FOLD)
+    )
+      line_oled(
+        get_row_x(item),
+        get_row_y(item, slot) + get_row_height() - 1,
+        get_row_x(item) + get_row_width() - 1,
+        get_row_y(item, slot) + get_row_height() - 1,
+        1,
+        !get_row_paper(item)
+      );
+    if (HIDE_DIM && !is_enabled(item)) {
+      scratch_fourth = get_row_x(item);
+      scratch_third = get_row_y(item, slot);
+      printed_length = get_row_width();
+      for (
+        scratch_fifth = 0;
+        scratch_fifth < printed_length + get_row_height() - 1;
+        scratch_fifth += 2
+      )
+        line_oled(
+          scratch_fourth + min(scratch_fifth, printed_length - 1),
+          scratch_third + max(0, scratch_fifth - printed_length + 1),
+          scratch_fourth + max(0, scratch_fifth - get_row_height() + 1),
+          scratch_third + min(scratch_fifth, get_row_height() - 1),
+          1,
+          get_row_paper(item) ^
+            (is_selected(item, slot) && ITEMS_HIGHLIGHT_IS_SHOWN[item]
+              ? ITEMS_HIGHLIGHT_IS_INVERTED[item]
+              : 0)
+        );
+    }
+    if (HIDE_STRIKE && !is_enabled(item) && ITEMS_LABEL_IS_SHOWN[item])
+      line_oled(
+        get_label_x(item),
+        get_label_y(item, get_row_y(item, slot)) + get_label_height(item) / 2,
+        get_label_x(item) + get_label_width(item) - 1,
+        get_label_y(item, get_row_y(item, slot)) + get_label_height(item) / 2,
+        1,
+        get_label_ink(item, is_selected(item, slot))
+      );
+  }
+}
+
+function count_listed_rows_between(from, to) {
+  listed_row_count = 0;
+  for (screen_row_index = from; screen_row_index < to; screen_row_index++)
+    if (is_listed(SCREENS_FIRST[screen] + screen_row_index)) listed_row_count++;
+  return listed_row_count;
+}
+function count_listed_rows() {
+  return HIDE_REMOVE ? count_listed_rows_between(0, SCREENS_COUNT[screen]) : SCREENS_COUNT[screen];
+}
+function get_list_top() {
+  return HIDE_REMOVE ? count_listed_rows_between(0, first_visible_row) : first_visible_row;
+}
+function get_list_cursor() {
+  return HIDE_REMOVE ? count_listed_rows_between(0, cursor) : cursor;
+}
+
+function should_hide_scrollbar_at_ends() {
+  return SCREENS_SCROLLBAR_HIDE_AT_ENDS[screen];
+}
+function can_show_entire_list() {
+  return count_listed_rows() <= 1 || count_listed_rows() <= get_visible_rows();
+}
+function get_scrollbar_inner_x() {
+  return get_scrollbar_box_x() +
+    SCREENS_SCROLLBAR_BORDER[screen] +
+    SCREENS_SCROLLBAR_PADDING[screen];
+}
+function get_scrollbar_inner_y() {
+  return get_scrollbar_box_y() +
+    SCREENS_SCROLLBAR_BORDER[screen] +
+    SCREENS_SCROLLBAR_PADDING[screen];
+}
+function get_scrollbar_inner_width() {
+  return get_scrollbar_thickness() -
+    2 * (SCREENS_SCROLLBAR_BORDER[screen] + SCREENS_SCROLLBAR_PADDING[screen]);
+}
+function get_scrollbar_inner_height() {
+  return get_scrollbar_box_height() -
+    2 * (SCREENS_SCROLLBAR_BORDER[screen] + SCREENS_SCROLLBAR_PADDING[screen]);
+}
+function get_scrollbar_thumb_width() {
+  return SCREENS_SCROLLBAR_THICKNESS[screen] < get_scrollbar_inner_width()
+    ? SCREENS_SCROLLBAR_THICKNESS[screen]
+    : get_scrollbar_inner_width();
+}
+function get_scrollbar_thumb_x() {
+  return place(
+    SCREENS_SCROLLBAR_ALIGN[screen],
+    get_scrollbar_inner_x(),
+    get_scrollbar_inner_width(),
+    get_scrollbar_thumb_width()
+  );
+}
+function get_scrollbar_thumb_height() {
+  return can_show_entire_list()
+    ? get_scrollbar_inner_height()
+    : max(2, get_scrollbar_inner_height() * get_visible_rows() / count_listed_rows());
+}
+function get_scrollbar_thumb_y() {
+  return can_show_entire_list()
+    ? get_scrollbar_inner_y()
+    : get_scrollbar_inner_y() +
+      (get_scrollbar_inner_height() - get_scrollbar_thumb_height()) *
+        get_list_top() /
+        (count_listed_rows() - get_visible_rows());
+}
+
+function draw_scrollbar_arrow(y, is_upward, is_lit) {
+  for (
+    scratch_third = 0;
+    scratch_third < get_scrollbar_thumb_width() && scratch_third < 4;
+    scratch_third++
+  ) {
+    scratch_fifth = is_upward ? scratch_third : get_scrollbar_thumb_width() - 1 - scratch_third;
+    if (is_lit || scratch_fifth == get_scrollbar_thumb_width() - 1)
+      rect_oled(
+        get_scrollbar_thumb_x() + get_scrollbar_thumb_width() / 2 - scratch_fifth,
+        y + scratch_third,
+        1 + 2 * scratch_fifth,
+        1,
+        TRUE,
+        !get_scrollbar_paper()
+      );
+  }
+}
+
+function draw_scrollbar() {
+  if (
+    is_scrollbar_shown() &&
+    SCREENS_COUNT[screen] > get_visible_rows() &&
+    !(should_hide_scrollbar_at_ends() &&
+      can_show_entire_list() &&
+      SCREENS_SCROLLBAR_STYLE[screen] != SCROLLBAR_STYLE_ARROWS)
+  ) {
+    draw_box(
+      get_scrollbar_box_x(),
+      get_scrollbar_box_y(),
+      get_scrollbar_thickness(),
+      get_scrollbar_box_height(),
+      SCREENS_SCROLLBAR_IS_INVERTED[screen],
+      SCREENS_SCROLLBAR_BORDER[screen],
+      get_scrollbar_paper()
+    );
+    if (SCREENS_SCROLLBAR_STYLE[screen] == SCROLLBAR_STYLE_BAR) {
+      rect_oled(
+        get_scrollbar_thumb_x() - 1,
+        get_scrollbar_inner_y() - 1,
+        get_scrollbar_thumb_width() + 2,
+        get_scrollbar_inner_height() + 2,
+        FALSE,
+        !get_scrollbar_paper()
+      );
+      rect_oled(
+        get_scrollbar_thumb_x(),
+        get_scrollbar_thumb_y(),
+        get_scrollbar_thumb_width(),
+        get_scrollbar_thumb_height(),
+        TRUE,
+        !get_scrollbar_paper()
+      );
+    } else if (SCREENS_SCROLLBAR_STYLE[screen] == SCROLLBAR_STYLE_THUMB) {
+      rect_oled(
+        get_scrollbar_thumb_x(),
+        get_scrollbar_thumb_y(),
+        get_scrollbar_thumb_width(),
+        get_scrollbar_thumb_height(),
+        TRUE,
+        !get_scrollbar_paper()
+      );
+    } else if (SCREENS_SCROLLBAR_STYLE[screen] == SCROLLBAR_STYLE_ARROWS) {
+      if (get_list_top() > 0 || !should_hide_scrollbar_at_ends())
+        draw_scrollbar_arrow(get_scrollbar_inner_y(), TRUE, get_list_top() > 0);
+      if (
+        get_list_top() + get_visible_rows() < count_listed_rows() ||
+        !should_hide_scrollbar_at_ends()
+      )
+        draw_scrollbar_arrow(
+          get_scrollbar_inner_y() +
+            get_scrollbar_inner_height() -
+            (get_scrollbar_thumb_width() < 4 ? get_scrollbar_thumb_width() : 4),
+          FALSE,
+          get_list_top() + get_visible_rows() < count_listed_rows()
+        );
+    } else if (SCREENS_SCROLLBAR_STYLE[screen] == SCROLLBAR_STYLE_DOTS) {
+      for (scratch_second = 0; scratch_second < get_scrollbar_dot_count(); scratch_second++) {
+        scratch_fifth =
+          get_scrollbar_inner_y() +
+          scratch_second *
+            (get_scrollbar_inner_height() - get_scrollbar_thumb_width()) /
+            (get_scrollbar_dot_count() > 1 ? get_scrollbar_dot_count() - 1 : 1);
+        if (scratch_second == get_scrollbar_lit_dot_index())
+          rect_oled(
+            get_scrollbar_thumb_x(),
+            scratch_fifth,
+            get_scrollbar_thumb_width(),
+            get_scrollbar_thumb_width(),
+            TRUE,
+            !get_scrollbar_paper()
+          );
+        else
+          pixel_oled(
+            get_scrollbar_thumb_x() + get_scrollbar_thumb_width() / 2,
+            scratch_fifth + get_scrollbar_thumb_width() / 2,
+            !get_scrollbar_paper()
+          );
+      }
+    } else {
+      draw_scrollbar_count();
+    }
+  }
+}
+
+function get_scrollbar_dot_count() {
+  return min(SCREENS_SCROLLBAR_DOT_COUNT[screen], count_listed_rows());
+}
+function get_scrollbar_lit_dot_index() {
+  return count_listed_rows() > 1
+    ? get_list_cursor() * (get_scrollbar_dot_count() - 1) / (count_listed_rows() - 1)
+    : 0;
+}
+
+function count_scrollbar_characters() {
+  return count_digits(get_list_cursor() + 1) + 1 + count_digits(count_listed_rows());
+}
+function put_scrollbar_character(index, code) {
+  putc_oled(1, code);
+  puts_oled(
+    place(
+      SCREENS_SCROLLBAR_ALIGN[screen],
+      get_scrollbar_inner_x(),
+      get_scrollbar_inner_width(),
+      count_scrollbar_characters() * get_font_width(SCREENS_SCROLLBAR_FONT_SIZE[screen])
+    ) +
+      index * get_font_width(SCREENS_SCROLLBAR_FONT_SIZE[screen]),
+    get_scrollbar_inner_y(),
+    SCREENS_SCROLLBAR_FONT_SIZE[screen],
+    1,
+    !get_scrollbar_paper()
+  );
+}
+function put_scrollbar_number(value) {
+  if (value >= 100) {
+    put_scrollbar_character(scratch_third, ASCII_DIGIT0 + value / 100);
+    scratch_third++;
+  }
+  if (value >= 10) {
+    put_scrollbar_character(scratch_third, ASCII_DIGIT0 + value / 10 % 10);
+    scratch_third++;
+  }
+  put_scrollbar_character(scratch_third, ASCII_DIGIT0 + value % 10);
+  scratch_third++;
+}
+
+function draw_scrollbar_count() {
+  scratch_third = 0;
+  put_scrollbar_number(get_list_cursor() + 1);
+  put_scrollbar_character(scratch_third, ASCII_SLASH);
+  scratch_third++;
+  put_scrollbar_number(count_listed_rows());
+}
+
+function draw_menu() {
+  cls_oled(get_paper());
+  draw_hold(TRUE);
+  if (SCREENS_FRAME_IS_SHOWN[screen]) {
+    draw_title();
+    if (SCREENS_KIND[screen] == SCREEN_LIST) {
+      if (SCREENS_LIST_IS_SHOWN[screen]) {
+        draw_box(
+          get_list_x(),
+          get_list_y(),
+          get_list_width(),
+          get_list_height(),
+          SCREENS_LIST_IS_INVERTED[screen],
+          SCREENS_LIST_BORDER[screen],
+          get_list_paper()
+        );
+        if (HIDE_REMOVE) {
+          listed_row_count = 0;
+          for (
+            screen_row_index = first_visible_row;
+            screen_row_index < SCREENS_COUNT[screen] && listed_row_count < get_visible_rows();
+            screen_row_index++
+          ) {
+            scratch_first = SCREENS_FIRST[screen] + screen_row_index;
+            if (is_listed(scratch_first)) {
+              draw_row(scratch_first, listed_row_count);
+              listed_row_count++;
+            }
+          }
+        } else {
+          for (
+            scratch_second = 0;
+            scratch_second < min(get_visible_rows(), SCREENS_COUNT[screen] - get_first_row());
+            scratch_second++
+          )
+            draw_row(SCREENS_FIRST[screen] + get_first_row() + scratch_second, scratch_second);
+        }
+      }
+      if (HAS_LEGEND) draw_legend(SCREENS_FIRST[screen] + cursor);
+      draw_hint(SCREENS_FIRST[screen] + cursor);
+      if (has_hint_rule()) draw_hint_line();
+      draw_scrollbar();
+      if (is_more_arrows_shown())
+        draw_more_arrows(
+          get_body_x(),
+          get_body_y(),
+          get_body_width(),
+          get_body_height() - get_hint_strip(),
+          get_list_top() > 0,
+          get_list_top() + get_visible_rows() < count_listed_rows()
+        );
+    } else {
+      draw_screen();
+    }
+    if (
+      SCREENS_BACK_STYLE[screen] != BACK_STYLE_NONE &&
+      !(TOP_TABS ? SCREENS_PARENT[screen] == screen : screen == ROOT_SCREEN)
+    )
+      draw_back();
+  }
+}
+
+function get_step_size(item, direction) {
+  return REPEAT_FAST_STEP > 1 &&
+    get_ival(direction < 0 ? BUTTON_VALUE_LEFT : BUTTON_VALUE_RIGHT) &&
+    get_ptime(direction < 0 ? BUTTON_VALUE_LEFT : BUTTON_VALUE_RIGHT) >= REPEAT_FAST_AFTER
+    ? ITEMS_STEP[item] * REPEAT_FAST_STEP
+    : ITEMS_STEP[item];
+}
+
+function change_value(item, direction) {
+  if (HAS_WRAPPING && ITEMS_KIND[item] == KIND_NUMBER && ITEMS_WRAP[item])
+    setting[get_setting_index(item)] = direction < 0
+      ? (setting[get_setting_index(item)] <= ITEMS_MINIMUM[item]
+        ? ITEMS_MAXIMUM[item]
+        : max(
+          ITEMS_MINIMUM[item],
+          setting[get_setting_index(item)] - get_step_size(item, direction)
+        ))
+      : (setting[get_setting_index(item)] >= ITEMS_MAXIMUM[item]
+        ? ITEMS_MINIMUM[item]
+        : min(
+          ITEMS_MAXIMUM[item],
+          setting[get_setting_index(item)] + get_step_size(item, direction)
+        ));
+  else if (ITEMS_KIND[item] == KIND_NUMBER)
+    setting[get_setting_index(item)] = direction < 0
+      ? max(ITEMS_MINIMUM[item], setting[get_setting_index(item)] - get_step_size(item, direction))
+      : min(ITEMS_MAXIMUM[item], setting[get_setting_index(item)] + get_step_size(item, direction));
+  else if (CHOICE_OPTIONS_MAXIMUM == 2)
+    setting[get_setting_index(item)] = !setting[get_setting_index(item)];
+  else if (CHOICE_OPTIONS_MAXIMUM > 0)
+    setting[get_setting_index(item)] =
+      (setting[get_setting_index(item)] + ITEMS_CHOICE_MAXIMUM[item] + 1 + direction) %
+      (ITEMS_CHOICE_MAXIMUM[item] + 1);
+  is_dirty = TRUE;
+  has_changed = TRUE;
+}
+
+function change_range_value(item, direction) {
+  scratch_fifth = get_setting_index(item) + is_high_end;
+  setting[scratch_fifth] = is_high_end
+    ? max(
+      setting[scratch_fifth - 1] + ITEMS_GAP[item],
+      min(ITEMS_MAXIMUM[item], setting[scratch_fifth] + direction * get_step_size(item, direction))
+    )
+    : min(
+      setting[scratch_fifth + 1] - ITEMS_GAP[item],
+      max(ITEMS_MINIMUM[item], setting[scratch_fifth] + direction * get_step_size(item, direction))
+    );
+  is_dirty = TRUE;
+  has_changed = TRUE;
+}
+
+function go_home() {
+  screen = ROOT_SCREEN;
+  cursor = 0;
+  first_visible_row = 0;
+  settle_cursor();
+}
+
+function go_back() {
+  if (PROFILE_LINK && profile_return_screen && PROFILE_EDIT[profile_return_screen] == screen + 1) {
+    screen = profile_return_screen;
+    cursor = profile;
+    profile_return_screen = 0;
+    is_dirty = TRUE;
+    return;
+  }
+  cursor = SCREENS_RETURN[screen];
+  screen = SCREENS_PARENT[screen];
+  first_visible_row = 0;
+  is_dirty = TRUE;
+}
+
+function apply_then(item) {
+  if (ITEMS_THEN[item] == THEN_CLOSE) close_menu();
+  else if (ITEMS_THEN[item] == THEN_BACK && screen > ROOT_SCREEN) go_back();
+  else if (ITEMS_THEN[item] == THEN_HOME) {
+    go_home();
+    is_dirty = TRUE;
+  }
+}
+
+function perform_action(item) {
+  if (ITEMS_ACTION[item] == ACTION_RESET) {
+    reset_settings();
+    has_changed = TRUE;
+    show_message(MESSAGE_RESET);
+  }
+  if (ITEMS_ACTION[item] == ACTION_CLOSE) close_menu();
+  if (HAS_USER_CODE && ITEMS_ACTION[item] == ACTION_USER) menu_action = ITEMS_SETTING_INDEX[item];
+  if (HAS_FOLLOW_UP_ACTIONS) apply_then(item);
+}
+
+function handle_item(item) {
+  if (HAS_CONDITIONS && !HAS_HIDDEN_ITEMS && !is_enabled(item)) {
+    return;
+  }
+  if (event_press(BUTTON_SELECT)) {
+    if (!SHOULD_UNROLL_ITEMS && !HAS_PLAIN_CHOICES) is_dirty = TRUE;
+    if (ITEMS_KIND[item] == KIND_SWITCH) {
+      setting[get_setting_index(item)] = !setting[get_setting_index(item)];
+      has_changed = TRUE;
+    }
+    if (
+      ITEMS_KIND[item] == KIND_SUBMENU || (HAS_SEVERAL_ITEMS && ITEMS_KIND[item] == KIND_SEVERAL)
+    ) {
+      screen = ITEMS_TARGET[item];
+      cursor = 0;
+      first_visible_row = 0;
+      settle_cursor();
+      enter_profiles_screen();
+    }
+    if (DIGITS_SCREEN && DIGITS_LENGTH[item]) open_digits_screen(item);
+    else if (ITEMS_KIND[item] == KIND_NUMBER) {
+      if (setting[get_setting_index(item)] >= ITEMS_MAXIMUM[item]) {
+        setting[get_setting_index(item)] = ITEMS_MINIMUM[item];
+        is_dirty = TRUE;
+        has_changed = TRUE;
+      } else change_value(item, 1);
+    }
+    if (ITEMS_KIND[item] == KIND_CHOICE && !ITEMS_TARGET[item]) change_value(item, 1);
+    if (HAS_RANGES && ITEMS_KIND[item] == KIND_RANGE) is_high_end = !is_high_end;
+    if (HAS_CHOICES && ITEMS_KIND[item] == KIND_CHOICE && ITEMS_TARGET[item]) {
+      cursor = setting[get_setting_index(item)];
+      screen = ITEMS_TARGET[item];
+      first_visible_row = 0;
+      settle_cursor();
+    }
+    if (HAS_SEVERAL_ITEMS && ITEMS_KIND[item] == KIND_PICK) {
+      setting[ITEMS_TARGET[item]] =
+        setting[ITEMS_TARGET[item]] ^ (1 << (item - SCREENS_FIRST[screen]));
+      has_changed = TRUE;
+    }
+    if (HAS_FOLDABLE_ITEMS && ITEMS_KIND[item] == KIND_FOLD)
+      folded_mask = folded_mask ^ (1 << ITEMS_TARGET[item]);
+    if (
+      ITEMS_KIND[item] == KIND_BUTTON &&
+      ITEMS_ACTION[item] != ACTION_NONE &&
+      !is_hold_required(item)
+    ) {
+      if (has_dialog_question(item)) open_dialog(item);
+      else perform_action(item);
+      is_dirty = is_menu_open;
+    }
+  }
+  if (ITEMS_KIND[item] == KIND_CHOICE && !ITEMS_TARGET[item] && should_repeat_select())
+    change_value(item, 1);
+  if (
+    HAS_RADIO_OPTIONS &&
+    ITEMS_KIND[item] == KIND_OPTION &&
+    (event_press(BUTTON_SELECT) ||
+      event_press(BUTTON_VALUE_LEFT) ||
+      event_press(BUTTON_VALUE_RIGHT)) &&
+    setting[get_setting_index(ITEMS_TARGET[item])] != ITEMS_SETTING_INDEX[item]
+  ) {
+    setting[get_setting_index(ITEMS_TARGET[item])] = ITEMS_SETTING_INDEX[item];
+    has_changed = TRUE;
+    is_dirty = TRUE;
+  }
+  if (ITEMS_KIND[item] == KIND_BUTTON) handle_hold(item);
+  if (
+    ARROWS_FLIP_SWITCH &&
+    ITEMS_KIND[item] == KIND_SWITCH &&
+    ((event_press(BUTTON_VALUE_LEFT) && setting[get_setting_index(item)]) ||
+      (event_press(BUTTON_VALUE_RIGHT) && !setting[get_setting_index(item)]))
+  ) {
+    setting[get_setting_index(item)] = !setting[get_setting_index(item)];
+    has_changed = TRUE;
+    is_dirty = TRUE;
+  }
+  if (ITEMS_KIND[item] == KIND_NUMBER || ITEMS_KIND[item] == KIND_CHOICE) {
+    if (!HAS_NUMBERS && CHOICE_OPTIONS_MAXIMUM == 2) {
+      if (event_press(BUTTON_VALUE_LEFT) || event_press(BUTTON_VALUE_RIGHT)) change_value(item, 1);
+    } else {
+      if (event_press(BUTTON_VALUE_LEFT)) change_value(item, -1);
+      if (event_press(BUTTON_VALUE_RIGHT)) change_value(item, 1);
+    }
+  }
+  if (HAS_RANGES && ITEMS_KIND[item] == KIND_RANGE) {
+    if (event_press(BUTTON_VALUE_LEFT)) change_range_value(item, -1);
+    if (event_press(BUTTON_VALUE_RIGHT)) change_range_value(item, 1);
+  }
+  if (ITEMS_KIND[item] == KIND_PROFILE) {
+    if (event_press(BUTTON_VALUE_LEFT)) switch_profile(PROFILE_COUNT - 1);
+    if (event_press(BUTTON_VALUE_RIGHT)) switch_profile(1);
+  }
+}
+
+function close_menu() {
+  if (
+    IS_SAVING_ENABLED &&
+    SAVE_ITEM_COUNT &&
+    has_changed &&
+    (IDLE_SAVE || idle_time < CLOSE_MILLISECONDS)
+  ) {
+    write_saved_settings();
+    if (SAVED_TOAST) {
+      screen = ROOT_SCREEN;
+      show_message(MESSAGE_SAVED);
+    }
+    if (SAVED_HOME && (!CLOSE_MILLISECONDS || idle_time < CLOSE_MILLISECONDS)) {
+      go_home();
+      is_dirty = TRUE;
+      return;
+    }
+  }
+  is_menu_open = FALSE;
+  cls_oled(OLED_BLACK);
+  wake_status();
+}
