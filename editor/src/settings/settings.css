@@ -2,15 +2,17 @@
   .settings__empty {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: center;
     gap: var(--gap);
-    padding-block: var(--inset-large);
-    padding-inline: var(--inset);
-    color: var(--text-label);
+    padding: var(--inset);
+    text-align: center;
   }
 
-  .settings__add {
-    margin-block-start: var(--gap-large);
+  .settings__hint {
+    margin: 0;
+    color: var(--text-faint);
+    text-wrap: pretty;
   }
 
   .settings__content {

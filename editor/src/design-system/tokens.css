@@ -54,19 +54,15 @@
   --text-number: var(--font-size-12);
   --text-tag: var(--font-size-11);
   --text-name: var(--font-size-15);
-  --text-display: var(--font-size-28);
   --text-touch: var(--font-size-16);
   --leading-body: var(--line-height-154);
   --leading-small: var(--line-height-133);
   --leading-tag: var(--line-height-127);
-  --leading-display: var(--line-height-114);
   --weight-body: var(--font-weight-450);
   --weight-plain: var(--font-weight-400);
   --weight-strong: var(--font-weight-500);
   --weight-heading: var(--font-weight-600);
-  --weight-display: var(--font-weight-700);
   --tracking-name: var(--letter-spacing-minus-10);
-  --tracking-display: var(--letter-spacing-minus-35);
 
   --gap-hairline: var(--space-2);
   --gap-tiny: var(--space-4);

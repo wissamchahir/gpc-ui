@@ -40,7 +40,6 @@ Components read only tokens.
 | Decimals field       | Picks how many decimals a number shows.     | `decimals-field/decimals-field.tsx`             |
 | Divider              | Separates groups of tools.                  | `divider/divider.tsx`                           |
 | Glyph                | Draws a small line symbol.                  | `glyph/glyph.tsx`                               |
-| Heading              | Names a view in large type.                 | `heading/heading.tsx`                           |
 | Icon                 | Draws a symbol.                             | `icon/icon.tsx`                                 |
 | Icon button          | Runs an action with an icon.                | `icon-button/icon-button.tsx`                   |
 | Icon field           | Picks or draws a bitmap icon.               | `icon-field/icon-field.tsx`                     |
