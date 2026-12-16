@@ -6,9 +6,14 @@
     gap: var(--inset-end);
   }
 
+  .list-field__input {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
   .list-field__row {
     display: flex;
     gap: var(--gap-tiny);
-    width: var(--full);
+    inline-size: var(--full);
   }
 }

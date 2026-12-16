@@ -1,7 +1,8 @@
 @layer primitives {
   .number-field {
     display: flex;
-    height: var(--control-height);
+    inline-size: var(--number-width);
+    block-size: var(--control-height);
     background: var(--surface-field);
     box-shadow: inset 0 0 0 var(--line-width) var(--line);
     transition: box-shadow var(--hover-duration) var(--ease-hover);
@@ -11,13 +12,18 @@
     box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
   }
 
+  .number-field[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
   .number-field:focus-within {
     box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
   }
 
   .number-field__input {
-    width: var(--full);
-    min-width: 0;
+    inline-size: var(--full);
+    min-inline-size: 0;
     padding-inline: var(--inset-control);
     border: 0;
     background: transparent;

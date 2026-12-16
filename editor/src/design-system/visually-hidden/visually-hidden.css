@@ -1,0 +1,13 @@
+@layer primitives {
+  .visually-hidden {
+    position: absolute;
+    inline-size: var(--size-1);
+    block-size: var(--size-1);
+    margin: calc(var(--size-1) * -1);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}

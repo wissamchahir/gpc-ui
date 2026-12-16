@@ -38,6 +38,7 @@
   --percent-88: 88%;
   --percent-92: 92%;
   --percent-100: 100%;
+  --percent-minus-100: -100%;
 
   --font-family-inter: "Inter", system-ui, sans-serif;
   --font-family-paper-mono: "Paper Mono", ui-monospace, monospace;
@@ -72,7 +73,9 @@
   --space-32: 2rem;
   --space-40: 2.5rem;
 
-  --viewport-100: 100vw;
+  --viewport-inline-100: 100vi;
+  --viewport-block-100: 100dvb;
+  --container-block-100: 100cqb;
   --size-1: 0.0625rem;
   --size-2: 0.125rem;
   --size-4: 0.25rem;
@@ -114,12 +117,14 @@
   --easing-out: ease-out;
 
   --scale-97: 0.97;
+  --count-64: 64;
   --opacity-0: 0;
   --opacity-45: 0.45;
   --opacity-50: 0.5;
   --opacity-60: 0.6;
   --opacity-100: 1;
   --ratio-2: 2;
+  --stack-minus-1: -1;
   --stack-1: 1;
   --stack-50: 50;
 }

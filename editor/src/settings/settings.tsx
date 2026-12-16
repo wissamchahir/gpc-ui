@@ -5,6 +5,7 @@ import { isSettingKind } from "../catalog/kinds.ts";
 import { listOptions } from "../catalog/options.ts";
 import { Accordion } from "../design-system/accordion/accordion.tsx";
 import { Button } from "../design-system/button/button.tsx";
+import { joinClassNames } from "../design-system/class-names.ts";
 import { Heading } from "../design-system/heading/heading.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
@@ -43,7 +44,7 @@ function readIdentifier(file: MenuFile, path: Path): string | null {
 
 function EmptySettings({ className, onAdd }: { className: string; onAdd: () => void }) {
   return (
-    <Panel element="aside" label="Settings" className={className}>
+    <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
       <div className="settings__empty">
         <Heading element="h2">Nothing selected</Heading>
         <p>Pick a component on the left, or add one.</p>
@@ -69,13 +70,14 @@ function Options({ editor, path, keys, focusedOption }: OptionsProperties) {
   const node = readAt(editor.file, path);
   return (
     <div className="settings__options">
-      {keys.map((key) => {
+      {keys.map((key, index) => {
         const property = properties.get(key);
         if (property === undefined) return null;
         return (
           <OptionRow
             key={`${formatPath(path)}:${key}`}
             isFocused={focusedOption?.isFlashing === true && focusedOption.key === key}
+            isSeparated={index > 0}
           >
             <OptionField
               optionKey={key}
@@ -129,7 +131,7 @@ export function Settings({
     };
   });
   return (
-    <Panel element="aside" label="Settings" className={className}>
+    <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
       <PanelHead title={kind?.label ?? ""}>
         {canRemove(path) && (
           <Button tone="danger" onClick={() => removals.remove(path)}>
@@ -137,7 +139,7 @@ export function Settings({
           </Button>
         )}
       </PanelHead>
-      <ScrollArea direction="vertical" key={formatPath(path)}>
+      <ScrollArea direction="vertical" className="panel__fill" key={formatPath(path)}>
         <div className="settings__content">
           <div className="settings__identity">
             <Heading element="p">{readDisplayName(editor.file, path)}</Heading>

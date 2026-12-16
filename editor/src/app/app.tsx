@@ -6,6 +6,7 @@ import type { MenuFile } from "../document/menu-file.ts";
 import { useEditor } from "../document/use-editor.ts";
 import { useAutosave } from "../files/use-autosave.ts";
 import { useFiles } from "../files/use-files.ts";
+import { VisuallyHidden } from "../design-system/visually-hidden/visually-hidden.tsx";
 import { Palette, type Preview } from "../palette/palette.tsx";
 import { usePaletteShortcut } from "../palette/use-palette-shortcut.ts";
 import { Stage } from "../screen/stage.tsx";
@@ -30,7 +31,7 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
   const [scriptHeight, setScriptHeight] = useState(INITIAL_SCRIPT_HEIGHT);
   const componentsPanel = useRef<HTMLElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  const center = useRef<HTMLDivElement>(null);
+  const center = useRef<HTMLElement>(null);
   const openPalette = () => setIsPaletteOpen(true);
 
   useAutosave(editor.file, reportError);
@@ -47,6 +48,7 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
 
   return (
     <div className="app">
+      <VisuallyHidden element="h1">GPC UI</VisuallyHidden>
       <TopBar
         editor={editor}
         files={files}
@@ -60,7 +62,7 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
         className="app__components"
         onAdd={openPalette}
       />
-      <div ref={center} className="app__center">
+      <main ref={center} className="app__center">
         <Stage
           editor={editor}
           build={build}
@@ -71,7 +73,7 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
         />
         <Resizer height={scriptHeight} onChange={setScriptHeight} />
         <Script build={build} className="app__script" />
-      </div>
+      </main>
       <Settings
         editor={editor}
         removals={removals}
@@ -87,6 +89,7 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
         container={componentsPanel}
         nameInput={nameInput}
         onPreview={setPreview}
+        className="app__palette"
       />
     </div>
   );

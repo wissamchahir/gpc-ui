@@ -56,7 +56,7 @@ export function Tree({ editor, path, drag, depth, onRemove }: TreeProperties) {
   if (children === null || children.count === 0) return null;
   const selectedIndex = findIndexWithin(selectedPath(editor.selection), children.container) ?? -1;
   return (
-    <ul className={depth === 0 ? "tree" : "tree tree--nested"}>
+    <ul className={depth === 0 ? undefined : "tree__nested"}>
       {Array.from({ length: children.count }, (_, index) => {
         const child = [...children.container, index];
         const isLast = index === children.count - 1;

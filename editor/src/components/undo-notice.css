@@ -1,7 +1,6 @@
 @layer components {
   .undo-notice {
     display: flex;
-    flex: none;
     align-items: center;
     justify-content: space-between;
     gap: var(--gap);
@@ -22,12 +21,6 @@
     from {
       opacity: var(--hidden-opacity);
       transform: translateY(var(--rise-offset));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .undo-notice {
-      animation: none;
     }
   }
 }

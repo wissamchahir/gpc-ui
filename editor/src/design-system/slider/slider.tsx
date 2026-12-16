@@ -1,4 +1,5 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
+import { joinClassNames } from "../class-names.ts";
 import "./slider.css";
 
 type State = "set" | "unset";
@@ -10,6 +11,7 @@ type SliderProperties = {
   maximum: number;
   step: number;
   state: State;
+  className: string;
   onChange: (value: number) => void;
 };
 
@@ -20,11 +22,12 @@ export function Slider({
   maximum,
   step,
   state,
+  className,
   onChange,
 }: SliderProperties) {
   return (
     <BaseSlider.Root
-      className="slider"
+      className={joinClassNames("slider", className)}
       value={value}
       min={minimum}
       max={maximum}

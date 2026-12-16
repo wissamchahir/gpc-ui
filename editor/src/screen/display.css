@@ -4,19 +4,19 @@
     flex-direction: column;
     align-items: center;
     gap: var(--gap-section);
-    width: var(--full);
+    inline-size: var(--full);
   }
 
   .display__frame {
     position: relative;
     display: flex;
     justify-content: center;
-    width: max(
+    inline-size: max(
       var(--screen-minimum),
       min(
         var(--full),
         var(--screen-maximum),
-        calc((100cqh - var(--screen-reserve)) * var(--screen-ratio))
+        calc((var(--stage-height) - var(--screen-reserve)) * var(--screen-ratio))
       )
     );
   }
@@ -36,7 +36,7 @@
     z-index: var(--stack-raised);
     display: flex;
     justify-content: space-between;
-    transform: translateY(-100%);
+    transform: translateY(var(--tags-lift));
     pointer-events: none;
   }
 
@@ -60,13 +60,18 @@
 
   .display__screen {
     display: block;
-    width: var(--full);
+    inline-size: var(--full);
     aspect-ratio: var(--screen-ratio);
     background: var(--screen-dark);
   }
 
   .display__screen--play {
     cursor: pointer;
+    transition: box-shadow var(--hover-duration) var(--ease-hover);
+  }
+
+  .display__screen--play:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
   }
 
   .display__outline {
@@ -74,13 +79,13 @@
     inset-block-start: var(--outline-top);
     inset-inline-start: var(--outline-left);
     z-index: var(--stack-raised);
-    width: var(--outline-width);
-    height: var(--outline-height);
+    inline-size: var(--outline-width);
+    block-size: var(--outline-height);
     background: var(--accent-highlight);
     box-shadow: inset 0 0 0 var(--line-width) var(--accent);
     opacity: var(--hidden-opacity);
     pointer-events: none;
-    transition-property: inset-block-start, inset-inline-start, width, height;
+    transition-property: inset-block-start, inset-inline-start, inline-size, block-size;
     transition-duration: var(--outline-duration);
     transition-timing-function: var(--ease-out);
   }
@@ -113,17 +118,11 @@
   }
 
   .display__pad {
-    min-width: var(--pad-width);
+    min-inline-size: var(--pad-width);
   }
 
   .display__actions {
     display: flex;
     gap: var(--gap-tiny);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .display__outline {
-      transition: none;
-    }
   }
 }

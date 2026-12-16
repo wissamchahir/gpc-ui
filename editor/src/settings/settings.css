@@ -35,10 +35,4 @@
       transform: translateY(var(--settle-offset));
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .settings__content {
-      animation: none;
-    }
-  }
 }

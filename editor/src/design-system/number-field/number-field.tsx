@@ -13,7 +13,6 @@ type NumberFieldProperties = {
   bounds: NumberBounds;
   placeholder: string;
   onChange: (value: number | null) => void;
-  className?: string;
 };
 
 export function NumberField({
@@ -22,11 +21,9 @@ export function NumberField({
   bounds,
   placeholder,
   onChange,
-  className,
 }: NumberFieldProperties) {
   return (
     <BaseNumberField.Root
-      className={className}
       value={value}
       onValueChange={onChange}
       min={bounds.minimum}

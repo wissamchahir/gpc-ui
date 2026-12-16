@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import { Button } from "../design-system/button/button.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
+import { joinClassNames } from "../design-system/class-names.ts";
 import type { Editor } from "../document/use-editor.ts";
 import { findChildren } from "./children.ts";
 import { useDrag } from "./drag.ts";
@@ -24,14 +25,19 @@ export function Components({ editor, removals, panel, className, onAdd }: Compon
   const drag = useDrag();
   const count = findChildren(editor.file, ["menu"])?.count ?? 0;
   return (
-    <Panel element="nav" label="Components" className={className} ref={panel}>
+    <Panel
+      element="nav"
+      label="Components"
+      className={joinClassNames("components", className)}
+      ref={panel}
+    >
       <PanelHead title="Components">
-        <Button tone="quiet" onClick={onAdd}>
+        <Button tone="quiet" aria-label="Add a component" onClick={onAdd}>
           Add
         </Button>
       </PanelHead>
-      <ScreenGrid editor={editor} drag={drag} onRemove={removals.remove} />
-      <ScrollArea direction="vertical">
+      <ScreenGrid editor={editor} drag={drag} className="panel__fixed" onRemove={removals.remove} />
+      <ScrollArea direction="vertical" className="panel__fill">
         <div className="components__menu">
           <Layer
             editor={editor}
@@ -46,7 +52,7 @@ export function Components({ editor, removals, panel, className, onAdd }: Compon
           <Tree editor={editor} path={["menu"]} drag={drag} depth={0} onRemove={removals.remove} />
         </div>
       </ScrollArea>
-      <UndoNotice removals={removals} />
+      <UndoNotice removals={removals} className="panel__fixed" />
     </Panel>
   );
 }

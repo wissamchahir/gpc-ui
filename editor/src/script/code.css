@@ -1,6 +1,5 @@
 @layer components {
   .code {
-    --lines-per-group: 64;
     padding-block: var(--inset-row);
     color: var(--code-name);
     font-family: var(--font-number);
@@ -19,8 +18,8 @@
 
   .code__body {
     display: block;
-    min-width: var(--full);
-    width: max-content;
+    min-inline-size: var(--full);
+    inline-size: max-content;
     font: inherit;
   }
 
@@ -45,7 +44,7 @@
     inset-inline-start: 0;
     display: inline-block;
     box-sizing: content-box;
-    width: var(--line-number-width);
+    inline-size: var(--line-number-width);
     padding-inline-end: var(--line-number-gap);
     background: var(--page-background);
     color: var(--text-faint);

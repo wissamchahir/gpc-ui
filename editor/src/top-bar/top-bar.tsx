@@ -1,6 +1,7 @@
 import { readName } from "../catalog/describe.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
 import { Button } from "../design-system/button/button.tsx";
+import { VisuallyHidden } from "../design-system/visually-hidden/visually-hidden.tsx";
 import { Tooltip } from "../design-system/tooltip/tooltip.tsx";
 import { selectedPath } from "../document/editor.ts";
 import type { Editor } from "../document/use-editor.ts";
@@ -73,6 +74,9 @@ export function TopBar({ editor, files, isBuilt, className }: TopBarProperties) 
           {files.isCopied ? "Copied" : "Copy script"}
         </Button>
       </div>
+      <VisuallyHidden element="span" role="status">
+        {files.isCopied ? "Copied the script" : ""}
+      </VisuallyHidden>
     </header>
   );
 }

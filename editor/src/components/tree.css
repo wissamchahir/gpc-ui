@@ -1,5 +1,5 @@
 @layer components {
-  .tree--nested {
+  .tree__nested {
     margin-inline-start: var(--guide-step);
   }
 
@@ -15,7 +15,7 @@
     position: absolute;
     inset-inline-start: var(--guide-start);
     z-index: var(--stack-raised);
-    width: var(--line-width);
+    inline-size: var(--line-width);
     background: var(--line-strong);
     pointer-events: none;
     transition: background-color var(--hover-duration) var(--ease-hover);
@@ -23,7 +23,7 @@
 
   .tree__guide--upper {
     inset-block-start: 0;
-    height: calc(var(--row-height) / 2);
+    block-size: calc(var(--row-height) / 2);
   }
 
   .tree__guide--lower {
@@ -32,8 +32,8 @@
 
   .tree__guide--tick {
     inset-block-start: calc(var(--row-height) / 2);
-    width: var(--guide-tick);
-    height: var(--line-width);
+    inline-size: var(--guide-tick);
+    block-size: var(--line-width);
   }
 
   .tree__guide--lit {

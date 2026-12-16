@@ -75,7 +75,7 @@ export function Stage({
           onChange={(value) => setMode(findMode(value) ?? mode)}
         />
       </PanelHead>
-      <div className="stage">
+      <div className="stage panel__fill">
         {fileError !== null && (
           <p className="stage__error" role="alert">
             {fileError}
@@ -106,7 +106,12 @@ export function Stage({
         />
       </div>
       {build.kind === "failed" && (
-        <Problems file={editor.file} problems={build.problems} onSelect={select} />
+        <Problems
+          file={editor.file}
+          problems={build.problems}
+          className="panel__fixed"
+          onSelect={select}
+        />
       )}
     </Panel>
   );

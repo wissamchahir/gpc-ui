@@ -1,9 +1,8 @@
 @layer primitives {
   .switch {
     display: inline-flex;
-    flex: none;
-    width: var(--switch-width);
-    height: var(--switch-height);
+    inline-size: var(--switch-width);
+    block-size: var(--switch-height);
     padding: var(--inset-tiny);
     border: 0;
     background: var(--surface-raised-hover);
@@ -11,13 +10,26 @@
     transition: background-color var(--hover-duration) var(--ease-hover);
   }
 
+  .switch:hover:not([data-disabled]) {
+    background: var(--surface-raised-strong);
+  }
+
   .switch[data-checked] {
     background: var(--accent);
   }
 
+  .switch[data-checked]:hover:not([data-disabled]) {
+    background: var(--accent-hover);
+  }
+
+  .switch[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
   .switch__thumb {
-    width: var(--switch-thumb);
-    height: var(--switch-thumb);
+    inline-size: var(--switch-thumb);
+    block-size: var(--switch-thumb);
     background: var(--solid);
     transition: transform var(--hover-duration) var(--ease-out);
   }

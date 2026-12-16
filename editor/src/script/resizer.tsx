@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import "./resizer.css";
 
 export const INITIAL_SCRIPT_HEIGHT = 260;
@@ -14,24 +14,36 @@ type Drag = { readonly pointer: number; readonly height: number; readonly availa
 
 type ResizerProperties = { height: number; onChange: (height: number) => void };
 
+const findMaximumHeight = (available: number): number =>
+  Math.max(MINIMUM_HEIGHT, available - STAGE_MINIMUM);
+
 const clampHeight = (height: number, available: number): number =>
-  Math.round(
-    Math.min(Math.max(height, MINIMUM_HEIGHT), Math.max(MINIMUM_HEIGHT, available - STAGE_MINIMUM)),
-  );
+  Math.round(Math.min(Math.max(height, MINIMUM_HEIGHT), findMaximumHeight(available)));
 
 const measureAvailable = (element: HTMLElement): number =>
   element.parentElement?.getBoundingClientRect().height ?? window.innerHeight;
 
 export function Resizer({ height, onChange }: ResizerProperties) {
   const drag = useRef<Drag | null>(null);
+  const [separator, setSeparator] = useState<HTMLDivElement | null>(null);
+  const [available, setAvailable] = useState<number | null>(null);
+  useEffect(() => {
+    const parent = separator?.parentElement;
+    if (parent === null || parent === undefined) return;
+    const observer = new ResizeObserver(() => setAvailable(parent.getBoundingClientRect().height));
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [separator]);
   return (
     <div
+      ref={setSeparator}
       className="resizer"
       role="separator"
       aria-orientation="horizontal"
       aria-label="Resize the script"
       aria-valuenow={height}
       aria-valuemin={MINIMUM_HEIGHT}
+      aria-valuemax={available === null ? undefined : findMaximumHeight(available)}
       tabIndex={0}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         event.currentTarget.setPointerCapture(event.pointerId);

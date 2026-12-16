@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--gap);
-    height: var(--control-height);
+    block-size: var(--control-height);
     padding-inline-start: var(--inset-control);
     background: var(--accent-tint);
     color: var(--accent);
@@ -19,7 +19,7 @@
   }
 
   .setting-name__copy {
-    height: var(--full);
+    block-size: var(--full);
     padding-inline: var(--inset-control);
     border: 0;
     background: transparent;
@@ -29,7 +29,12 @@
     transition: background-color var(--hover-duration) var(--ease-hover);
   }
 
-  .setting-name__copy:hover {
+  .setting-name__copy:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
+  .setting-name__copy:hover:not(:disabled) {
     background: var(--accent-tint);
   }
 

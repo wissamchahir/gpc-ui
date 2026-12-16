@@ -8,7 +8,7 @@
   }
 
   .toggle-group__toggle {
-    height: var(--toggle-height);
+    block-size: var(--toggle-height);
     padding-inline: var(--gap);
     overflow: hidden;
     border: 0;
@@ -28,6 +28,12 @@
     color: var(--text-strong);
   }
 
+  .toggle-group__toggle[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+    transform: none;
+  }
+
   .toggle-group__toggle:active {
     transform: scale(var(--press-scale));
   }
@@ -39,7 +45,7 @@
 
   .toggle-group__toggle--fill {
     flex: 1;
-    min-width: 0;
+    min-inline-size: 0;
   }
 
   .toggle-group__toggle--fit {

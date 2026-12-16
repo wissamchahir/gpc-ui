@@ -1,7 +1,7 @@
 @layer components {
   .resizer {
     position: relative;
-    height: var(--gap);
+    block-size: var(--gap);
     cursor: row-resize;
     touch-action: none;
   }

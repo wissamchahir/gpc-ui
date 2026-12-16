@@ -20,6 +20,7 @@ export function ListField({ label, entries, onChange }: ListFieldProperties) {
           <div className="list-field__row" key={index}>
             <Input
               appearance="boxed"
+              className="list-field__input"
               aria-label={entryLabel}
               value={entry}
               onValueChange={(text) => update(index, text)}
@@ -34,7 +35,11 @@ export function ListField({ label, entries, onChange }: ListFieldProperties) {
           </div>
         );
       })}
-      <Button tone="quiet" onClick={() => onChange([...entries, ""])}>
+      <Button
+        tone="quiet"
+        aria-label={`Add an entry to ${label}`}
+        onClick={() => onChange([...entries, ""])}
+      >
         Add
       </Button>
     </div>

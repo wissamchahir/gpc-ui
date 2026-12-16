@@ -2,13 +2,11 @@
   .scroll-area {
     position: relative;
     display: flex;
-    flex: 1;
-    min-height: 0;
   }
 
   .scroll-area__viewport {
     flex: 1;
-    min-width: 0;
+    min-inline-size: 0;
     overscroll-behavior: contain;
   }
 
@@ -34,11 +32,11 @@
   }
 
   .scroll-area__scrollbar[data-orientation="vertical"] {
-    width: var(--scrollbar-size);
+    inline-size: var(--scrollbar-size);
   }
 
   .scroll-area__scrollbar[data-orientation="horizontal"] {
-    height: var(--scrollbar-size);
+    block-size: var(--scrollbar-size);
   }
 
   .scroll-area__scrollbar[data-orientation="vertical"]:not([data-has-overflow-y]),
@@ -61,12 +59,12 @@
   }
 
   .scroll-area__thumb[data-orientation="vertical"] {
-    width: var(--full);
-    height: var(--scroll-area-thumb-height);
+    inline-size: var(--full);
+    block-size: var(--scroll-area-thumb-height);
   }
 
   .scroll-area__thumb[data-orientation="horizontal"] {
-    width: var(--scroll-area-thumb-width);
-    height: var(--full);
+    inline-size: var(--scroll-area-thumb-width);
+    block-size: var(--full);
   }
 }

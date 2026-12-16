@@ -1,5 +1,6 @@
 import { ZEN_LIMITS } from "gpc-ui/simulator/budget.ts";
 import type { Build } from "../build/use-build.ts";
+import { joinClassNames } from "../design-system/class-names.ts";
 import { Meter } from "../design-system/meter/meter.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
@@ -14,7 +15,7 @@ const formatKilobytes = (bytes: number): string =>
 
 export function Script({ build, className }: { build: Build; className: string }) {
   return (
-    <Panel element="section" label="Script" className={className}>
+    <Panel element="section" label="Script" className={joinClassNames("script", className)}>
       <PanelHead title="Script">
         <Meter
           className="script__meter"
@@ -24,7 +25,7 @@ export function Script({ build, className }: { build: Build; className: string }
           maximum={ZEN_LIMITS.bytecode}
         />
       </PanelHead>
-      <ScrollArea direction="both">
+      <ScrollArea direction="both" className="panel__fill">
         <Code script={build.script} freshness={build.kind === "failed" ? "stale" : "current"} />
       </ScrollArea>
     </Panel>

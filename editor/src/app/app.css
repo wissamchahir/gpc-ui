@@ -7,7 +7,7 @@
     grid-template-columns: var(--components-width) minmax(0, 1fr) var(--settings-width);
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--gap);
-    height: 100dvh;
+    block-size: var(--app-height);
     padding: var(--gap);
     isolation: isolate;
   }
@@ -25,8 +25,8 @@
     grid-area: center;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto var(--script-height);
-    min-width: 0;
-    min-height: 0;
+    min-inline-size: 0;
+    min-block-size: 0;
   }
 
   .app__stage {
@@ -35,5 +35,11 @@
 
   .app__settings {
     grid-area: settings;
+  }
+
+  .app__palette {
+    position: absolute;
+    inset: 0;
+    z-index: var(--stack-popup);
   }
 }

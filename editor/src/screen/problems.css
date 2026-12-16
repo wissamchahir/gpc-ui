@@ -1,7 +1,6 @@
 @layer components {
   .problems {
-    flex: none;
-    max-height: var(--problems-height);
+    max-block-size: var(--problems-height);
     overflow-block: auto;
     padding-block: var(--inset-row);
     padding-inline: var(--inset);
@@ -16,7 +15,7 @@
 
   .problems__problem {
     display: block;
-    width: var(--full);
+    inline-size: var(--full);
     padding-block: var(--inset-small);
     padding-inline: 0;
     border: 0;

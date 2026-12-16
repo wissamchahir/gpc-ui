@@ -1,5 +1,6 @@
 import { readName } from "../catalog/describe.ts";
 import { SCREEN_KEYS, SCREEN_KIND_BY_KEY, type ScreenKey } from "../catalog/kinds.ts";
+import { joinClassNames } from "../design-system/class-names.ts";
 import type { Path } from "../document/path.ts";
 import type { Editor } from "../document/use-editor.ts";
 import type { Drag } from "./drag.ts";
@@ -46,9 +47,11 @@ function Slot({ editor, screenKey, drag, onRemove }: SlotProperties) {
   );
 }
 
-export function ScreenGrid(properties: Omit<SlotProperties, "screenKey">) {
+type ScreenGridProperties = Omit<SlotProperties, "screenKey"> & { className: string };
+
+export function ScreenGrid({ className, ...properties }: ScreenGridProperties) {
   return (
-    <ul className="screen-grid">
+    <ul className={joinClassNames("screen-grid", className)}>
       {SCREEN_KEYS.map((screenKey) => (
         <li key={screenKey} className="screen-grid__slot">
           <Slot {...properties} screenKey={screenKey} />

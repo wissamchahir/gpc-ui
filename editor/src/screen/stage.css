@@ -1,12 +1,10 @@
 @layer components {
   .stage {
     display: flex;
-    flex: 1;
     flex-direction: column;
     align-items: center;
     justify-content: safe center;
     gap: var(--gap-section);
-    min-height: 0;
     overflow: auto;
     padding-block: var(--inset-stage-block) var(--inset-large);
     padding-inline: var(--inset-stage-inline);
@@ -20,8 +18,8 @@
   }
 
   .stage__error {
-    width: var(--full);
-    max-width: var(--screen-maximum);
+    inline-size: var(--full);
+    max-inline-size: var(--screen-maximum);
     padding-block: var(--inset-row);
     padding-inline: var(--inset);
     background: var(--danger-tint);

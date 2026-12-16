@@ -1,6 +1,7 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { useRef, type RefObject } from "react";
+import { joinClassNames } from "../design-system/class-names.ts";
 import { Button } from "../design-system/button/button.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
 import { selectedPath } from "../document/editor.ts";
@@ -25,6 +26,7 @@ type PaletteProperties = {
   container: RefObject<HTMLElement | null>;
   nameInput: RefObject<HTMLInputElement | null>;
   onPreview: (preview: Preview | null) => void;
+  className: string;
 };
 
 export function Palette({
@@ -34,6 +36,7 @@ export function Palette({
   container,
   nameInput,
   onPreview,
+  className,
 }: PaletteProperties) {
   const hasPicked = useRef(false);
   const selected = selectedPath(editor.selection);
@@ -56,7 +59,7 @@ export function Palette({
     <Dialog.Root open={isOpen} onOpenChange={changeOpen}>
       <Dialog.Portal container={container}>
         <Dialog.Popup
-          className="palette"
+          className={joinClassNames("palette", className)}
           aria-label="Add a component"
           finalFocus={chooseFinalFocus}
         >
@@ -85,7 +88,7 @@ export function Palette({
               />
               <Dialog.Close render={<Button tone="quiet" />}>Close</Dialog.Close>
             </div>
-            <ScrollArea direction="vertical">
+            <ScrollArea direction="vertical" className="palette__body">
               <Autocomplete.Empty>
                 <p className="palette__empty">
                   Nothing is called “<Autocomplete.Value />
@@ -93,11 +96,13 @@ export function Palette({
                 </p>
               </Autocomplete.Empty>
               <Autocomplete.List className="palette__list">
-                {(group: ChoiceGroup) => (
+                {(group: ChoiceGroup, index: number) => (
                   <Autocomplete.Group
                     key={group.value}
                     items={[...group.items]}
-                    className="palette__group"
+                    className={
+                      index === 0 ? "palette__group" : "palette__group palette__group--separated"
+                    }
                   >
                     <Autocomplete.GroupLabel className="palette__group-label">
                       {group.value}

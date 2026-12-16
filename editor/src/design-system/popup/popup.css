@@ -5,8 +5,8 @@
   }
 
   .popup {
-    min-width: var(--popup-width);
-    max-height: var(--available-height);
+    min-inline-size: var(--popup-width);
+    max-block-size: var(--available-height);
     overflow-block: auto;
     padding: var(--inset-small);
     background: var(--surface-popup);
@@ -21,7 +21,7 @@
   .popup[data-starting-style],
   .popup[data-ending-style] {
     opacity: var(--hidden-opacity);
-    transform: scale(var(--press-scale));
+    transform: scale(var(--enter-scale));
   }
 
   .popup__item {

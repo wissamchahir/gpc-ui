@@ -1,7 +1,5 @@
 @layer primitives {
   .input {
-    width: var(--full);
-    min-width: 0;
     border: 0;
     color: var(--text-strong);
   }
@@ -12,7 +10,7 @@
 
   .input--boxed,
   .input--code {
-    height: var(--control-height);
+    block-size: var(--control-height);
     padding-inline: var(--inset-control);
     background: var(--surface-field);
     box-shadow: inset 0 0 0 var(--line-width) var(--line);
@@ -36,8 +34,8 @@
   }
 
   .input--code {
-    height: auto;
-    min-height: var(--textarea-height);
+    block-size: auto;
+    min-block-size: var(--textarea-height);
     padding-block: var(--gap);
     font-family: var(--font-number);
     font-size: var(--text-number);
@@ -47,8 +45,13 @@
     resize: vertical;
   }
 
+  .input:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
   .input--bare {
-    height: var(--full);
+    block-size: var(--full);
     padding: 0;
     background: transparent;
     caret-color: var(--accent);

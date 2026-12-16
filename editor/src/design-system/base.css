@@ -23,7 +23,7 @@
 
   html,
   body {
-    height: var(--full);
+    block-size: var(--full);
     margin: 0;
     overflow: hidden;
   }

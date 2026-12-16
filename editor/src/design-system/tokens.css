@@ -15,8 +15,10 @@
   --danger: var(--red-720);
   --danger-tint: color-mix(in oklch, var(--red-720) var(--percent-12), transparent);
   --solid: var(--gray-950);
+  --solid-hover: var(--white);
   --surface-raised: var(--white-60);
   --surface-raised-hover: var(--white-100);
+  --surface-raised-strong: var(--white-160);
   --surface-field: var(--black-220);
   --surface-popup: color-mix(in oklch, var(--gray-226) var(--percent-92), var(--white));
   --surface-popup-hover: color-mix(in oklch, var(--gray-226) var(--percent-84), var(--white));
@@ -122,11 +124,16 @@
   --guide-step: var(--space-16);
   --guide-gap: var(--space-12);
   --guide-tick: var(--space-8);
-  --row-bleed: var(--viewport-100);
+  --row-bleed: var(--viewport-inline-100);
+  --app-height: var(--viewport-block-100);
+  --stage-height: var(--container-block-100);
+  --tags-lift: var(--percent-minus-100);
+  --lines-per-group: var(--count-64);
   --rise-offset: var(--space-6);
   --settle-offset: var(--space-4);
   --resizer-inset: var(--percent-35);
   --press-scale: var(--scale-97);
+  --enter-scale: var(--scale-97);
   --off-opacity: var(--opacity-60);
   --stale-opacity: var(--opacity-45);
   --disabled-opacity: var(--opacity-50);
@@ -135,6 +142,7 @@
   --problems-height: var(--percent-35);
   --meta-width: var(--percent-45);
   --full: var(--percent-100);
+  --stack-behind: var(--stack-minus-1);
   --stack-raised: var(--stack-1);
   --stack-popup: var(--stack-50);
 

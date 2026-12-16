@@ -19,6 +19,6 @@
   .tooltip[data-starting-style],
   .tooltip[data-ending-style] {
     opacity: var(--hidden-opacity);
-    transform: scale(var(--press-scale));
+    transform: scale(var(--enter-scale));
   }
 }

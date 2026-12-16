@@ -11,7 +11,7 @@ import { chooseControl, readShownValue } from "./control.ts";
 import { formatKeyLabel } from "./label.ts";
 import { ListField } from "./list-field.tsx";
 import { StructureField } from "./structure-field.tsx";
-import "./option-field.css";
+import "./slider-field.css";
 
 const DEFAULT_PLACEHOLDER = "Default";
 
@@ -42,7 +42,6 @@ function NumberInput({
 }) {
   return (
     <NumberField
-      className="option-field__number"
       label={label}
       value={value}
       bounds={bounds}
@@ -91,8 +90,9 @@ export function OptionField({ optionKey, property, node, onChange }: OptionField
       const number = readNumber(value);
       return (
         <Field label={label} layout="row" labelTarget="group" error={null}>
-          <div className="option-field__slider">
+          <div className="slider-field">
             <Slider
+              className="slider-field__slider"
               label={label}
               value={number ?? control.minimum}
               minimum={control.minimum}

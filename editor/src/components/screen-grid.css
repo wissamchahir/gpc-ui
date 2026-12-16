@@ -2,15 +2,12 @@
   .screen-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex: none;
+    gap: var(--line-width);
+    background: var(--panel-line);
     border-block-end: var(--line-width) solid var(--panel-line);
   }
 
-  .screen-grid__slot:nth-child(odd) {
-    border-inline-end: var(--line-width) solid var(--panel-line);
-  }
-
-  .screen-grid__slot:nth-child(-n + 2) {
-    border-block-end: var(--line-width) solid var(--panel-line);
+  .screen-grid__slot {
+    background: var(--page-background);
   }
 }
