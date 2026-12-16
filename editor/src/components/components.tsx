@@ -35,13 +35,7 @@ export function Components({ editor, removals, panel, className, onAdd }: Compon
       ref={panel}
     >
       <PanelHead title={<ScriptName editor={editor} />}>
-        <IconButton
-          shape="square"
-          side="bottom"
-          icon="add"
-          label="Add a component"
-          onClick={onAdd}
-        />
+        <IconButton shape="edge" side="bottom" icon="add" label="Add a component" onClick={onAdd} />
       </PanelHead>
       <ScreenGrid editor={editor} drag={drag} className="panel__fixed" onRemove={removals.remove} />
       <ScrollArea direction="vertical" className="panel__fill">

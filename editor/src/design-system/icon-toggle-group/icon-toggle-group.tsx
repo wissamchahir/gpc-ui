@@ -42,7 +42,7 @@ export function IconToggleGroup<Value extends string>({
           <Toggle
             value={option.value}
             aria-label={option.label}
-            className="icon-button icon-button--square"
+            className="icon-button icon-button--cell"
           >
             <Icon name={option.icon} />
           </Toggle>

@@ -37,7 +37,7 @@ export function Sidebar({ mode, zen, file, onModeChange, onRestart }: SidebarPro
         {PAD_BUTTONS.map((pad) => (
           <IconButton
             key={pad.button}
-            shape="square"
+            shape="cell"
             side="right"
             icon={pad.icon}
             label={pad.label}
@@ -50,7 +50,7 @@ export function Sidebar({ mode, zen, file, onModeChange, onRestart }: SidebarPro
       </div>
       <div className="sidebar__group sidebar__group--end">
         <IconButton
-          shape="square"
+          shape="cell"
           side="right"
           icon="menu"
           label="Open menu"
@@ -61,7 +61,7 @@ export function Sidebar({ mode, zen, file, onModeChange, onRestart }: SidebarPro
           })}
         />
         <IconButton
-          shape="square"
+          shape="cell"
           side="right"
           icon="restart"
           label="Restart"

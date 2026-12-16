@@ -18,7 +18,7 @@ type RailButtonProperties = {
 function RailButton({ icon, label, shortcut, disabled, onClick }: RailButtonProperties) {
   return (
     <IconButton
-      shape="square"
+      shape="cell"
       side="right"
       icon={icon}
       label={label}

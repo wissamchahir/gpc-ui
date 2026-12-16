@@ -6,7 +6,7 @@ import type { IconName } from "../icon/paths.ts";
 import { Tooltip } from "../tooltip/tooltip.tsx";
 import "./icon-button.css";
 
-type Shape = "square" | "edge";
+type Shape = "cell" | "edge";
 type Side = "top" | "right" | "bottom";
 
 type IconButtonProperties = Omit<ComponentProps<typeof BaseButton>, "className" | "children"> & {
