@@ -1,3 +1,5 @@
+import type { IconName } from "../design-system/icon/paths.ts";
+
 const BUTTON_PREFIX = "PS5_";
 
 export const OPEN_BUTTONS = ["L2", "R2", "L1", "R1"] as const;
@@ -24,11 +26,18 @@ export const KEY_BUTTONS: Readonly<Record<string, string>> = {
   Backspace: CANCEL_BUTTON,
 };
 
-export const PAD_BUTTONS: readonly { readonly label: string; readonly button: string }[] = [
-  { label: "Up", button: UP_BUTTON },
-  { label: "Down", button: DOWN_BUTTON },
-  { label: "Left", button: LEFT_BUTTON },
-  { label: "Right", button: RIGHT_BUTTON },
-  { label: "Cross", button: CONFIRM_BUTTON },
-  { label: "Circle", button: CANCEL_BUTTON },
+type Pad = {
+  readonly label: string;
+  readonly button: string;
+  readonly icon: IconName;
+  readonly hint: string;
+};
+
+export const PAD_BUTTONS: readonly Pad[] = [
+  { label: "Up", button: UP_BUTTON, icon: "up", hint: "↑" },
+  { label: "Down", button: DOWN_BUTTON, icon: "down", hint: "↓" },
+  { label: "Left", button: LEFT_BUTTON, icon: "left", hint: "←" },
+  { label: "Right", button: RIGHT_BUTTON, icon: "right", hint: "→" },
+  { label: "Cross", button: CONFIRM_BUTTON, icon: "cross", hint: "Enter" },
+  { label: "Circle", button: CANCEL_BUTTON, icon: "circle", hint: "Esc" },
 ];

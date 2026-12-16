@@ -1,13 +1,8 @@
 import { useEffect } from "react";
+import { isTyping } from "../app/is-typing.ts";
 
 const SEARCH_KEY = "k";
 const SLASH_KEY = "/";
-
-const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLTextAreaElement ||
-  target instanceof HTMLSelectElement ||
-  (target instanceof HTMLElement && target.isContentEditable);
 
 const isShortcut = (event: KeyboardEvent): boolean =>
   (event.key === SEARCH_KEY && (event.metaKey || event.ctrlKey)) ||

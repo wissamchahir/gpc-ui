@@ -4,6 +4,9 @@
   }
 
   .tooltip {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
     padding-block: var(--inset-small);
     padding-inline: var(--gap);
     background: var(--solid);
@@ -20,5 +23,11 @@
   .tooltip[data-ending-style] {
     opacity: var(--hidden-opacity);
     transform: scale(var(--enter-scale));
+  }
+
+  .tooltip__hint {
+    font-family: var(--font-number);
+    font-size: var(--text-tag);
+    opacity: var(--off-opacity);
   }
 }

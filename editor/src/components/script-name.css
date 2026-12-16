@@ -1,0 +1,19 @@
+@layer components {
+  .script-name {
+    block-size: var(--control-height);
+    padding-inline: var(--gap);
+    border: 0;
+    background: transparent;
+    color: var(--text-strong);
+    font-size: var(--text-name);
+    font-weight: var(--weight-heading);
+    letter-spacing: var(--tracking-name);
+    cursor: pointer;
+    transition: color var(--hover-duration) var(--ease-hover);
+  }
+
+  .script-name:hover,
+  .script-name--selected {
+    color: var(--accent);
+  }
+}

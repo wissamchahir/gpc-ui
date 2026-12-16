@@ -1,6 +1,12 @@
 @layer components {
+  .stage-row {
+    display: flex;
+  }
+
   .stage {
     display: flex;
+    flex: 1;
+    min-inline-size: 0;
     flex-direction: column;
     align-items: center;
     justify-content: safe center;

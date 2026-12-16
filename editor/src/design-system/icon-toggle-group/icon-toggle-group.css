@@ -1,0 +1,7 @@
+@layer primitives {
+  .icon-toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-hairline);
+  }
+}

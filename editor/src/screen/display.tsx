@@ -1,23 +1,17 @@
 import { useRef, useState, type MouseEvent } from "react";
-import type { MenuFile } from "../document/menu-file.ts";
 import { KEY_BUTTONS } from "./buttons.ts";
 import { findOutline, pickAt, type Area, type Point, type ScreenPick } from "./layout.ts";
 import type { Mode } from "./mode.ts";
 import type { StepDirection } from "./navigation.ts";
-import { PlayControls } from "./play-controls.tsx";
-import type { CompileCache, ZenFocus } from "./simulator.ts";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./size.ts";
-import { useZen } from "./use-zen.ts";
+import type { ZenView } from "./use-zen.ts";
 import "./display.css";
 
 type DisplayProperties = {
-  script: string | null;
-  file: MenuFile;
-  focus: ZenFocus;
-  cursor: readonly number[];
+  view: ZenView;
+  isWaiting: boolean;
   mode: Mode;
   label: string;
-  compileProgram: CompileCache;
   onPick: (pick: ScreenPick) => boolean;
   onStep: (direction: StepDirection) => void;
 };
@@ -45,12 +39,11 @@ function readPoint(event: MouseEvent<HTMLCanvasElement>): Point {
 }
 
 export function Display(properties: DisplayProperties) {
-  const { script, file, focus, cursor, mode, label, compileProgram, onPick, onStep } = properties;
+  const { view, isWaiting, mode, label, onPick, onStep } = properties;
   const outline = useRef<HTMLSpanElement>(null);
   const wheel = useRef(0);
   const [isOutlined, setIsOutlined] = useState(false);
   const isSelecting = mode === "select";
-  const view = useZen({ script, file, focus, cursor, mode, compileProgram });
 
   const showOutline = (point: Point) => {
     if (outline.current === null) return;
@@ -77,7 +70,7 @@ export function Display(properties: DisplayProperties) {
           }
           aria-hidden="true"
         />
-        {script === null && <p className="display__waiting">{BUILDING_TEXT}</p>}
+        {isWaiting && <p className="display__waiting">{BUILDING_TEXT}</p>}
         <canvas
           ref={view.canvas}
           className={`display__screen display__screen--${mode}`}
@@ -112,7 +105,6 @@ export function Display(properties: DisplayProperties) {
           }}
         />
       </div>
-      {!isSelecting && <PlayControls zen={view.zen} file={file} onRestart={view.restart} />}
     </div>
   );
 }

@@ -1,27 +1,47 @@
 @layer primitives {
   .meter {
     display: flex;
-    flex-direction: column;
-    gap: var(--gap-tiny);
-    min-inline-size: var(--meter-width);
+    align-items: center;
+    align-self: stretch;
+    padding-inline: var(--inset-row);
+    outline: 0;
+  }
+
+  .meter:focus-visible {
+    box-shadow: inset 0 0 0 var(--focus-width) var(--focus-ring);
   }
 
   .meter__label {
     color: var(--text-label);
     font-family: var(--font-number);
-    font-size: var(--text-small);
-    line-height: var(--leading-small);
+    font-size: var(--text-number);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .meter__detail {
+    margin-inline-start: var(--gap);
+    color: var(--text-faint);
   }
 
   .meter__track {
-    block-size: var(--track-height);
-    overflow: hidden;
-    background: var(--surface-raised-hover);
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--line-width) * -1);
+    block-size: var(--meter-height);
   }
 
   .meter__indicator {
     block-size: var(--full);
     background: var(--accent);
     transition: inline-size var(--panel-duration) var(--ease-out);
+  }
+
+  .meter--danger .meter__label {
+    color: var(--danger);
+  }
+
+  .meter--danger .meter__indicator {
+    background: var(--danger);
   }
 }

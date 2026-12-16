@@ -10,6 +10,7 @@
   }
 
   .panel__head {
+    position: relative;
     display: flex;
     flex: none;
     align-items: center;

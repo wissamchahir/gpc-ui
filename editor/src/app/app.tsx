@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { AppRail } from "../app-rail/app-rail.tsx";
 import { useBuild } from "../build/use-build.ts";
 import { Components } from "../components/components.tsx";
 import { useRemovals } from "../components/removal.ts";
@@ -15,7 +16,6 @@ import { INITIAL_SCRIPT_HEIGHT } from "../script/initial-height.ts";
 import { Resizer } from "../script/resizer.tsx";
 import { Script } from "../script/script.tsx";
 import { Settings } from "../settings/settings.tsx";
-import { TopBar } from "../top-bar/top-bar.tsx";
 import { useOptionFocus } from "./option-focus.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 import "./app.css";
@@ -51,11 +51,11 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
   return (
     <div className="app">
       <VisuallyHidden element="h1">GPC UI</VisuallyHidden>
-      <TopBar
+      <AppRail
         editor={editor}
         files={files}
         isBuilt={build.kind === "built"}
-        className="app__top-bar"
+        className="app__rail"
       />
       <Components
         editor={editor}
@@ -74,7 +74,12 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
           onFocusOption={focusOption}
         />
         <Resizer height={scriptHeight} onChange={setScriptHeight} />
-        <Script build={build} className="app__script" />
+        <Script
+          build={build}
+          isCopied={files.isCopied}
+          onCopy={files.copyScript}
+          className="app__script"
+        />
       </main>
       <Settings
         editor={editor}

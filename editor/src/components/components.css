@@ -1,4 +1,8 @@
 @layer components {
+  .components .panel__head {
+    padding-inline: var(--gap) var(--inset-small);
+  }
+
   .components__menu {
     padding-block-end: var(--gap);
   }

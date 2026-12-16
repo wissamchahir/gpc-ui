@@ -1,19 +1,19 @@
 @layer components {
   .app {
     display: grid;
-    grid-template-areas:
-      "top-bar top-bar top-bar"
-      "components center settings";
-    grid-template-columns: var(--components-width) minmax(0, 1fr) var(--settings-width);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "rail components center settings";
+    grid-template-columns:
+      var(--head-height) var(--components-width) minmax(0, 1fr)
+      var(--settings-width);
+    grid-template-rows: minmax(0, 1fr);
     gap: var(--gap);
     block-size: var(--app-height);
     padding: var(--gap);
     isolation: isolate;
   }
 
-  .app__top-bar {
-    grid-area: top-bar;
+  .app__rail {
+    grid-area: rail;
   }
 
   .app__components {

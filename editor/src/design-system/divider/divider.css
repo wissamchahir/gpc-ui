@@ -1,0 +1,8 @@
+@layer primitives {
+  .divider {
+    flex: none;
+    inline-size: var(--divider-height);
+    block-size: var(--line-width);
+    background: var(--line-strong);
+  }
+}

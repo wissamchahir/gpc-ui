@@ -43,30 +43,11 @@
     background: var(--surface-raised);
   }
 
-  .button--muted {
-    color: var(--text-label);
-  }
-
-  .button--muted:hover:not([data-disabled]) {
-    background: var(--surface-raised);
-    color: var(--text-strong);
-  }
-
   .button--danger {
     color: var(--danger);
   }
 
   .button--danger:hover:not([data-disabled]) {
     background: var(--danger-tint);
-  }
-
-  .button--raised {
-    justify-content: center;
-    background: var(--surface-raised);
-    color: var(--text-strong);
-  }
-
-  .button--raised:hover:not([data-disabled]) {
-    background: var(--surface-raised-hover);
   }
 }

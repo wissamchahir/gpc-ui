@@ -20,7 +20,7 @@ export function Panel({ element: Tag, label, className, ref, children }: PanelPr
   );
 }
 
-export function PanelHead({ title, children }: { title: string; children?: ReactNode }) {
+export function PanelHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <div className="panel__head">
       <h2 className="panel__title">{title}</h2>

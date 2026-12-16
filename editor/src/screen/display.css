@@ -103,26 +103,4 @@
     font-size: var(--text-small);
     pointer-events: none;
   }
-
-  .display__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--gap-large);
-  }
-
-  .display__pads {
-    display: flex;
-    gap: var(--gap-hairline);
-  }
-
-  .display__pad {
-    min-inline-size: var(--pad-width);
-  }
-
-  .display__actions {
-    display: flex;
-    gap: var(--gap-tiny);
-  }
 }

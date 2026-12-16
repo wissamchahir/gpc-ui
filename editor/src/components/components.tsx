@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Button } from "../design-system/button/button.tsx";
+import { IconButton } from "../design-system/icon-button/icon-button.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
 import { joinClassNames } from "../design-system/class-names.ts";
@@ -11,6 +11,7 @@ import { useDrag } from "./drag.ts";
 import { Layer } from "./layer.tsx";
 import type { Removals } from "./removal.ts";
 import { ScreenGrid } from "./screen-grid.tsx";
+import { ScriptName } from "./script-name.tsx";
 import { Tree } from "./tree.tsx";
 import { UndoNotice } from "./undo-notice.tsx";
 import "./components.css";
@@ -33,10 +34,14 @@ export function Components({ editor, removals, panel, className, onAdd }: Compon
       className={joinClassNames("components", className)}
       ref={panel}
     >
-      <PanelHead title="Components">
-        <Button tone="quiet" aria-label="Add a component" onClick={onAdd}>
-          Add
-        </Button>
+      <PanelHead title={<ScriptName editor={editor} />}>
+        <IconButton
+          shape="square"
+          side="bottom"
+          icon="add"
+          label="Add a component"
+          onClick={onAdd}
+        />
       </PanelHead>
       <ScreenGrid editor={editor} drag={drag} className="panel__fixed" onRemove={removals.remove} />
       <ScrollArea direction="vertical" className="panel__fill">

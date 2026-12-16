@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { joinClassNames } from "../class-names.ts";
 import "./button.css";
 
-type Tone = "primary" | "quiet" | "muted" | "danger" | "raised";
+type Tone = "primary" | "quiet" | "danger";
 
 type ButtonProperties = Omit<ComponentProps<typeof BaseButton>, "className"> & {
   tone: Tone;

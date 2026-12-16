@@ -1,0 +1,19 @@
+@layer components {
+  .app-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-hairline);
+    padding-block: var(--gap);
+    background: var(--page-background);
+    box-shadow: 0 0 0 var(--line-width) var(--panel-line);
+  }
+
+  .app-rail .divider {
+    margin-block: var(--gap-tiny);
+  }
+
+  .app-rail__end {
+    margin-block-start: auto;
+  }
+}

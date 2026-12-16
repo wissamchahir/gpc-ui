@@ -1,5 +1,9 @@
 @layer components {
+  .script .panel__head {
+    padding-inline-end: 0;
+  }
+
   .script__meter {
-    padding-inline-end: var(--inset-control);
+    margin-inline-start: auto;
   }
 }
