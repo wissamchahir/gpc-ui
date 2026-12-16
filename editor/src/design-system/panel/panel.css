@@ -1,0 +1,27 @@
+@layer primitives {
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--page-background);
+    box-shadow: 0 0 0 var(--line-width) var(--panel-line);
+  }
+
+  .panel__head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-large);
+    height: var(--head-height);
+    padding-inline: var(--inset) var(--inset-end);
+    border-block-end: var(--line-width) solid var(--panel-line);
+  }
+
+  .panel__title {
+    color: var(--text-label);
+    font-weight: var(--weight-strong);
+  }
+}

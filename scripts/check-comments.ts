@@ -10,6 +10,7 @@ const COMMENT_FINDERS = new Map<string, (source: string, path: string) => number
   [".js", findDisableDirectiveLines],
   [".mjs", findDisableDirectiveLines],
   [".ts", findDisableDirectiveLines],
+  [".tsx", findDisableDirectiveLines],
   [".gpc", findGpcCommentLines],
 ]);
 

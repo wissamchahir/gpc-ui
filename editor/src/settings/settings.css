@@ -1,0 +1,44 @@
+@layer components {
+  .settings__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap);
+    padding-block: var(--inset-large);
+    padding-inline: var(--inset);
+    color: var(--text-label);
+  }
+
+  .settings__add {
+    margin-block-start: var(--gap-large);
+  }
+
+  .settings__content {
+    animation: settings-settle var(--enter-duration) var(--ease-out);
+  }
+
+  .settings__identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+    padding-block: var(--inset-fields) var(--inset-large);
+    padding-inline: var(--inset);
+  }
+
+  .settings__options {
+    padding-block-end: var(--inset-row);
+  }
+
+  @keyframes settings-settle {
+    from {
+      opacity: var(--hidden-opacity);
+      transform: translateY(var(--settle-offset));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settings__content {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,30 @@
+@layer components {
+  .stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: var(--gap-section);
+    min-height: 0;
+    overflow: auto;
+    padding-block: var(--inset-stage-block) var(--inset-large);
+    padding-inline: var(--inset-stage-inline);
+    container-type: size;
+    background-color: var(--page-background);
+    background-image:
+      linear-gradient(to right, var(--grid-line) var(--line-width), transparent var(--line-width)),
+      linear-gradient(to bottom, var(--grid-line) var(--line-width), transparent var(--line-width));
+    background-position: center;
+    background-size: var(--grid-cell) var(--grid-cell);
+  }
+
+  .stage__error {
+    width: var(--full);
+    max-width: var(--screen-maximum);
+    padding-block: var(--inset-row);
+    padding-inline: var(--inset);
+    background: var(--danger-tint);
+    color: var(--danger);
+  }
+}

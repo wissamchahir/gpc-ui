@@ -1,0 +1,5 @@
+@layer components {
+  .script__meter {
+    padding-inline-end: var(--inset-control);
+  }
+}

@@ -1,0 +1,49 @@
+@layer primitives {
+  .toggle-group {
+    display: flex;
+    gap: var(--gap-hairline);
+    padding: var(--inset-tiny);
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+  }
+
+  .toggle-group__toggle {
+    height: var(--toggle-height);
+    padding-inline: var(--gap);
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--text-label);
+    font-weight: var(--weight-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, color, transform;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--ease-hover);
+  }
+
+  .toggle-group__toggle:hover {
+    color: var(--text-strong);
+  }
+
+  .toggle-group__toggle:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .toggle-group__toggle[data-pressed] {
+    background: var(--surface-raised-hover);
+    color: var(--text-strong);
+  }
+
+  .toggle-group__toggle--fill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toggle-group__toggle--fit {
+    flex: none;
+    padding-inline: var(--inset-row);
+  }
+}

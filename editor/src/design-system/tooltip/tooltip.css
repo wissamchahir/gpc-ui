@@ -1,0 +1,23 @@
+@layer primitives {
+  .tooltip__positioner {
+    z-index: var(--stack-popup);
+  }
+
+  .tooltip {
+    padding: var(--inset-small) var(--gap);
+    background: var(--solid);
+    color: var(--accent-ink);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, transform;
+    transition-duration: var(--popup-duration);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .tooltip[data-starting-style],
+  .tooltip[data-ending-style] {
+    opacity: var(--hidden-opacity);
+    transform: scale(var(--press-scale));
+  }
+}

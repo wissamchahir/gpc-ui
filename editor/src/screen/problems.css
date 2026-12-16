@@ -1,0 +1,36 @@
+@layer components {
+  .problems {
+    flex: none;
+    max-height: var(--problems-height);
+    overflow-y: auto;
+    padding-block: var(--inset-row);
+    padding-inline: var(--inset);
+    border-block-start: var(--line-width) solid var(--panel-line);
+  }
+
+  .problems__count {
+    margin-block-end: var(--gap-tiny);
+    color: var(--danger);
+    font-weight: var(--weight-strong);
+  }
+
+  .problems__problem {
+    display: block;
+    width: var(--full);
+    padding-block: var(--inset-small);
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-label);
+    text-align: start;
+  }
+
+  .problems__problem--link {
+    cursor: pointer;
+    transition: color var(--hover-duration) var(--ease-hover);
+  }
+
+  .problems__problem--link:hover {
+    color: var(--text-strong);
+  }
+}

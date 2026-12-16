@@ -1,0 +1,74 @@
+@layer primitives {
+  .input {
+    width: var(--full);
+    min-width: 0;
+    border: 0;
+    color: var(--text-strong);
+  }
+
+  .input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .input--boxed,
+  .input--code {
+    height: var(--control-height);
+    padding-inline: var(--inset-control);
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    transition: box-shadow var(--hover-duration) var(--ease-hover);
+  }
+
+  .input--boxed:hover,
+  .input--code:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+  }
+
+  .input--boxed:focus-visible,
+  .input--code:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
+  }
+
+  .input--boxed[data-invalid],
+  .input--code[data-invalid] {
+    box-shadow: inset 0 0 0 var(--focus-width) var(--danger);
+  }
+
+  .input--code {
+    height: auto;
+    min-height: var(--textarea-height);
+    padding-block: var(--gap);
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+    line-height: var(--leading-body);
+    white-space: pre;
+    overflow-wrap: normal;
+    resize: vertical;
+  }
+
+  .input--bare {
+    height: var(--full);
+    padding: 0;
+    background: transparent;
+    caret-color: var(--accent);
+  }
+
+  .input--bare:focus-visible {
+    outline: 0;
+  }
+
+  .input--bare::placeholder {
+    color: var(--text-label);
+  }
+
+  .input--bare::selection {
+    background: var(--accent-tint);
+  }
+
+  @media (pointer: coarse) {
+    .input {
+      font-size: var(--text-touch);
+    }
+  }
+}

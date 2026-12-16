@@ -1,0 +1,39 @@
+@layer components {
+  .app {
+    display: grid;
+    grid-template-areas:
+      "top-bar top-bar top-bar"
+      "components center settings";
+    grid-template-columns: var(--components-width) minmax(0, 1fr) var(--settings-width);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--gap);
+    height: 100dvh;
+    padding: var(--gap);
+    isolation: isolate;
+  }
+
+  .app__top-bar {
+    grid-area: top-bar;
+  }
+
+  .app__components {
+    grid-area: components;
+  }
+
+  .app__center {
+    display: grid;
+    grid-area: center;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto var(--script-height);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .app__stage {
+    overflow: hidden;
+  }
+
+  .app__settings {
+    grid-area: settings;
+  }
+}

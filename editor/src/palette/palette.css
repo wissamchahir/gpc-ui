@@ -1,0 +1,95 @@
+@layer components {
+  .palette {
+    position: absolute;
+    inset: 0;
+    z-index: var(--stack-popup);
+    display: flex;
+    flex-direction: column;
+    background: var(--page-background);
+    box-shadow: 0 0 0 var(--line-width) var(--panel-line);
+    transition: opacity var(--palette-duration) var(--ease-out);
+  }
+
+  .palette[data-starting-style],
+  .palette[data-ending-style] {
+    opacity: var(--hidden-opacity);
+  }
+
+  .palette__head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--gap);
+    height: var(--head-height);
+    padding-inline: var(--inset) var(--inset-end);
+    border-block-end: var(--line-width) solid var(--panel-line);
+  }
+
+  .palette__input {
+    flex: 1;
+    min-width: 0;
+    height: var(--full);
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-strong);
+    font-weight: var(--weight-strong);
+  }
+
+  .palette__input::placeholder {
+    color: var(--text-label);
+  }
+
+  .palette__list {
+    padding-block-end: var(--gap);
+    outline: 0;
+  }
+
+  .palette__group {
+    padding-block-end: var(--inset-end);
+  }
+
+  .palette__group + .palette__group {
+    border-block-start: var(--line-width) solid var(--panel-line);
+  }
+
+  .palette__group-label {
+    padding-block: var(--inset-row) var(--inset-small);
+    padding-inline: var(--inset);
+    color: var(--text-faint);
+    font-size: var(--text-small);
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-small);
+    user-select: none;
+  }
+
+  .palette__option {
+    display: flex;
+    align-items: center;
+    height: var(--row-height);
+    padding-inline: var(--inset);
+    overflow: hidden;
+    color: var(--text-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .palette__option[data-highlighted] {
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+
+  .palette__empty {
+    padding-block: var(--inset-row);
+    padding-inline: var(--inset);
+    color: var(--text-label);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .palette {
+      transition: none;
+    }
+  }
+}

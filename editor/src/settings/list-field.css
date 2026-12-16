@@ -1,0 +1,14 @@
+@layer components {
+  .list-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--inset-end);
+  }
+
+  .list-field__row {
+    display: flex;
+    gap: var(--gap-tiny);
+    width: var(--full);
+  }
+}

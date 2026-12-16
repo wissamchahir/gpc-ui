@@ -1,0 +1,51 @@
+import { tokenize } from "./highlight.ts";
+import "./code.css";
+
+const LINES_PER_GROUP = 64;
+const USER_CODE_MARKER = "// ==== your code";
+const EMPTY_LINE = " ";
+
+type State = "current" | "stale";
+
+function Line({ text, number }: { text: string; number: number }) {
+  const isMarker = text.startsWith(USER_CODE_MARKER);
+  return (
+    <span className={isMarker ? "code__line code__line--marker" : "code__line"}>
+      <span className="code__number" aria-hidden="true">
+        {number}
+      </span>
+      {text === ""
+        ? EMPTY_LINE
+        : tokenize(text).map((token, position) => (
+            <span key={position} className={`code__token code__token--${token.kind}`}>
+              {token.text}
+            </span>
+          ))}
+      {"\n"}
+    </span>
+  );
+}
+
+function groupLines(script: string): readonly (readonly string[])[] {
+  const lines = script.split("\n");
+  return Array.from({ length: Math.ceil(lines.length / LINES_PER_GROUP) }, (_, group) =>
+    lines.slice(group * LINES_PER_GROUP, (group + 1) * LINES_PER_GROUP),
+  );
+}
+
+export function Code({ script, state }: { script: string; state: State }) {
+  return (
+    <pre className={`code code--${state}`} aria-label="Generated script" tabIndex={0}>
+      <code className="code__body">
+        {groupLines(script).map((lines, group) => (
+          <span key={group} className="code__group">
+            {lines.map((text, offset) => {
+              const number = group * LINES_PER_GROUP + offset + 1;
+              return <Line key={number} text={text} number={number} />;
+            })}
+          </span>
+        ))}
+      </code>
+    </pre>
+  );
+}

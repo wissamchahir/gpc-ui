@@ -1,0 +1,57 @@
+@layer primitives {
+  .popup__positioner {
+    z-index: var(--stack-popup);
+    outline: 0;
+  }
+
+  .popup {
+    min-width: var(--popup-width);
+    max-height: var(--available-height);
+    overflow-y: auto;
+    padding: var(--inset-small);
+    background: var(--surface-popup);
+    box-shadow: var(--shadow-popup);
+    outline: 0;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, transform;
+    transition-duration: var(--popup-duration);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: var(--hidden-opacity);
+    transform: scale(var(--press-scale));
+  }
+
+  .popup__item {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    padding: var(--inset-end) var(--inset-control);
+    outline: 0;
+    cursor: default;
+    user-select: none;
+  }
+
+  .popup__item[data-highlighted] {
+    background: var(--surface-popup-hover);
+  }
+
+  .popup__item[data-selected] {
+    color: var(--accent);
+  }
+
+  .popup__item[data-disabled] {
+    color: var(--text-label);
+    opacity: var(--disabled-opacity);
+  }
+
+  .popup__item--danger {
+    color: var(--danger);
+  }
+
+  .popup__item--danger[data-highlighted] {
+    background: var(--danger-tint);
+  }
+}

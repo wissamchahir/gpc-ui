@@ -1,0 +1,28 @@
+@layer primitives {
+  .select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: var(--full);
+    height: var(--control-height);
+    padding-inline: var(--inset-control);
+    border: 0;
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    cursor: pointer;
+    transition: box-shadow var(--hover-duration) var(--ease-hover);
+  }
+
+  .select:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+  }
+
+  .select:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
+  }
+
+  .select__value[data-placeholder] {
+    color: var(--text-faint);
+  }
+}

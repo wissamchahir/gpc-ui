@@ -1,0 +1,44 @@
+@layer primitives {
+  .slider {
+    flex: 1;
+    min-width: var(--slider-width);
+  }
+
+  .slider__control {
+    display: flex;
+    align-items: center;
+    height: var(--toggle-height);
+    touch-action: none;
+  }
+
+  .slider__track {
+    position: relative;
+    width: var(--full);
+    height: var(--track-height);
+    background: var(--surface-raised-hover);
+  }
+
+  .slider__indicator {
+    height: var(--full);
+    background: var(--accent);
+  }
+
+  .slider__thumb {
+    width: var(--slider-thumb);
+    height: var(--slider-thumb);
+    box-shadow: var(--shadow-thumb);
+  }
+
+  .slider__thumb:has(:focus-visible) {
+    outline: var(--focus-width) solid var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .slider__thumb--set {
+    background: var(--solid);
+  }
+
+  .slider__thumb--unset {
+    background: var(--text-label);
+  }
+}

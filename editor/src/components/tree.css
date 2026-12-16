@@ -1,0 +1,42 @@
+@layer components {
+  .tree--nested {
+    margin-inline-start: var(--guide-step);
+  }
+
+  .tree__item {
+    position: relative;
+  }
+
+  .tree__row {
+    padding-inline-start: calc(var(--guide-start) + var(--guide-gap));
+  }
+
+  .tree__guide {
+    position: absolute;
+    inset-inline-start: var(--guide-start);
+    z-index: var(--stack-raised);
+    width: var(--line-width);
+    background: var(--line-strong);
+    pointer-events: none;
+    transition: background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .tree__guide--upper {
+    inset-block-start: 0;
+    height: calc(var(--row-height) / 2);
+  }
+
+  .tree__guide--lower {
+    inset-block: calc(var(--row-height) / 2) 0;
+  }
+
+  .tree__guide--tick {
+    inset-block-start: calc(var(--row-height) / 2);
+    width: var(--guide-tick);
+    height: var(--line-width);
+  }
+
+  .tree__guide--lit {
+    background: var(--accent);
+  }
+}

@@ -1,0 +1,119 @@
+import { compile, Zen } from "gpc-ui/simulator/index.ts";
+import type { MenuFile } from "../document/menu-file.ts";
+import { readAt } from "../document/path.ts";
+
+export type ZenFocus = "boot" | "splash" | "welcome" | "home" | "menu";
+export type Program = Zen["program"];
+export type CompileCache = (script: string) => Program | null;
+
+const COMPILE_CACHE_SIZE = 40;
+const SETTLE_MILLISECONDS = 40;
+const DEFAULT_SPLASH_SECONDS = 1.5;
+const SPLASH_MARGIN_MILLISECONDS = 100;
+const WELCOME_SETTLE_STEPS = 3;
+const CURSOR_STEP_LIMIT = 200;
+const MILLISECONDS_PER_SECOND = 1000;
+const DEFAULT_OPEN_BUTTON = "L2";
+const MENU_BUTTON = "PS5_OPTIONS";
+const CONFIRM_BUTTON = "PS5_CROSS";
+const DOWN_BUTTON = "PS5_DOWN";
+const CURSOR_VARIABLE = "cursor";
+
+export function createCompileCache(): CompileCache {
+  const programs = new Map<string, Program | null>();
+  return (script) => {
+    const known = programs.get(script);
+    if (known !== undefined) return known;
+    const result = compile(script);
+    const program = result.kind === "compiled" ? result.program : null;
+    const oldest = programs.keys().next();
+    if (programs.size >= COMPILE_CACHE_SIZE && oldest.done !== true) programs.delete(oldest.value);
+    programs.set(script, program);
+    return program;
+  };
+}
+
+export function readVariable(zen: Zen, name: string): number {
+  const entry = zen.program.variables.get(name);
+  return entry === undefined ? 0 : (zen.memory[entry.slot] ?? 0);
+}
+
+function readOpenButton(file: MenuFile): string {
+  const open = file["open"];
+  return `PS5_${typeof open === "string" ? open : DEFAULT_OPEN_BUTTON}`;
+}
+
+export function openMenu(zen: Zen, file: MenuFile): void {
+  const button = readOpenButton(file);
+  zen.press(button);
+  zen.run(SETTLE_MILLISECONDS);
+  zen.tap(MENU_BUTTON);
+  zen.release(button);
+  zen.run(SETTLE_MILLISECONDS);
+}
+
+function waitForSplash(zen: Zen, file: MenuFile): void {
+  if (file["splash"] === undefined) return;
+  const seconds = readAt(file, ["splash", "seconds"]);
+  const duration = typeof seconds === "number" ? seconds : DEFAULT_SPLASH_SECONDS;
+  zen.run(duration * MILLISECONDS_PER_SECOND + SPLASH_MARGIN_MILLISECONDS);
+}
+
+function skipToHome(zen: Zen, file: MenuFile): void {
+  waitForSplash(zen, file);
+  if (file["welcome"] === undefined) return;
+  zen.run(SETTLE_MILLISECONDS);
+  zen.tap(CONFIRM_BUTTON);
+  zen.run(SETTLE_MILLISECONDS * WELCOME_SETTLE_STEPS);
+}
+
+function stepCursorTo(zen: Zen, target: number): void {
+  for (let step = 0; step < CURSOR_STEP_LIMIT; step += 1) {
+    const before = readVariable(zen, CURSOR_VARIABLE);
+    if (before >= target) return;
+    zen.tap(DOWN_BUTTON);
+    zen.run(SETTLE_MILLISECONDS);
+    if (readVariable(zen, CURSOR_VARIABLE) <= before) return;
+  }
+}
+
+function moveCursor(zen: Zen, cursor: readonly number[]): void {
+  cursor.forEach((target, depth) => {
+    if (depth > 0) {
+      zen.tap(CONFIRM_BUTTON);
+      zen.run(SETTLE_MILLISECONDS);
+    }
+    stepCursorTo(zen, target);
+  });
+}
+
+export function startZen(
+  program: Program,
+  file: MenuFile,
+  focus: ZenFocus,
+  cursor: readonly number[],
+): Zen {
+  const zen = new Zen(program);
+  zen.run(SETTLE_MILLISECONDS);
+  switch (focus) {
+    case "boot":
+    case "splash":
+      return zen;
+    case "welcome":
+      waitForSplash(zen, file);
+      zen.run(SETTLE_MILLISECONDS);
+      return zen;
+    case "home":
+      skipToHome(zen, file);
+      return zen;
+    case "menu":
+      skipToHome(zen, file);
+      openMenu(zen, file);
+      moveCursor(zen, cursor);
+      return zen;
+    default: {
+      const unhandled: never = focus;
+      return unhandled;
+    }
+  }
+}

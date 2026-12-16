@@ -1,0 +1,39 @@
+@layer components {
+  .setting-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    height: var(--control-height);
+    padding-inline-start: var(--inset-control);
+    background: var(--accent-tint);
+    color: var(--accent);
+  }
+
+  .setting-name__code {
+    overflow: hidden;
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .setting-name__copy {
+    height: var(--full);
+    padding-inline: var(--inset-control);
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+    transition: background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .setting-name__copy:hover {
+    background: var(--accent-tint);
+  }
+
+  .setting-name__copy:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+}

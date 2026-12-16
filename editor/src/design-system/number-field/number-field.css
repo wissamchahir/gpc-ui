@@ -1,0 +1,42 @@
+@layer primitives {
+  .number-field {
+    display: flex;
+    height: var(--control-height);
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    transition: box-shadow var(--hover-duration) var(--ease-hover);
+  }
+
+  .number-field:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+  }
+
+  .number-field:focus-within {
+    box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
+  }
+
+  .number-field__input {
+    width: var(--full);
+    min-width: 0;
+    padding-inline: var(--inset-control);
+    border: 0;
+    background: transparent;
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+    text-align: start;
+  }
+
+  .number-field__input:focus-visible {
+    outline: 0;
+  }
+
+  .number-field__input::placeholder {
+    color: var(--text-faint);
+  }
+
+  @media (pointer: coarse) {
+    .number-field__input {
+      font-size: var(--text-touch);
+    }
+  }
+}

@@ -1,0 +1,33 @@
+@layer components {
+  .undo-notice {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    padding-block: var(--inset-end);
+    padding-inline: var(--inset) var(--inset-end);
+    border-block-start: var(--line-width) solid var(--panel-line);
+    animation: undo-notice-rise var(--enter-duration) var(--ease-out);
+  }
+
+  .undo-notice__text {
+    overflow: hidden;
+    color: var(--text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes undo-notice-rise {
+    from {
+      opacity: var(--hidden-opacity);
+      transform: translateY(var(--rise-offset));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .undo-notice {
+      animation: none;
+    }
+  }
+}

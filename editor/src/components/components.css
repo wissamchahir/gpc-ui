@@ -1,0 +1,5 @@
+@layer components {
+  .components__menu {
+    padding-block-end: var(--gap);
+  }
+}

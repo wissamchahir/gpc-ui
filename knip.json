@@ -1,12 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/*.ts",
-    "scripts/write/*.ts",
-    "test/**/*.ts",
-    "src/generator/generate/user-code.ts",
-    "src/generator/library/files.ts",
-    "src/generator/menu/controls/device.ts"
-  ],
-  "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.ts", "scripts/write/*.ts", "test/**/*.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
+    },
+    "editor": {
+      "entry": ["src/main.tsx", "src/build/generate-worker.ts"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
+      "ignoreDependencies": ["@types/babel__traverse"]
+    }
+  }
 }

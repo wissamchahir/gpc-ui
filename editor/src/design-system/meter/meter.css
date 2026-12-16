@@ -1,0 +1,27 @@
+@layer primitives {
+  .meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-tiny);
+    min-width: var(--meter-width);
+  }
+
+  .meter__label {
+    color: var(--text-label);
+    font-family: var(--font-number);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+
+  .meter__track {
+    height: var(--track-height);
+    overflow: hidden;
+    background: var(--surface-raised-hover);
+  }
+
+  .meter__indicator {
+    height: var(--full);
+    background: var(--accent);
+    transition: width var(--panel-duration) var(--ease-out);
+  }
+}

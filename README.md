@@ -13,7 +13,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-[stm32-ssd1306](https://github.com/afiskon/stm32-ssd1306) by Aleksander Alekseev.
+- [stm32-ssd1306](https://github.com/afiskon/stm32-ssd1306) by Aleksander Alekseev.
+- [Inter](https://github.com/rsms/inter) by Rasmus Andersson.
+- [Paper Mono](https://github.com/paper-design/paper-mono) by Paper.
 
 ## License
 

@@ -1,0 +1,26 @@
+@layer components {
+  .resizer {
+    position: relative;
+    height: var(--gap);
+    cursor: row-resize;
+    touch-action: none;
+  }
+
+  .resizer::before {
+    content: "";
+    position: absolute;
+    inset-block: calc((var(--gap) - var(--line-width)) / 2);
+    inset-inline: var(--resizer-inset);
+    background: transparent;
+    transition: background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .resizer:hover::before,
+  .resizer:focus-visible::before {
+    background: var(--line-strong);
+  }
+
+  .resizer:focus-visible {
+    outline: 0;
+  }
+}

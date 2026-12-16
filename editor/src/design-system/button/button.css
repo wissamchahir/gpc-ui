@@ -1,0 +1,72 @@
+@layer primitives {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap);
+    height: var(--control-height);
+    padding-inline: var(--inset-row);
+    border: 0;
+    background: transparent;
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, color, transform;
+    transition-duration: var(--hover-duration);
+    transition-timing-function: var(--ease-hover);
+  }
+
+  .button:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .button[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+    transform: none;
+  }
+
+  .button--primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .button--primary:hover:not([data-disabled]) {
+    background: var(--accent-hover);
+  }
+
+  .button--quiet {
+    color: var(--accent);
+  }
+
+  .button--quiet:hover:not([data-disabled]) {
+    background: var(--surface-raised);
+  }
+
+  .button--muted {
+    color: var(--text-label);
+  }
+
+  .button--muted:hover:not([data-disabled]) {
+    background: var(--surface-raised);
+    color: var(--text-strong);
+  }
+
+  .button--danger {
+    color: var(--danger);
+  }
+
+  .button--danger:hover:not([data-disabled]) {
+    background: var(--danger-tint);
+  }
+
+  .button--raised {
+    justify-content: center;
+    background: var(--surface-raised);
+    color: var(--text-strong);
+  }
+
+  .button--raised:hover:not([data-disabled]) {
+    background: var(--surface-raised-hover);
+  }
+}

@@ -1,0 +1,11 @@
+@layer primitives {
+  .heading {
+    color: var(--text-strong);
+    font-size: var(--text-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}

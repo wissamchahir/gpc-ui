@@ -1,0 +1,72 @@
+@layer primitives {
+  .scroll-area {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .scroll-area__viewport {
+    flex: 1;
+    min-width: 0;
+    overscroll-behavior: contain;
+  }
+
+  .scroll-area__viewport:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+
+  .scroll-area__scrollbar {
+    position: absolute;
+    display: flex;
+    padding: var(--scrollbar-inset);
+    opacity: var(--hidden-opacity);
+    touch-action: none;
+    user-select: none;
+    transition: opacity var(--scrollbar-fade-duration) var(--ease-hover);
+  }
+
+  .scroll-area__scrollbar[data-hovering],
+  .scroll-area__scrollbar[data-scrolling],
+  .scroll-area__scrollbar:active {
+    opacity: var(--shown-opacity);
+    transition-duration: var(--scrollbar-show-duration);
+  }
+
+  .scroll-area__scrollbar[data-orientation="vertical"] {
+    width: var(--scrollbar-size);
+  }
+
+  .scroll-area__scrollbar[data-orientation="horizontal"] {
+    height: var(--scrollbar-size);
+  }
+
+  .scroll-area__scrollbar[data-orientation="vertical"]:not([data-has-overflow-y]),
+  .scroll-area__scrollbar[data-orientation="horizontal"]:not([data-has-overflow-x]) {
+    display: none;
+  }
+
+  .scroll-area__thumb {
+    flex: none;
+    background: var(--scrollbar-thumb);
+    transition: background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .scroll-area__thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  .scroll-area__thumb:active {
+    background: var(--accent);
+  }
+
+  .scroll-area__thumb[data-orientation="vertical"] {
+    width: var(--full);
+    height: var(--scroll-area-thumb-height);
+  }
+
+  .scroll-area__thumb[data-orientation="horizontal"] {
+    width: var(--scroll-area-thumb-width);
+    height: var(--full);
+  }
+}

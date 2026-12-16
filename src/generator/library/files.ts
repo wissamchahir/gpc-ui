@@ -2,7 +2,7 @@ const GENERATOR_FOLDER = new URL("../", import.meta.url);
 const LIBRARY_EXTENSION = ".gpc";
 const texts = new Map<string, string>();
 
-export const useLibrary = (given: Readonly<Record<string, string>>) =>
+export const storeLibraryFiles = (given: Readonly<Record<string, string>>) =>
   Object.entries(given).forEach(([file, text]) => texts.set(file, text));
 
 export function readLibraryFile(file: string): string {

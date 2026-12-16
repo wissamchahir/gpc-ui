@@ -1,0 +1,16 @@
+@layer components {
+  .screen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: none;
+    border-block-end: var(--line-width) solid var(--panel-line);
+  }
+
+  .screen-grid__slot:nth-child(odd) {
+    border-inline-end: var(--line-width) solid var(--panel-line);
+  }
+
+  .screen-grid__slot:nth-child(-n + 2) {
+    border-block-end: var(--line-width) solid var(--panel-line);
+  }
+}

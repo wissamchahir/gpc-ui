@@ -1,1 +1,20 @@
+packages:
+  - editor
+allowBuilds:
+  esbuild: true
+  workerd: true
+minimumReleaseAgeExclude:
+  - "@babel/code-frame@7.29.20"
+  - "@babel/core@7.29.20"
+  - "@babel/generator@7.29.20"
+  - "@babel/helper-module-transforms@7.29.20"
+  - "@babel/helper-string-parser@7.29.20"
+  - "@babel/helper-validator-identifier@7.29.20"
+  - "@babel/helpers@7.29.20"
+  - "@babel/parser@7.29.20"
+  - "@babel/traverse@7.29.20"
+  - "@babel/types@7.29.20"
+  - "@cloudflare/workers-utils@0.65.0"
+  - miniflare@5.20261210.0
+  - wrangler@4.174.0
 saveExact: true

@@ -5,11 +5,15 @@
   "description": "Menu and screen components for the Cronus Zen's OLED display.",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    "./generator/*": "./src/generator/*",
+    "./simulator/*": "./src/simulator/*"
+  },
   "scripts": {
-    "test": "node --test \"test/scripts/**/*.test.ts\" \"test/gpc/**/*.test.ts\" \"test/simulator/**/*.test.ts\"",
+    "test": "node --test \"editor/test/**/*.test.ts\" \"test/scripts/**/*.test.ts\" \"test/gpc/**/*.test.ts\" \"test/simulator/**/*.test.ts\"",
     "test:slow": "node --test --test-concurrency=6 \"test/generator/**/*.test.ts\" \"test/optimizer/**/*.test.ts\"",
     "format": "oxfmt && node scripts/format-gpc.ts",
-    "check": "tsc --noEmit && oxlint --deny-warnings && rumdl check . && oxfmt --check && node scripts/format-gpc.ts --check && node scripts/check-comments.ts && knip --no-progress"
+    "check": "tsc --noEmit && tsc --noEmit -p editor && oxlint --deny-warnings && rumdl check . && oxfmt --check && node scripts/format-gpc.ts --check && node scripts/check-comments.ts && knip --no-progress"
   },
   "dependencies": {
     "zod": "4.6.7"
