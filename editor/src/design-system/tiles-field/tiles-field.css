@@ -1,0 +1,110 @@
+@layer primitives {
+  .tiles-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .tiles-field__grid {
+    display: grid;
+    gap: var(--gap-tiny);
+  }
+
+  .tiles-field__slot {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .tiles-field__add {
+    display: grid;
+    min-block-size: var(--tile-height);
+  }
+
+  .tiles-field__add > .add-button {
+    block-size: var(--full);
+    min-block-size: var(--tile-height);
+  }
+
+  .tiles-field__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--gap-hairline);
+    min-inline-size: 0;
+    min-block-size: var(--tile-height);
+    padding: var(--gap) var(--inset-control);
+    border: 0;
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    color: var(--text-strong);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      box-shadow var(--hover-duration) var(--ease-hover),
+      background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .tiles-field__tile:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+  }
+
+  .tiles-field__tile[data-pressed] {
+    background: var(--accent-tint);
+    box-shadow: inset 0 0 0 var(--line-width) var(--accent-outline);
+  }
+
+  .tiles-field__tile:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .tiles-field__tile:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-inset);
+  }
+
+  .tiles-field__label,
+  .tiles-field__source {
+    max-inline-size: var(--full);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tiles-field__label {
+    font-size: var(--text-small);
+    font-weight: var(--weight-strong);
+  }
+
+  .tiles-field__source {
+    color: var(--text-label);
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+  }
+
+  .tiles-field__label[data-empty],
+  .tiles-field__source[data-empty] {
+    color: var(--text-faint);
+  }
+
+  .tiles-field__remove {
+    position: absolute;
+    inset-block-start: var(--inset-tiny);
+    inset-inline-end: var(--line-width);
+    block-size: var(--box-button-size);
+  }
+
+  .tiles-field__slot:has(.tiles-field__remove) .tiles-field__tile {
+    padding-inline-end: calc(var(--box-button-size) + var(--gap-tiny));
+  }
+
+  .tiles-field__editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    margin-block-start: var(--gap);
+    padding-block-start: var(--gap-large);
+    border-block-start: var(--line-width) solid var(--line);
+  }
+}

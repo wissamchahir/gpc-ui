@@ -1,0 +1,56 @@
+@layer primitives {
+  .pixel-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .pixel-field__canvas {
+    inline-size: var(--full);
+    box-shadow: 0 0 0 var(--line-width) var(--line);
+    cursor: crosshair;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+
+  .pixel-field__tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--gap-tiny);
+  }
+
+  .pixel-field__tool {
+    block-size: var(--control-height);
+    padding-inline: var(--inset-control);
+    border: 0;
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    color: var(--text-label);
+    font-size: var(--text-small);
+    cursor: pointer;
+    transition:
+      color var(--hover-duration) var(--ease-hover),
+      box-shadow var(--hover-duration) var(--ease-hover),
+      background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .pixel-field__tool:hover:not([data-disabled]) {
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+    color: var(--text-strong);
+  }
+
+  .pixel-field__tool:active:not([data-disabled]) {
+    transform: scale(var(--press-scale));
+  }
+
+  .pixel-field__tool[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
+  .pixel-field__tool:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-inset);
+  }
+}

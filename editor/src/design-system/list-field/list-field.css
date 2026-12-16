@@ -1,0 +1,33 @@
+@layer primitives {
+  .list-field,
+  .list-field__entries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-tiny);
+  }
+
+  .list-field__number {
+    min-inline-size: var(--list-number-width);
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+  }
+
+  .list-field__remove {
+    opacity: var(--hidden-opacity);
+  }
+
+  .list-field__entry:hover .list-field__remove,
+  .list-field__entry:focus-within .list-field__remove {
+    opacity: var(--shown-opacity);
+  }
+
+  .list-field__remove[data-disabled] {
+    visibility: hidden;
+  }
+
+  @media (hover: none) {
+    .list-field__remove {
+      opacity: var(--shown-opacity);
+    }
+  }
+}

@@ -1,0 +1,17 @@
+@layer primitives {
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    min-block-size: var(--control-height);
+  }
+
+  .switch-row:hover .info__trigger {
+    opacity: var(--shown-opacity);
+  }
+
+  .switch-row__label {
+    cursor: pointer;
+  }
+}

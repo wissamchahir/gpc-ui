@@ -1,0 +1,30 @@
+@layer primitives {
+  .range-field {
+    align-items: start;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .range-field > .row__head {
+    block-size: var(--control-height);
+  }
+
+  .range-field__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-tiny) var(--gap);
+  }
+
+  .range-field__part {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .range-field__error {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}

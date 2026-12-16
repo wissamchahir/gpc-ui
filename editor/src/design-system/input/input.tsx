@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { joinClassNames } from "../class-names.ts";
 import "./input.css";
 
-type Appearance = "boxed" | "bare" | "code";
+type Appearance = "bare" | "name";
 
 type InputProperties = Omit<ComponentProps<typeof BaseInput>, "className"> & {
   appearance: Appearance;

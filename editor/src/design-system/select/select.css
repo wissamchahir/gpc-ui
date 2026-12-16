@@ -2,17 +2,22 @@
   .select {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: var(--gap-tiny);
+    inline-size: var(--full);
+    min-inline-size: 0;
     block-size: var(--control-height);
-    padding-inline: var(--inset-control);
+    padding-inline: var(--inset-control) var(--gap-tiny);
     border: 0;
     background: var(--surface-field);
     box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    color: var(--text-strong);
+    text-align: start;
     cursor: pointer;
     transition: box-shadow var(--hover-duration) var(--ease-hover);
   }
 
-  .select:hover {
+  .select:hover,
+  .select[data-popup-open] {
     box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
   }
 
@@ -26,7 +31,50 @@
     cursor: default;
   }
 
+  .select__value {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .select__value[data-placeholder] {
     color: var(--text-faint);
+  }
+
+  .select__icon {
+    display: grid;
+    flex: none;
+    color: var(--text-faint);
+  }
+
+  .select__popup {
+    min-inline-size: var(--anchor-width);
+    max-inline-size: max(var(--anchor-width), var(--select-popup-width));
+  }
+
+  .select__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto var(--glyph-size);
+    align-items: center;
+    gap: var(--gap);
+  }
+
+  .select__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .select__detail {
+    color: var(--text-faint);
+    font-size: var(--text-small);
+  }
+
+  .select__check {
+    grid-column: 3;
+    display: grid;
+    color: var(--accent);
   }
 }

@@ -1,0 +1,44 @@
+@layer primitives {
+  .steps-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .steps-field__list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .steps-field__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-tiny);
+    padding-block: var(--gap-tiny) var(--gap);
+  }
+
+  .steps-field__page + .steps-field__page {
+    padding-block-start: var(--gap);
+    border-block-start: var(--line-width) solid var(--line);
+  }
+
+  .steps-field__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    block-size: var(--box-button-size);
+  }
+
+  .steps-field__step {
+    color: var(--text-label);
+    font-size: var(--text-small);
+  }
+
+  .steps-field__remove {
+    margin-inline-end: calc(var(--gap-tiny) * -1);
+  }
+
+  .steps-field__remove[data-disabled] {
+    visibility: hidden;
+  }
+}

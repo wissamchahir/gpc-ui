@@ -1,0 +1,6 @@
+@layer primitives {
+  .glyph {
+    inline-size: var(--glyph-size);
+    block-size: var(--glyph-size);
+  }
+}

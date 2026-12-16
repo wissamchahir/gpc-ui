@@ -1,0 +1,52 @@
+@layer primitives {
+  .position-field {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-large);
+  }
+
+  .position-field__grid {
+    display: grid;
+    grid-template-columns: repeat(3, var(--position-cell));
+    grid-template-rows: repeat(3, var(--position-cell));
+    padding: var(--inset-tiny);
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+  }
+
+  .position-field__cell {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .position-field__cell:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-inset);
+  }
+
+  .position-field__dot {
+    inline-size: var(--position-dot);
+    block-size: var(--position-dot);
+    background: var(--text-faint);
+    transition:
+      background-color var(--hover-duration) var(--ease-hover),
+      transform var(--hover-duration) var(--ease-out);
+  }
+
+  .position-field__cell:hover .position-field__dot {
+    background: var(--text-strong);
+  }
+
+  .position-field__cell[data-checked] .position-field__dot {
+    background: var(--accent);
+    transform: scale(var(--position-dot-active-scale));
+  }
+
+  .position-field__name {
+    color: var(--text-strong);
+    font-size: var(--text-small);
+  }
+}

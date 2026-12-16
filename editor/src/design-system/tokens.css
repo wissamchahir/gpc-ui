@@ -97,6 +97,7 @@
   --field-height: var(--size-44);
   --cell-height: var(--size-64);
   --label-width: var(--size-104);
+  --row-label-width: var(--size-96);
   --components-width: var(--size-272);
   --settings-width: var(--size-360);
   --popup-width: var(--size-180);
@@ -105,7 +106,6 @@
   --slider-width: var(--size-60);
   --switch-width: var(--size-40);
   --switch-height: var(--size-22);
-  --switch-thumb: var(--size-18);
   --slider-thumb: var(--size-16);
   --track-height: var(--size-4);
   --divider-height: var(--size-16);
@@ -117,6 +117,22 @@
   --screen-reserve: var(--size-150);
   --screen-ratio: var(--ratio-2);
   --textarea-height: var(--size-72);
+  --glyph-size: var(--size-16);
+  --info-trigger-size: var(--size-20);
+  --info-icon-size: var(--size-14);
+  --info-width: var(--size-240);
+  --box-button-size: var(--size-28);
+  --select-popup-width: var(--size-280);
+  --checkbox-size: var(--size-16);
+  --checkbox-glyph-size: var(--size-12);
+  --position-cell: var(--size-20);
+  --position-dot: var(--size-4);
+  --position-dot-active-scale: var(--scale-200);
+  --table-action-size: var(--size-24);
+  --table-variable-inset: var(--size-22);
+  --tile-height: var(--size-52);
+  --list-number-width: var(--character-2);
+  --unit-symbol-width: var(--character-4);
   --line-number-width: var(--character-5);
   --line-number-gap: var(--character-2);
   --guide-start: var(--space-20);
@@ -139,6 +155,7 @@
   --shown-opacity: var(--opacity-100);
   --problems-height: var(--percent-35);
   --meta-width: var(--percent-45);
+  --half: var(--percent-50);
   --full: var(--percent-100);
   --stack-behind: var(--stack-minus-1);
   --stack-raised: var(--stack-1);

@@ -1,0 +1,101 @@
+@layer primitives {
+  .box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    block-size: var(--control-height);
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    transition: box-shadow var(--hover-duration) var(--ease-hover);
+  }
+
+  .box:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+  }
+
+  .box:focus-within {
+    box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
+  }
+
+  .box[data-invalid],
+  [data-invalid] > .box {
+    box-shadow: inset 0 0 0 var(--line-width) var(--danger);
+  }
+
+  .box__input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: var(--full);
+    padding-inline: var(--inset-control);
+    border: 0;
+    background: transparent;
+    color: var(--text-strong);
+    outline: 0;
+  }
+
+  .box__input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .box__input--mono {
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+  }
+
+  .box__input--mono::placeholder {
+    font-family: var(--font-interface);
+    font-size: var(--text-body);
+  }
+
+  .box__affix {
+    flex: none;
+    padding-inline-end: var(--inset-control);
+    color: var(--text-faint);
+    font-size: var(--text-small);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .box__affix--start {
+    padding-inline: var(--inset-control) 0;
+  }
+
+  .box__affix--start + .box__input {
+    padding-inline-start: var(--gap);
+  }
+
+  .box__icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--box-button-size);
+    block-size: calc(var(--full) - var(--line-width) * 2);
+    margin-inline-end: var(--line-width);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-faint);
+    cursor: pointer;
+    transition: color var(--hover-duration) var(--ease-hover);
+  }
+
+  .box__icon-button:hover {
+    color: var(--text-strong);
+  }
+
+  .box__icon-button:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+
+  .box__icon-button[data-disabled] {
+    color: var(--text-faint);
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    .box__input {
+      font-size: var(--text-touch);
+    }
+  }
+}

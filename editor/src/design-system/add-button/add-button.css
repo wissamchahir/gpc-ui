@@ -1,0 +1,40 @@
+@layer primitives {
+  .add-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-tiny);
+    inline-size: var(--full);
+    block-size: var(--control-height);
+    padding-inline: var(--inset-control);
+    border: 0;
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    color: var(--text-label);
+    cursor: pointer;
+    transition:
+      color var(--hover-duration) var(--ease-hover),
+      box-shadow var(--hover-duration) var(--ease-hover),
+      background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .add-button:hover:not([data-disabled]) {
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+    color: var(--text-strong);
+  }
+
+  .add-button:active:not([data-disabled]) {
+    transform: scale(var(--press-scale));
+  }
+
+  .add-button:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
+  }
+
+  .add-button[data-disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+}

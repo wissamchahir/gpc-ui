@@ -1,6 +1,7 @@
 @layer primitives {
   .switch {
     display: inline-flex;
+    flex: none;
     inline-size: var(--switch-width);
     block-size: var(--switch-height);
     padding: var(--inset-tiny);
@@ -22,20 +23,27 @@
     background: var(--accent-hover);
   }
 
+  .switch:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-offset);
+  }
+
   .switch[data-disabled] {
     opacity: var(--disabled-opacity);
     cursor: default;
   }
 
   .switch__thumb {
-    inline-size: var(--switch-thumb);
-    block-size: var(--switch-thumb);
-    background: var(--solid);
-    transition: transform var(--hover-duration) var(--ease-out);
+    aspect-ratio: 1;
+    block-size: var(--full);
+    background: var(--text-faint);
+    transition:
+      translate var(--hover-duration) var(--ease-hover),
+      background-color var(--hover-duration) var(--ease-hover);
   }
 
   .switch__thumb[data-checked] {
-    background: var(--accent-ink);
-    transform: translateX(var(--switch-thumb));
+    background: var(--text-strong);
+    translate: calc(var(--switch-width) - var(--switch-height)) 0;
   }
 }

@@ -1,0 +1,59 @@
+@layer primitives {
+  .checklist-field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .checklist-field__option {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    min-block-size: var(--control-height);
+    color: var(--text-strong);
+    cursor: pointer;
+  }
+
+  .checklist-field__box {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--checkbox-size);
+    block-size: var(--checkbox-size);
+    padding: 0;
+    border: 0;
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+    color: var(--accent-ink);
+    cursor: pointer;
+    transition:
+      background-color var(--hover-duration) var(--ease-hover),
+      box-shadow var(--hover-duration) var(--ease-hover);
+  }
+
+  .checklist-field__box[data-checked] {
+    background: var(--accent);
+    box-shadow: none;
+  }
+
+  .checklist-field__box:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-offset);
+  }
+
+  .checklist-field__check {
+    display: grid;
+  }
+
+  .checklist-field__tick {
+    inline-size: var(--checkbox-glyph-size);
+    block-size: var(--checkbox-glyph-size);
+  }
+
+  .checklist-field__empty {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--control-height);
+    color: var(--text-faint);
+    font-size: var(--text-small);
+  }
+}

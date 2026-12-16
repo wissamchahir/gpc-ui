@@ -1,0 +1,37 @@
+@layer primitives {
+  .unit-field__popup {
+    inline-size: var(--anchor-width);
+    min-inline-size: 0;
+  }
+
+  .unit-field__item {
+    display: grid;
+    grid-template-columns: var(--unit-symbol-width) 1fr var(--glyph-size);
+    align-items: center;
+    gap: var(--gap);
+  }
+
+  .unit-field__symbol {
+    color: var(--text-strong);
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+  }
+
+  .unit-field__name {
+    color: var(--text-label);
+  }
+
+  .unit-field__item[data-highlighted] .unit-field__name {
+    color: var(--text-strong);
+  }
+
+  .unit-field__check {
+    display: grid;
+    visibility: hidden;
+    color: var(--accent);
+  }
+
+  .unit-field__item[data-chosen] .unit-field__check {
+    visibility: visible;
+  }
+}

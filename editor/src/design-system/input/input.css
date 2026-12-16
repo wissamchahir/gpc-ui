@@ -8,41 +8,26 @@
     color: var(--text-faint);
   }
 
-  .input--boxed,
-  .input--code {
+  .input--name {
+    inline-size: calc(var(--full) + var(--gap) * 2);
     block-size: var(--control-height);
-    padding-inline: var(--inset-control);
-    background: var(--surface-field);
-    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    margin-inline: calc(var(--gap) * -1);
+    padding-inline: var(--gap);
+    background: transparent;
+    font-size: var(--text-name);
+    font-weight: var(--weight-heading);
+    letter-spacing: var(--tracking-name);
+    box-shadow: inset 0 0 0 var(--line-width) transparent;
     transition: box-shadow var(--hover-duration) var(--ease-hover);
   }
 
-  .input--boxed:hover,
-  .input--code:hover {
-    box-shadow: inset 0 0 0 var(--line-width) var(--line-strong);
+  .input--name:hover {
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
   }
 
-  .input--boxed:focus-visible,
-  .input--code:focus-visible {
+  .input--name:focus-visible {
     outline: 0;
     box-shadow: inset 0 0 0 var(--focus-width) var(--accent);
-  }
-
-  .input--boxed[data-invalid],
-  .input--code[data-invalid] {
-    box-shadow: inset 0 0 0 var(--focus-width) var(--danger);
-  }
-
-  .input--code {
-    block-size: auto;
-    min-block-size: var(--textarea-height);
-    padding-block: var(--gap);
-    font-family: var(--font-number);
-    font-size: var(--text-number);
-    line-height: var(--leading-body);
-    white-space: pre;
-    overflow-wrap: normal;
-    resize: vertical;
   }
 
   .input:disabled {

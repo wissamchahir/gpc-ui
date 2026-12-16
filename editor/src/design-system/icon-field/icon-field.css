@@ -1,0 +1,71 @@
+@layer primitives {
+  .icon-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .icon-field__grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--gap-hairline);
+  }
+
+  .icon-field__option {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 0;
+    background: var(--surface-field);
+    box-shadow: inset 0 0 0 var(--line-width) var(--line);
+    color: var(--text-label);
+    font-size: var(--text-small);
+    cursor: pointer;
+    transition:
+      background-color var(--hover-duration) var(--ease-hover),
+      color var(--hover-duration) var(--ease-hover);
+  }
+
+  .icon-field__option:hover {
+    background: var(--surface-raised);
+    color: var(--text-strong);
+  }
+
+  .icon-field__option:active {
+    transform: scale(var(--press-scale));
+  }
+
+  .icon-field__option[data-checked] {
+    background: var(--accent-tint);
+    box-shadow: inset 0 0 0 var(--line-width) var(--accent-outline);
+    color: var(--accent);
+  }
+
+  .icon-field__option:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-inset);
+  }
+
+  .icon-field__word {
+    color: var(--text-faint);
+    font-size: var(--text-tag);
+  }
+
+  .icon-field__option[data-checked] .icon-field__word {
+    color: inherit;
+  }
+
+  .icon-field__bitmap {
+    inline-size: var(--glyph-size);
+    block-size: var(--glyph-size);
+    fill: currentColor;
+  }
+
+  .icon-field__bitmap--line {
+    fill: none;
+  }
+
+  .icon-field .pixel-field__canvas {
+    inline-size: var(--half);
+  }
+}
