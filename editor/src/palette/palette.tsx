@@ -2,7 +2,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { useRef, type RefObject } from "react";
 import { joinClassNames } from "../design-system/class-names.ts";
-import { Button } from "../design-system/button/button.tsx";
+import { IconButton } from "../design-system/icon-button/icon-button.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
 import { readSelectedPath } from "../document/editor.ts";
 import type { Editor } from "../document/use-editor.ts";
@@ -75,7 +75,13 @@ export function Palette({
                 autoComplete="off"
                 data-1p-ignore=""
               />
-              <Dialog.Close render={<Button tone="quiet" />}>Close</Dialog.Close>
+              <IconButton
+                shape="edge"
+                side="bottom"
+                icon="cross"
+                label="Close"
+                onClick={() => changeOpen(false)}
+              />
             </div>
             <ScrollArea direction="vertical" className="palette__body">
               <Autocomplete.Empty>

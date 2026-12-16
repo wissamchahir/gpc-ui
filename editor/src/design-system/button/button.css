@@ -16,6 +16,14 @@
     transition-timing-function: var(--ease-hover);
   }
 
+  .button--edge {
+    align-self: stretch;
+    block-size: auto;
+    margin-inline-end: calc(-1 * var(--inset-end));
+    border-inline-start: var(--line-width) solid var(--panel-line);
+    background-clip: padding-box;
+  }
+
   .button:active {
     transform: scale(var(--press-scale));
   }

@@ -21,11 +21,13 @@
   .icon-button--edge {
     align-self: stretch;
     inline-size: var(--head-height);
+    margin-inline-end: calc(-1 * var(--inset-end));
     border-inline-start: var(--line-width) solid var(--panel-line);
+    background-clip: padding-box;
   }
 
   .icon-button:hover {
-    background: var(--surface-raised);
+    background-color: var(--surface-raised);
     color: var(--text-strong);
   }
 
@@ -35,7 +37,7 @@
   }
 
   .icon-button[data-pressed] {
-    background: var(--accent-tint);
+    background-color: var(--accent-tint);
     color: var(--accent);
   }
 
@@ -56,7 +58,7 @@
 
   .icon-button[data-disabled]:hover,
   .icon-button[aria-disabled="true"]:hover {
-    background: transparent;
+    background-color: transparent;
     color: var(--text-label);
   }
 }

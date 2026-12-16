@@ -1,6 +1,6 @@
 @layer components {
   .components .panel__head {
-    padding-inline: var(--gap) var(--inset-small);
+    padding-inline-start: var(--gap);
   }
 
   .components__menu {

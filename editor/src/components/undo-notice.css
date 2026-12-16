@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--gap);
-    padding-block: var(--inset-end);
+    block-size: var(--head-height);
     padding-inline: var(--inset) var(--inset-end);
     border-block-start: var(--line-width) solid var(--panel-line);
     animation: undo-notice-rise var(--enter-duration) var(--ease-out);

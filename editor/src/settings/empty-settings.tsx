@@ -9,7 +9,7 @@ export function EmptySettings({ className, onAdd }: { className: string; onAdd: 
       <PanelHead title="Settings" />
       <div className="settings__empty panel__fill">
         <p className="settings__hint">Pick a component on the left, or add one.</p>
-        <Button tone="quiet" onClick={onAdd}>
+        <Button tone="quiet" shape="inline" onClick={onAdd}>
           Add a component
         </Button>
       </div>

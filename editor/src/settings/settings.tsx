@@ -65,7 +65,7 @@ export function Settings({
     <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
       <PanelHead title={spec.label}>
         {canRemove(path) && (
-          <Button tone="danger" onClick={() => removals.remove(path)}>
+          <Button tone="danger" shape="edge" onClick={() => removals.remove(path)}>
             Delete
           </Button>
         )}

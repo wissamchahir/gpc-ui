@@ -8,7 +8,7 @@ export function UndoNotice({ removals, className }: { removals: Removals; classN
       {removals.removal !== null && (
         <div className="undo-notice" key={removals.removal.timestamp}>
           <span className="undo-notice__text">Deleted {removals.removal.name}</span>
-          <Button tone="quiet" onClick={removals.restore}>
+          <Button tone="quiet" shape="edge" onClick={removals.restore}>
             Undo
           </Button>
         </div>

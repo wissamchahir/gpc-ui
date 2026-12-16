@@ -1,8 +1,4 @@
 @layer components {
-  .script .panel__head {
-    padding-inline-end: 0;
-  }
-
   .script__meter {
     margin-inline-start: auto;
   }
