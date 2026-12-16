@@ -6,7 +6,7 @@ import { Slider } from "../design-system/slider/slider.tsx";
 import { Switch } from "../design-system/switch/switch.tsx";
 import { ToggleGroup } from "../design-system/toggle-group/toggle-group.tsx";
 import { isJsonList, type Json } from "../document/json.ts";
-import { chooseControl, readShownValue } from "./control.ts";
+import { chooseControl, readShownValue, readStoredSwitch } from "./control.ts";
 import { DEFAULT_PLACEHOLDER } from "./default-placeholder.ts";
 import { formatKeyLabel } from "./label.ts";
 import { ListField } from "./list-field.tsx";
@@ -36,7 +36,10 @@ export function OptionField({ optionKey, property, node, onChange }: OptionField
     case "switch":
       return (
         <Field label={label} layout="inline" labelTarget="control" error={null}>
-          <Switch isChecked={value === true} onChange={onChange} />
+          <Switch
+            isChecked={value === true}
+            onChange={(isChecked) => onChange(readStoredSwitch(optionKey, property, isChecked))}
+          />
         </Field>
       );
     case "toggles":

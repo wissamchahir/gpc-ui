@@ -105,3 +105,11 @@ export function readShownValue(
   if (property.defaultValue !== undefined) return property.defaultValue;
   return property.kind === "boolean" ? false : undefined;
 }
+
+export function readStoredSwitch(
+  key: string,
+  property: Property,
+  isChecked: boolean,
+): boolean | undefined {
+  return isChecked === readShownValue(key, property, undefined) ? undefined : isChecked;
+}

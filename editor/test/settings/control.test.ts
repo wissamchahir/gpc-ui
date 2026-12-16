@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Property } from "../../src/catalog/property.ts";
-import { chooseControl } from "../../src/settings/control.ts";
+import { chooseControl, readStoredSwitch } from "../../src/settings/control.ts";
 
 const NUMBER = {
   kind: "number",
@@ -47,4 +47,23 @@ test("the open option offers the trigger buttons", () => {
     control.kind === "toggles" ? control.options.map((option) => option.value) : [],
     ["L2", "R2", "L1", "R1"],
   );
+});
+
+const createSwitch = (defaultValue: boolean | undefined) =>
+  ({ kind: "boolean", defaultValue }) satisfies Property;
+
+test("a switch turned off without a default clears its value", () => {
+  assert.equal(readStoredSwitch("grid", createSwitch(undefined), false), undefined);
+});
+
+test("a switch turned on without a default stores true", () => {
+  assert.equal(readStoredSwitch("grid", createSwitch(undefined), true), true);
+});
+
+test("a switch turned off with a true default stores false", () => {
+  assert.equal(readStoredSwitch("scrollbar", createSwitch(true), false), false);
+});
+
+test("a switch turned on with a true default clears its value", () => {
+  assert.equal(readStoredSwitch("scrollbar", createSwitch(true), true), undefined);
 });
