@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formatQuotedList } from "../../words/quoted-list.ts";
+import { FLIP_REMOVED_REASON } from "./flip-removed-reason.ts";
 import { markBranch, markUnion } from "./union-message.ts";
 import { actionSchema } from "../../action/schema.ts";
 import { choiceSchema } from "../../choice/schema.ts";
@@ -24,7 +25,6 @@ import { tabsSchema } from "../../tabs/schema.ts";
 import { textSchema } from "../../text/schema.ts";
 
 const NOT_AN_OBJECT_MESSAGE = "each item must be an object";
-export const FLIP_REMOVED_REASON = "because GPC UI no longer turns the screen upside down";
 const FLIP_ROW_MESSAGE = `the { "flip": ... } row was removed, ${FLIP_REMOVED_REASON}; delete this row`;
 const NO_KIND_MESSAGE = `each item needs one of ${formatQuotedList([
   "menu",
@@ -46,7 +46,7 @@ const NO_KIND_MESSAGE = `each item needs one of ${formatQuotedList([
   "action",
 ])}`;
 
-const ITEM_SCHEMAS = {
+const buildItemSchemas = () => ({
   table: tableSchema,
   dashboard: dashboardSchema,
   steps: stepsSchema,
@@ -68,20 +68,29 @@ const ITEM_SCHEMAS = {
   choice: choiceSchema,
   multiple: severalSchema,
   action: actionSchema,
-};
+});
 
-const ITEM_KINDS = Object.keys(ITEM_SCHEMAS);
-
-const describeItemIssue = (input: unknown): string => {
+const describeItemIssue = (input: unknown, itemKinds: readonly string[]): string => {
   if (typeof input !== "object" || input === null || Array.isArray(input))
     return markUnion(NOT_AN_OBJECT_MESSAGE);
-  const kindIndex = ITEM_KINDS.findIndex((kind) => kind in input);
+  const kindIndex = itemKinds.findIndex((kind) => kind in input);
   if (kindIndex >= 0) return markBranch(kindIndex);
   return markUnion("flip" in input ? FLIP_ROW_MESSAGE : NO_KIND_MESSAGE);
 };
 
-export const itemSchema = z.union(Object.values(ITEM_SCHEMAS), {
-  error: (issue) => describeItemIssue(issue.input),
-});
+const buildItemUnion = () => {
+  const itemSchemas = buildItemSchemas();
+  const itemKinds = Object.keys(itemSchemas);
+  return z.union(Object.values(itemSchemas), {
+    error: (issue) => describeItemIssue(issue.input, itemKinds),
+  });
+};
 
-export type Item = z.infer<typeof itemSchema>;
+let cachedItemSchema: ReturnType<typeof buildItemUnion> | undefined;
+
+export const getItemSchema = () => {
+  cachedItemSchema ??= buildItemUnion();
+  return cachedItemSchema;
+};
+
+export type Item = z.infer<ReturnType<typeof getItemSchema>>;

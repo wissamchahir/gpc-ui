@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { pageSchema } from "../page.ts";
-import { itemSchema } from "../items.ts";
+import { getItemSchema } from "../items.ts";
 import { markOwner } from "../owner-problem.ts";
 import { screenOptionsShape } from "./options.ts";
 import { rejectKeysWhen } from "../reject/keys.ts";
@@ -31,8 +31,8 @@ export const menuScreenSchema = buildStrictObject(
   NEEDS_ITEMS_MESSAGE,
 )
   .extend({
-    get items(): z.ZodOptional<z.ZodArray<typeof itemSchema>> {
-      return z.array(itemSchema, { error: markOwner(NEEDS_ITEMS_MESSAGE) }).optional();
+    get items(): z.ZodOptional<z.ZodArray<ReturnType<typeof getItemSchema>>> {
+      return z.array(getItemSchema(), { error: markOwner(NEEDS_ITEMS_MESSAGE) }).optional();
     },
     get pages(): z.ZodOptional<z.ZodArray<typeof pageSchema>> {
       return z.array(pageSchema, { error: markOwner(NEEDS_ITEMS_MESSAGE) }).optional();

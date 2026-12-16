@@ -1,4 +1,3 @@
-import { menuFileSchema } from "gpc-ui/generator/menu/schema/file.ts";
 import { actionSchema } from "gpc-ui/generator/action/schema.ts";
 import { choiceSchema } from "gpc-ui/generator/choice/schema.ts";
 import { dashboardSchema } from "gpc-ui/generator/dashboard/schema.ts";
@@ -7,6 +6,7 @@ import { graphSchema } from "gpc-ui/generator/graph/schema.ts";
 import { headerSchema } from "gpc-ui/generator/heading/schema.ts";
 import { infoSchema } from "gpc-ui/generator/info/schema.ts";
 import { menuSchema } from "gpc-ui/generator/list/schema.ts";
+import { menuFileSchema } from "gpc-ui/generator/menu/schema/file.ts";
 import { pageSchema } from "gpc-ui/generator/menu/schema/page.ts";
 import { menuScreenSchema } from "gpc-ui/generator/menu/schema/screen/menu.ts";
 import { numberSchema } from "gpc-ui/generator/number/schema.ts";

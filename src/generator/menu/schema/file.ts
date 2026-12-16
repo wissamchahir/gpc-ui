@@ -27,7 +27,7 @@ import { toastSchema } from "../../toast/schema.ts";
 import { welcomeSchema } from "../../welcome/schema.ts";
 import { wordsSchema } from "./words.ts";
 import { requireWholeNumber } from "./require/whole-number.ts";
-import { FLIP_REMOVED_REASON } from "./items.ts";
+import { FLIP_REMOVED_REASON } from "./flip-removed-reason.ts";
 
 const SPINNER_CORNERS = ["bottom-right", "bottom-left", "top-right", "top-left", "center"] as const;
 const BAR_PLACES = ["bottom", "top", "center"] as const;

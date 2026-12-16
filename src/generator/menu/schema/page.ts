@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { itemSchema } from "./items.ts";
+import { getItemSchema } from "./items.ts";
 import { MENU_ITEMS_MESSAGE } from "./no-items.ts";
 import { markOwner } from "./owner-problem.ts";
 import { rejectButtons } from "./reject/buttons.ts";
@@ -15,8 +15,8 @@ export const pageSchema = buildStrictObject(
   },
   PAGE_MESSAGE,
 ).extend({
-  get items(): z.ZodArray<typeof itemSchema> {
-    return z.array(itemSchema, { error: markOwner(MENU_ITEMS_MESSAGE) });
+  get items(): z.ZodArray<ReturnType<typeof getItemSchema>> {
+    return z.array(getItemSchema(), { error: markOwner(MENU_ITEMS_MESSAGE) });
   },
 });
 
