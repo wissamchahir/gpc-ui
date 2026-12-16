@@ -16,6 +16,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [stm32-ssd1306](https://github.com/afiskon/stm32-ssd1306) by Aleksander Alekseev.
 - [Inter](https://github.com/rsms/inter) by Rasmus Andersson.
 - [Paper Mono](https://github.com/paper-design/paper-mono) by Paper.
+- [Material Symbols](https://github.com/google/material-design-icons) by Google.
 
 ## License
 

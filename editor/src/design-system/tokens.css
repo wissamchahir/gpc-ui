@@ -88,6 +88,7 @@
   --focus-width: var(--size-2);
   --focus-offset: var(--space-2);
   --focus-inset: calc(var(--space-2) * -1);
+  --icon-size: var(--size-20);
   --control-height: var(--size-32);
   --toggle-height: var(--size-26);
   --row-height: var(--size-32);

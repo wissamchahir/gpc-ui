@@ -36,6 +36,7 @@ Components read only tokens.
 | Context menu    | Lists actions on right click.             | `context-menu/context-menu.tsx`       |
 | Field           | Labels a control and shows its error.     | `field/field.tsx`                     |
 | Heading         | Names a view in large type.               | `heading/heading.tsx`                 |
+| Icon            | Draws a symbol.                           | `icon/icon.tsx`                       |
 | Input           | Takes text.                               | `input/input.tsx`                     |
 | Meter           | Shows how full something is.              | `meter/meter.tsx`                     |
 | Number field    | Takes a number.                           | `number-field/number-field.tsx`       |
