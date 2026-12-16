@@ -1,0 +1,7 @@
+@layer components {
+  .button-map-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+}

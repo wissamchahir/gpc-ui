@@ -1,0 +1,10 @@
+@layer components {
+  .inspector {
+    padding-block-end: var(--inset-large);
+  }
+
+  .inspector__empty {
+    padding: var(--inset);
+    color: var(--text-label);
+  }
+}

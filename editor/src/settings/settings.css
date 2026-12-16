@@ -20,13 +20,13 @@
   .settings__identity {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-section);
-    padding-block: var(--inset-fields) var(--inset-large);
+    gap: var(--gap);
+    padding-block: var(--inset-row) var(--gap-tiny);
     padding-inline: var(--inset);
   }
 
-  .settings__options {
-    padding-block-end: var(--inset-row);
+  .settings__identity + .inspector > .section:first-child {
+    border-block-start: 0;
   }
 
   @keyframes settings-settle {

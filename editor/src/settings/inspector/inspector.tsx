@@ -1,0 +1,120 @@
+import { useState } from "react";
+import type { Kind } from "../../catalog/kinds.ts";
+import { IsLabelHidden } from "../../design-system/row/is-label-hidden.ts";
+import { Section } from "../../design-system/section/section.tsx";
+import type { OptionFocus } from "../../app/option-focus.ts";
+import type { JsonObject } from "../../document/json.ts";
+import type { Path } from "../../document/path.ts";
+import type { Editor } from "../../document/use-editor.ts";
+import { isFieldShown } from "../spec/is-field-shown.ts";
+import { listFieldKeys } from "../spec/list-field-keys.ts";
+import type { KindSpec } from "../spec/kind-spec.ts";
+import { readValues } from "../translation/read-values.ts";
+import { FieldFlash } from "./field-flash.tsx";
+import { isAnySet } from "./is-set.ts";
+import { RenderField } from "./render-field.tsx";
+import { SharedSections } from "./shared-sections.tsx";
+import { useChanges } from "./use-changes.ts";
+import "./inspector.css";
+
+const NO_SETTINGS_TEXT = "This has no settings of its own.";
+const SHARED_ONLY_TEXT = "Only the shared options below apply.";
+const COMMON_KEY = "when";
+
+type InspectorProperties = {
+  editor: Editor;
+  path: Path;
+  kind: Kind;
+  spec: KindSpec;
+  node: JsonObject;
+  focusedOption: OptionFocus | null;
+};
+
+export function Inspector({ editor, path, kind, spec, node, focusedOption }: InspectorProperties) {
+  const values = readValues(kind.key, node);
+  const { change, clear, reference } = useChanges(editor, path, kind, node);
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const [handledFocus, setHandledFocus] = useState<number | null>(null);
+  const open = (title: string) => setOpened((previous) => new Set(previous).add(title));
+  const close = (title: string) =>
+    setOpened((previous) => new Set([...previous].filter((entry) => entry !== title)));
+  const fields = spec.sections.flatMap((section) => section.fields);
+  const hasShared = kind.properties.has(COMMON_KEY);
+  const focusedTitle = spec.sections.find((section) =>
+    section.fields.some((field) => listFieldKeys(field).includes(focusedOption?.key ?? "")),
+  )?.title;
+
+  if (
+    focusedOption !== null &&
+    focusedTitle !== undefined &&
+    handledFocus !== focusedOption.timestamp
+  ) {
+    setHandledFocus(focusedOption.timestamp);
+    open(focusedTitle);
+  }
+
+  return (
+    <div className="inspector">
+      {spec.sections.map((section) => {
+        const shown = section.fields.filter((field) => isFieldShown(field, fields, values));
+        if (shown.length === 0) return null;
+        const keys = section.fields.flatMap(listFieldKeys);
+        const content = (
+          <IsLabelHidden.Provider value={shown.length === 1 && shown[0]?.label === section.title}>
+            {shown.map((field) => (
+              <FieldFlash
+                key={field.key}
+                isFocused={focusedOption?.isFlashing === true && focusedOption.key === field.key}
+              >
+                <RenderField
+                  kindKey={kind.key}
+                  field={field}
+                  file={editor.file}
+                  values={values}
+                  onChange={change}
+                  onReference={reference}
+                />
+              </FieldFlash>
+            ))}
+          </IsLabelHidden.Provider>
+        );
+        if (!section.isOptional)
+          return (
+            <Section key={section.title} title={section.title} isOptional={false}>
+              {content}
+            </Section>
+          );
+        return (
+          <Section
+            key={section.title}
+            title={section.title}
+            isOptional
+            isOpen={opened.has(section.title) || isAnySet(node, keys)}
+            onOpen={() => open(section.title)}
+            onClear={() => {
+              close(section.title);
+              clear(keys);
+            }}
+          >
+            {content}
+          </Section>
+        );
+      })}
+      {hasShared && (
+        <SharedSections
+          file={editor.file}
+          node={node}
+          values={values}
+          opened={opened}
+          onOpen={open}
+          onClose={close}
+          onChange={change}
+          onClear={clear}
+        />
+      )}
+      {spec.sections.length === 0 && (
+        <p className="inspector__empty">{hasShared ? SHARED_ONLY_TEXT : NO_SETTINGS_TEXT}</p>
+      )}
+    </div>
+  );
+}

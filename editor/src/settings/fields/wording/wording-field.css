@@ -1,0 +1,81 @@
+@layer components {
+  .wording-field {
+    display: flex;
+    flex-direction: column;
+    border-block: var(--line-width) solid var(--line);
+  }
+
+  .wording-field__group + .wording-field__group {
+    border-block-start: var(--line-width) solid var(--line);
+  }
+
+  .wording-field__header {
+    margin: 0;
+    font: inherit;
+  }
+
+  .wording-field__trigger {
+    display: grid;
+    grid-template-columns: 1fr auto var(--glyph-size);
+    align-items: center;
+    gap: var(--gap);
+    inline-size: var(--full);
+    block-size: var(--control-height);
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-label);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      color var(--hover-duration) var(--ease-hover),
+      background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .wording-field__trigger:hover,
+  .wording-field__trigger[data-panel-open] {
+    color: var(--text-strong);
+  }
+
+  .wording-field__trigger:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-inset);
+  }
+
+  .wording-field__trigger svg {
+    transition: rotate var(--hover-duration) var(--ease-hover);
+  }
+
+  .wording-field__trigger[data-panel-open] svg {
+    rotate: 180deg;
+  }
+
+  .wording-field__count {
+    color: var(--accent);
+    font-size: var(--text-small);
+  }
+
+  .wording-field__panel {
+    block-size: var(--accordion-panel-height);
+    overflow: hidden;
+    transition: block-size var(--enter-duration) var(--ease-out);
+  }
+
+  .wording-field__panel[data-starting-style],
+  .wording-field__panel[data-ending-style] {
+    block-size: 0;
+  }
+
+  .wording-field__words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-tiny);
+    padding: var(--gap-tiny) 0 var(--inset-control);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wording-field__panel {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+@layer components {
+  .field-flash {
+    margin-inline: calc(var(--inset-small) * -1);
+    padding-inline: var(--inset-small);
+    transition: background-color var(--flash-duration) var(--ease-out);
+  }
+
+  .field-flash--focused {
+    background: var(--accent-tint);
+    transition-duration: var(--instant);
+  }
+}
