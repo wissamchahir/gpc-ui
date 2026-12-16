@@ -21,6 +21,7 @@ import { readOpenAt } from "./screens/opening-path.ts";
 import { readPanels } from "../panel/resolve.ts";
 import { readProfiles } from "../profiles/configuration.ts";
 import { parseMenuFile } from "./parse.ts";
+import { recoverProblems } from "./recover.ts";
 import type { ReportProblem, Reader, ResolvedReader, Say } from "./reader.ts";
 import { readThen } from "./reader.ts";
 import { resolveReferences } from "./references.ts";
@@ -36,7 +37,9 @@ const DEFAULT_MENU_TITLE = "MENU";
 const ROOT_PATH: Path = ["menu"];
 
 export function readMenu(input: unknown, shouldDeferMessageLabels = false): Menu {
-  return readMenuFile(parseMenuFile(input), shouldDeferMessageLabels);
+  return recoverProblems(input, (current) =>
+    readMenuFile(parseMenuFile(current), shouldDeferMessageLabels),
+  );
 }
 
 export function readMenuFile(file: ParsedMenuFile, shouldDeferMessageLabels = false): Menu {

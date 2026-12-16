@@ -1,10 +1,10 @@
 import type { ParsedMenuFile } from "./schema/file.ts";
 import { menuFileSchema } from "./schema/file.ts";
-import { describeIssues } from "./schema/describe/issues.ts";
-import { MenuError } from "./error.ts";
+import { findFailures } from "./schema/describe/issues.ts";
+import { SchemaError } from "./schema-error.ts";
 
 export function parseMenuFile(input: unknown): ParsedMenuFile {
   const result = menuFileSchema.safeParse(input);
   if (result.success) return result.data;
-  throw new MenuError(describeIssues(result.error.issues));
+  throw new SchemaError(findFailures(result.error.issues));
 }

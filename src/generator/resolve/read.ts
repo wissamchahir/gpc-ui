@@ -10,6 +10,7 @@ import { removeIgnoredOptions } from "./remove/ignored-options.ts";
 import { walkScreens } from "./walk-screens.ts";
 import { findUndrawableScreens } from "../drawing/screens/kinds.ts";
 import { MenuError } from "../menu/error.ts";
+import { recoverProblems } from "../menu/recover.ts";
 import type { Problem } from "../menu/problem.ts";
 import { orderItems } from "../drawing/rows/order.ts";
 import { readReservedScreen } from "../drawing/screens/reserved.ts";
@@ -33,7 +34,10 @@ function omitSave(value: object): Record<string, unknown> {
   return Object.fromEntries(entries.filter(([key]) => key !== "save"));
 }
 
-export function readResolvedMenu(original: MenuFile): ResolvedMenu {
+export const readResolvedMenu = (original: MenuFile): ResolvedMenu =>
+  recoverProblems(original, resolveMenu);
+
+function resolveMenu(original: MenuFile): ResolvedMenu {
   const problems: Problem[] = [];
   const given = removeIgnoredOptions(original);
   const file = prepareFile(given);
