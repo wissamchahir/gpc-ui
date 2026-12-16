@@ -1,17 +1,20 @@
 import type { DrawingItem } from "../../generate/menu-file.ts";
 import type { ItemModel } from "../../resolve/model.ts";
 import type { ModelRow, ModelSetting, ReaderState } from "../state.ts";
-import type { ScreenContext } from "../screens/context.ts";
+import type { LocatedSource, ScreenContext } from "../screens/context.ts";
+import type { Path } from "../../menu/problem.ts";
+import { UNDRAWABLE_ROW_MESSAGE } from "../undrawable-row.ts";
 import { FORMATTED_NUMBER_LIMIT } from "./limits.ts";
 import { KIND_NUMBER } from "../../items/kinds.ts";
 
 export function readSettingRow(
   context: ScreenContext,
   row: ModelRow,
-  source: DrawingItem,
+  located: LocatedSource,
   item: ItemModel,
 ) {
   const { state } = context;
+  const { source, path } = located;
   const setting = state.model.settings[row.argument];
   if (setting === undefined) throw new Error("a setting row has no setting");
   item.name = setting.name;
@@ -20,14 +23,14 @@ export function readSettingRow(
   switch (style) {
     case "number":
     case "bar":
-      return readNumberSetting(state, row, setting, item);
+      return readNumberSetting(state, row, path, setting, item);
     case "choice":
       return readChoiceSetting(context, row, source, setting, item);
     case "switch":
       item.initial = setting.initial;
       return;
     case "range":
-      return readRangeSetting(state, row, setting, item);
+      return readRangeSetting(state, row, path, setting, item);
     case "several":
       return readSeveralSetting(state, setting, item);
     case "profile":
@@ -35,7 +38,7 @@ export function readSettingRow(
     default:
       style satisfies never;
   }
-  state.problems.push(`${row.label}: the ${style} row is not drawn by the new library yet`);
+  state.problems.push({ path: row.source, message: UNDRAWABLE_ROW_MESSAGE });
 }
 
 function applySettingValues(item: ItemModel, setting: ModelSetting): void {
@@ -47,11 +50,12 @@ function applySettingValues(item: ItemModel, setting: ModelSetting): void {
   item.unit = setting.unit;
 }
 
-function checkNumberLimit(state: ReaderState, row: ModelRow, setting: ModelSetting) {
-  if (setting.minimum < -FORMATTED_NUMBER_LIMIT || setting.maximum > FORMATTED_NUMBER_LIMIT)
-    state.problems.push(
-      `${row.label}: numbers run from -${FORMATTED_NUMBER_LIMIT} to ${FORMATTED_NUMBER_LIMIT}`,
-    );
+function checkNumberLimit(state: ReaderState, path: Path, setting: ModelSetting) {
+  const message = `Use a number from -${FORMATTED_NUMBER_LIMIT} to ${FORMATTED_NUMBER_LIMIT}.`;
+  if (setting.minimum < -FORMATTED_NUMBER_LIMIT)
+    state.problems.push({ path: [...path, "minimum"], message });
+  if (setting.maximum > FORMATTED_NUMBER_LIMIT)
+    state.problems.push({ path: [...path, "maximum"], message });
 }
 
 function readChoiceSetting(
@@ -81,6 +85,7 @@ function readChoiceSetting(
 function readNumberSetting(
   state: ReaderState,
   row: ModelRow,
+  path: Path,
   setting: ModelSetting,
   item: ItemModel,
 ) {
@@ -90,12 +95,13 @@ function readNumberSetting(
   if (setting.span) item.span = setting.span;
   applySettingValues(item, setting);
   item.shouldWrap = setting.shouldWrap;
-  checkNumberLimit(state, row, setting);
+  checkNumberLimit(state, path, setting);
 }
 
 function readRangeSetting(
   state: ReaderState,
   row: ModelRow,
+  path: Path,
   setting: ModelSetting,
   item: ItemModel,
 ) {
@@ -105,7 +111,7 @@ function readRangeSetting(
   applySettingValues(item, setting);
   item.high = high.initial;
   item.floor = setting.gap;
-  checkNumberLimit(state, row, setting);
+  checkNumberLimit(state, path, setting);
 }
 
 const OPTION_KEY_SEPARATOR = "\u0000";

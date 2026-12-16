@@ -77,7 +77,7 @@ test("a switch flips its mark and its own words", () => {
   assert.match(generatePreview(words), /"Fast", "Slow"/);
   assert.throws(
     () => readResolvedMenu(buildRowsFile([{ switch: "A", id: "a", look: "toggle", on: "Yes" }])),
-    /text of the words look/,
+    /only shows with the words look/,
   );
 });
 
@@ -121,7 +121,7 @@ test("a big slider takes several rows and follows its value", () => {
       readResolvedMenu(
         buildRowsFile([{ number: "P", id: "p", minimum: 0, maximum: 9, look: "ticks" }]),
       ),
-    /add "bar": true/,
+    /Turn on "bar"/,
   );
 });
 

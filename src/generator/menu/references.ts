@@ -1,12 +1,14 @@
 import { encodeCondition, setSpaceRowConditions } from "./row/condition.ts";
 import { buildWhenReason } from "../words/read.ts";
-import { HELP_CHARACTERS, LINE_CHARACTERS } from "./limits.ts";
+import { HELP_CHARACTERS } from "./limits.ts";
 import { IDENTIFIER_PATTERN } from "./schema/require/identifier.ts";
 import type { Setting } from "./model.ts";
 import type { Reader, ReportProblem } from "./reader.ts";
 import { buildActionName, findScreenById, findSetting } from "./reader.ts";
 import { isListedWhenHidden } from "./screens/style.ts";
-import { PREVIEW_CHARACTERS, checkHelpLength, checkText, checkTextFits } from "./measure/text.ts";
+import { PREVIEW_CHARACTERS, checkHelpLength, checkText } from "./measure/text.ts";
+import { mention } from "./mention.ts";
+import type { Path } from "./problem.ts";
 
 const PENDING_ONLY_CONDITION = encodeCondition(0);
 
@@ -15,7 +17,7 @@ function readWhenState(isInverted: boolean, style: Setting["style"]): "off" | "o
   return style === "switch" ? "on" : "value";
 }
 
-function checkHelp(help: string, where: string, reportProblem: ReportProblem): void {
+function checkHelp(help: string, where: Path, reportProblem: ReportProblem): void {
   checkText(help, where, reportProblem);
   checkHelpLength(help, where, reportProblem);
 }
@@ -32,7 +34,7 @@ function resolveOnlys(reader: Reader): void {
     row.when = PENDING_ONLY_CONDITION;
     setSpaceRowConditions(follows, PENDING_ONLY_CONDITION);
     if (isListedWhenHidden(style) && row.kind !== "header") {
-      if (onlyHelp !== undefined) checkHelp(onlyHelp, `${where} onlyHelp`, reportProblem);
+      if (onlyHelp !== undefined) checkHelp(onlyHelp, [...where, "onlyHelp"], reportProblem);
       row.why = onlyHelp ?? onlyHelpWords[kind] ?? null;
     }
   }
@@ -40,16 +42,16 @@ function resolveOnlys(reader: Reader): void {
 
 function explainWait(
   { reportProblem, words }: Reader,
-  { where, whenHelp }: { where: string; whenHelp: string | undefined },
+  { where, whenHelp }: { where: Path; whenHelp: string | undefined },
   target: Setting,
   isInverted: boolean,
 ): string {
-  if (whenHelp !== undefined) checkHelp(whenHelp, `${where} whenHelp`, reportProblem);
+  if (whenHelp !== undefined) checkHelp(whenHelp, [...where, "whenHelp"], reportProblem);
   const reason = buildWhenReason(words, target.label, readWhenState(isInverted, target.style));
   if (whenHelp === undefined && reason.length > HELP_CHARACTERS)
     reportProblem(
-      `${where} when`,
-      `the reason "${reason.slice(0, PREVIEW_CHARACTERS)}..." made from "words" whenHelp is ${reason.length} characters; at most ${HELP_CHARACTERS}`,
+      [...where, "when"],
+      `The help "${reason.slice(0, PREVIEW_CHARACTERS)}..." is ${reason.length} characters, and only ${HELP_CHARACTERS} fit. Shorten the label of that setting, or write your own ${mention("whenHelp")}.`,
     );
   return whenHelp ?? reason;
 }
@@ -66,11 +68,14 @@ function resolveWhens(reader: Reader): void {
     const target = index < 0 ? undefined : settings[index];
     if (target === undefined)
       reportProblem(
-        where,
-        `"when" names "${id}", which is not the id of a switch, number, range, choice or several`,
+        [...where, "when"],
+        `There's no switch, number, range or choice called "${id}". Pick another setting.`,
       );
     else if (row.kind === "setting" && row.argument === index)
-      reportProblem(where, `a row can't wait for its own setting "${id}"; it would hide itself`);
+      reportProblem(
+        [...where, "when"],
+        "A row can't wait for its own setting. Pick another setting.",
+      );
     else {
       row.when = encodeCondition(index, invert ? "inverted" : "normal");
       setSpaceRowConditions(follows ?? [], row.when);
@@ -90,8 +95,8 @@ function resolveProfileEdits(reader: Reader): void {
     const found = findScreenById(screenIds, id);
     if (!found)
       reportProblem(
-        where,
-        `"edit" must be the "id" of a screen in the menu; there is none called "${id}"`,
+        [...where, "edit"],
+        `There's no screen called "${id}". Pick a screen in the menu.`,
       );
     else screen.argument = found.screen + 1;
   }
@@ -103,29 +108,21 @@ function resolvePendingActions(reader: Reader): void {
     content: { actions },
     references: { pendingActions },
   } = reader;
-  for (const { target, id, confirm, where } of pendingActions) {
+  for (const { target, id, where } of pendingActions) {
     if (!IDENTIFIER_PATTERN.test(id)) {
       reportProblem(
         where,
-        `"${id}" should be the id of an action: letters, digits and _, starting with a letter`,
+        `"${id}" can't be the name of an action. Use letters, digits and _, starting with a letter.`,
       );
       continue;
     }
     const name = buildActionName(id);
     let index = actions.findIndex((candidate) => candidate.name === name);
-    let action = actions[index];
-    if (action === undefined) {
-      action = { name, confirm: null, then: "stay" };
-      actions.push(action);
+    if (index < 0) {
+      actions.push({ name, confirm: null, then: "stay" });
       index = actions.length - 1;
     }
     target.action = index;
-    if (confirm !== undefined) {
-      checkTextFits(confirm, `${where} confirm`, LINE_CHARACTERS, reportProblem);
-      if (action.confirm !== null && action.confirm !== confirm)
-        reportProblem(where, `the action "${id}" already asks "${action.confirm}"`);
-      action.confirm = confirm;
-    }
   }
 }
 

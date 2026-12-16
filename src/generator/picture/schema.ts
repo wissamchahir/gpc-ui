@@ -1,5 +1,4 @@
 import { requireFlag } from "../menu/schema/flag.ts";
-import { markOwner } from "../menu/schema/owner-problem.ts";
 import { requireScreenId } from "../menu/schema/require/screen-id.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
 import { allowText, requireText } from "../menu/schema/require/text.ts";
@@ -13,9 +12,7 @@ export const pictureSchema = buildStrictObject({
   picture: requireText(),
   pixels: requirePicture(),
   title: allowText(),
-  full: requireFlag(
-    markOwner('"full" must be true (the whole screen, no title) or false'),
-  ).optional(),
+  full: requireFlag().optional(),
   invert: requireFlag().optional(),
   threshold: rejectThreshold(),
 });

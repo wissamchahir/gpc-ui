@@ -1,8 +1,8 @@
 import { formatQuotedList } from "../words/quoted-list.ts";
-import { requireFlagAtKey } from "../menu/schema/flag.ts";
+import { requireFlag } from "../menu/schema/flag.ts";
 import { chooseFrom } from "../menu/schema/choose.ts";
 import { requireSettingId } from "../menu/schema/require/setting-id.ts";
-import { markOwner } from "../menu/schema/owner-problem.ts";
+import { mention } from "../menu/mention.ts";
 import { rejectKeysWhen } from "../menu/schema/reject/keys.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
 import { allowText, requireText } from "../menu/schema/require/text.ts";
@@ -17,12 +17,10 @@ const actionShape = {
   id: requireSettingId().optional(),
   do: chooseFrom(
     ACTION_DOS,
-    markOwner(
-      `"do" can be ${formatQuotedList(ACTION_DOS)}; leave it out for your own action and give an "id"`,
-    ),
+    `Pick ${formatQuotedList(ACTION_DOS)}, or leave it empty for your own action and add ${mention("id")}.`,
   ).optional(),
   confirm: allowText(),
-  hold: requireFlagAtKey("hold").optional(),
+  hold: requireFlag().optional(),
   then: chooseThen().optional(),
 };
 

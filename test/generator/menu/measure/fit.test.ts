@@ -50,7 +50,7 @@ test("fit: a setting that show_value shows gets the quick message's whole line f
   assert.deepEqual(
     findQuickProblems(buildPagedFile({ switch: LONG_LABEL, id: "fire" }, SHOW_FIRST_SETTING)),
     [
-      '"Fire mode and more": the label is 18 characters; a quick message shows it on one line, where at most 17 fit',
+      'menu item 1, item 1, switch: "Fire mode and more" is 18 characters, and only 17 fit in a quick message. Shorten it.',
     ],
   );
 });
@@ -61,7 +61,7 @@ test("fit: a label too long for its row says how to fix it", () => {
     menu: { items: [{ choice: "Fire mode", id: "fire", options: ["Fire Only", "Hold"] }] },
   };
   assert.deepEqual(collectProblems(row), [
-    '"Fire mode" on MENU: the label is 9 characters; with its value, at most 7 fit in the small font; shorten the label or its longest value',
+    'menu item 1, choice: "Fire mode" is 9 characters, and only 7 fit with its value. Shorten the label or its longest value.',
   ]);
 });
 
@@ -93,8 +93,8 @@ test("fit: a menu over the screen limit reports the same limit once", () => {
   }));
   const problems = collectProblems({ name: "Fit", menu: { items } });
   assert.deepEqual(
-    problems.filter((problem) => /at most \d+ screens/.test(problem)),
-    ["menu: at most 255 screens"],
+    problems.filter((problem) => /screens, and only \d+ fit/.test(problem)),
+    ["menu: The menu has 257 screens, and only 255 fit. Take some out."],
     problems.slice(0, 3).join("\n"),
   );
 });

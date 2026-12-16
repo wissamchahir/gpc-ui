@@ -1,4 +1,5 @@
 import type { Menu, OpenPath, PageEntry, Screen } from "../model.ts";
+import { formatQuotedList } from "../../words/quoted-list.ts";
 import type { ResolvedReader } from "../reader.ts";
 import { SCREEN_NAME_PREFIX, findScreenById } from "../reader.ts";
 
@@ -35,18 +36,23 @@ export function readOpenAt(reader: ResolvedReader): Menu["openAt"] {
   if (given === "home" || given === "last") return given;
   const named = findScreenById(screenIds, given);
   if (!named) {
-    const knownIds = screenIds.map(
-      (entry) => `"${entry.name.slice(SCREEN_NAME_PREFIX.length).toLowerCase()}"`,
+    const knownIds = screenIds.map((entry) =>
+      entry.name.slice(SCREEN_NAME_PREFIX.length).toLowerCase(),
     );
     reportProblem(
-      "openAt",
-      `use "home", "last" or the id of a screen${screenIds.length > 0 ? ` (${knownIds.join(", ")})` : ', and this menu gives none an "id"'}`,
+      ["openAt"],
+      screenIds.length > 0
+        ? `There's no screen called "${given}". Pick home, last or one of ${formatQuotedList(knownIds)}.`
+        : `There's no screen called "${given}", and no screen has a name. Pick home or last.`,
     );
     return "home";
   }
   if (named.screen === HOME_SCREEN_INDEX) return "home";
   const path = findPathTo(screens, pages, named.screen);
   if (path) return { screen: named.screen, path };
-  reportProblem("openAt", `no row leads to the screen "${given}" from the first screen`);
+  reportProblem(
+    ["openAt"],
+    `No row leads to "${given}" from the first screen. Pick another screen.`,
+  );
   return "home";
 }

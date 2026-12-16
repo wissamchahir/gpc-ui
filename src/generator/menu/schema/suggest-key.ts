@@ -1,5 +1,5 @@
 import { formatQuotedList } from "../../words/quoted-list.ts";
-export const UNKNOWN_KEY = "is not a key";
+export const UNKNOWN_KEY = "isn't a setting here";
 
 const CHARACTERS_PER_TYPO = 3;
 
@@ -58,5 +58,5 @@ function editDistance(from: string, to: string): number {
 
 export function suggestAlternatives(typed: string, known: readonly string[]): string {
   const near = findClosest(typed, known);
-  return near ? `did you mean "${near}"?` : `use ${formatQuotedList(known)}`;
+  return near ? `Did you mean "${near}"?` : `Pick one of ${formatQuotedList(known)}.`;
 }

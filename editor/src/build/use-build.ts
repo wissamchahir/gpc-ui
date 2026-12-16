@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { MenuFile } from "../document/menu-file.ts";
-import { parseProblem, type Problem } from "./problem.ts";
+import { locateProblem, type Problem } from "./problem.ts";
 import { useBuilder } from "./use-builder.ts";
 
 const BUILD_DELAY_MILLISECONDS = 120;
@@ -39,7 +39,7 @@ export function useBuild(file: MenuFile): Build {
             : {
                 kind: "failed",
                 latest: readOutput(previous),
-                problems: result.problems.map((line) => parseProblem(file, line)),
+                problems: result.problems.map((problem) => locateProblem(file, problem)),
               },
         );
       });

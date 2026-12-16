@@ -5,13 +5,30 @@ import {
   validateLook,
 } from "../../options/catalog.ts";
 import type { ItemModel, ScreenModel } from "../../resolve/model.ts";
-import type { Walked } from "../../resolve/walk-screens.ts";
+import { SCREEN_DRAWING_KEY, type Walked } from "../../resolve/walk-screens.ts";
 import { MISSING_INFO_MESSAGE, readRow } from "../rows/read.ts";
 import type { ModelScreen, ReaderState } from "../state.ts";
 import { requireOption } from "../require-option.ts";
 import type { ScreenContext } from "./context.ts";
 import type { Look } from "../../options/catalog.ts";
+import { MenuError } from "../../menu/error.ts";
+import type { Path } from "../../menu/problem.ts";
 import type { DrawingItem } from "../../generate/menu-file.ts";
+
+const DEFAULT_KEYS: Record<string, string> = {
+  "cells.columns": "columns",
+  "cells.spacing": "gap",
+  "cells.anchor": "align",
+  "text.align": "align",
+  "rows.fontSize": "font",
+  "rows.padding": "padding",
+  "tiles.columns": "columns",
+  "tiles.border": "frame",
+  "tiles.align": "align",
+  "tiles.fontSize": "font",
+  "tiles.spacing": "gap",
+  "screen.padding": "padding",
+};
 
 export function readScreen(
   state: ReaderState,
@@ -20,11 +37,10 @@ export function readScreen(
   screen: ModelScreen,
 ) {
   const { model, screens } = state;
-  const where = `screen ${walkedScreen.title}`;
-  checkScreenLooks(state, walkedScreen, screenIndex, where);
+  checkScreenLooks(state, walkedScreen, screenIndex);
   const defaults = readScreenDefaults(
     walkedScreen.source ?? (screenIndex === 0 ? state.file.menu : {}),
-    where,
+    walkedScreen.sourcePath,
   );
   if (
     screen.rows.some((row) => {
@@ -60,7 +76,6 @@ export function readScreen(
     state,
     walkedScreen,
     screen,
-    where,
     indent,
     rowState: {
       items,
@@ -95,22 +110,15 @@ const buildScreenChain = (walkedScreen: Walked, defaults: Look) => [
   ...walkedScreen.chain.slice(1),
 ];
 
-function checkScreenLooks(
-  state: ReaderState,
-  walkedScreen: Walked,
-  screenIndex: number,
-  where: string,
-) {
+function checkScreenLooks(state: ReaderState, walkedScreen: Walked, screenIndex: number) {
+  const { chain, lookPath, sourcePath, tab } = walkedScreen;
+  if (lookPath === null) return;
   state.problems.push(
-    ...validateLook(
-      walkedScreen.chain[walkedScreen.chain.length - 1],
-      screenIndex === 0 ? "menu" : "screen",
-      where,
-    ),
+    ...validateLook(chain[chain.length - 1], screenIndex === 0 ? "menu" : "screen", lookPath),
   );
-  if (walkedScreen.tab === 0)
+  if (tab === 0)
     state.problems.push(
-      ...validateLook(walkedScreen.chain[walkedScreen.chain.length - 2], "screen", where),
+      ...validateLook(chain[chain.length - 2], "screen", [...sourcePath, SCREEN_DRAWING_KEY]),
     );
 }
 
@@ -176,7 +184,7 @@ function readDashboardDefaults(source: DrawingItem): Look {
   return look;
 }
 
-function readScreenDefaults(source: DrawingItem, where: string): Look {
+function readScreenDefaults(source: DrawingItem, sourcePath: Path): Look {
   const look: Look = {
     ...readGridDefaults(source),
     ...readTextDefaults(source),
@@ -184,8 +192,11 @@ function readScreenDefaults(source: DrawingItem, where: string): Look {
     ...readTableDefaults(source),
     ...readDashboardDefaults(source),
   };
-  const [problem] = validateLook(look, "screen", where);
-  if (problem) throw new Error(problem);
+  const problems = validateLook(look, "screen", []).map(({ path, message }) => {
+    const key = DEFAULT_KEYS[path.join(".")];
+    return { path: key === undefined ? sourcePath : [...sourcePath, key], message };
+  });
+  if (problems.length > 0) throw new MenuError(problems);
   return look;
 }
 

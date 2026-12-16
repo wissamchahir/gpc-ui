@@ -20,9 +20,7 @@ test('keys: a misspelled "default" on a switch is a problem that names the right
   const problems = listUnknownProblems(
     buildFile({}, [{ switch: "Rapid fire", id: "rapid_fire", defualt: true }]),
   );
-  assert.deepEqual(problems, [
-    'menu item 1: "defualt" is not a key GPC UI knows here, so it would do nothing; did you mean "default"?',
-  ]);
+  assert.deepEqual(problems, [`menu item 1: "defualt" ${UNKNOWN_KEY}. Did you mean "default"?`]);
 });
 
 test("keys: the same file without the typo builds, and the switch starts on", () => {
@@ -80,7 +78,7 @@ test("keys: unknown keys are found at every level of the file", () => {
       problems.some(
         (problem) =>
           problem.startsWith(`${where}: "${typed}" ${UNKNOWN_KEY}`) &&
-          problem.endsWith(`did you mean "${meant}"?`),
+          problem.endsWith(`Did you mean "${meant}"?`),
       ),
       `${where} "${typed}" → "${meant}" in:\n${problems.join("\n")}`,
     );
@@ -99,7 +97,7 @@ test("keys: next to other problems, only near misses are reported, since the rea
 
 test("keys: a key far from any known one lists what the object can have", () => {
   const [problem] = listUnknownProblems(buildFile({ splash: { zzzz: 1 } }));
-  assert.match(requireValue(problem), /^splash: "zzzz" .*here it can have .*"seconds"/);
+  assert.match(requireValue(problem), /^splash: "zzzz" .*Here you can use .*"seconds"/);
 });
 
 test("keys: the hand-checked objects suggest too: controls", () => {
@@ -111,7 +109,7 @@ test("keys: the hand-checked objects suggest too: controls", () => {
   for (const [typed, meant] of [["acept", "accept"]]) {
     assert.ok(
       problems.some(
-        (problem) => problem.includes(`"${typed}"`) && problem.includes(`did you mean "${meant}"?`),
+        (problem) => problem.includes(`"${typed}"`) && problem.includes(`Did you mean "${meant}"?`),
       ),
       `${typed} → ${meant} in:\n${problems.join("\n")}`,
     );
@@ -126,7 +124,7 @@ test("keys: maps whose keys are names (controls) are not checked as keys", () =>
 test('keys: "flip" was removed, and a menu file that still has it says so', () => {
   for (const flip of [true, false, "upside_down"]) {
     assert.deepEqual(collectProblems(buildFile({ flip })), [
-      'flip: this option was removed, because GPC UI no longer turns the screen upside down; delete "flip" from the menu file',
+      "flip: This setting was removed because GPC UI no longer turns the screen upside down. Take it out.",
     ]);
   }
   assert.deepEqual(
@@ -134,7 +132,7 @@ test('keys: "flip" was removed, and a menu file that still has it says so', () =
       buildFile({}, [{ switch: "Rapid fire", id: "rapid_fire" }, { flip: "Upside down" }]),
     ),
     [
-      'menu item 2: the { "flip": ... } row was removed, because GPC UI no longer turns the screen upside down; delete this row',
+      "menu item 2: This row was removed because GPC UI no longer turns the screen upside down. Take it out.",
     ],
   );
 });
@@ -182,7 +180,7 @@ test("explicit text columns start at two", () => {
   assert.deepEqual(collectProblems(buildFile({}, [{ text: "Read", body: "Hi", columns: 2 }])), []);
   assert.match(
     collectProblems(buildFile({}, [{ text: "Read", body: "Hi", columns: 1 }])).join("\n"),
-    /"columns".*2 to/,
+    /columns: Use a whole number from 2 to/,
   );
 });
 
@@ -192,8 +190,8 @@ test("dashboard spans stay within the dashboard's columns", () => {
       { dashboard: "Stats", columns: 2, tiles: [{ label: "Score", value: "score", span }] },
     ]);
   assert.deepEqual(collectProblems(withSpan(2)), []);
-  assert.match(collectProblems(withSpan(0)).join("\n"), /"span".*from 1/);
-  assert.match(collectProblems(withSpan(3)).join("\n"), /"span".*1 to 2/);
+  assert.match(collectProblems(withSpan(0)).join("\n"), /span: Use a whole number of 1 or more/);
+  assert.match(collectProblems(withSpan(3)).join("\n"), /spans 3.*1 to 2/);
 });
 
 test("steps require two to eight pages", () => {
@@ -203,18 +201,15 @@ test("steps require two to eight pages", () => {
     ]);
   for (const count of [2, 8]) assert.deepEqual(collectProblems(withPages(count)), []);
   for (const count of [1, 9])
-    assert.match(collectProblems(withPages(count)).join("\n"), /2 to 8 "pages"/);
+    assert.match(collectProblems(withPages(count)).join("\n"), /Add from 2 to 8 pages/);
 });
 
 test("Object prototype names cannot be used as timing options or fonts", () => {
   for (const name of ["constructor", "toString"]) {
     assert.match(
       collectProblems(buildFile({ splash: { [name]: 1 } })).join("\n"),
-      new RegExp(`"${name}" is not a key`),
+      new RegExp(`"${name}" ${UNKNOWN_KEY}`),
     );
-    assert.match(
-      collectProblems(buildFile({ splash: { font: name } })).join("\n"),
-      /the font of the text/,
-    );
+    assert.match(collectProblems(buildFile({ splash: { font: name } })).join("\n"), /Pick one of/);
   }
 });

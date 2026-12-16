@@ -68,5 +68,8 @@ test("wrong screen saver settings are refused", () => {
     () => readResolvedMenu(buildSaverFile({ show: "logo" })),
     /"blank", "text" or "status"/,
   );
-  assert.throws(() => readResolvedMenu(buildSaverFile({ show: "blank", text: "Hi" })), /only for/);
+  assert.throws(
+    () => readResolvedMenu(buildSaverFile({ show: "blank", text: "Hi" })),
+    /only shows when the screen saver shows text/,
+  );
 });

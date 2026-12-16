@@ -1,32 +1,31 @@
 import { z } from "zod";
-import { markOwner } from "./owner-problem.ts";
 import { buildStrictObject } from "./strict-object.ts";
 
-export const describeUnknownControlButton = (role: string, button: string) =>
-  `"${role}": "${button}" isn't a button; use a name like "CROSS", "R1" or "UP"`;
+export const describeUnknownControlButton = (button: string) =>
+  `"${button}" isn't a button the Zen has. Use a name like "CROSS", "R1" or "UP".`;
 
-const requireButtonName = (name: string) =>
+const requireButtonName = () =>
   z
     .string({
-      error: (issue) => markOwner(describeUnknownControlButton(name, String(issue.input))),
+      error: (issue) => describeUnknownControlButton(String(issue.input)),
     })
     .optional();
 
 export const controlsSchema = buildStrictObject(
   {
-    menu: requireButtonName("menu"),
-    up: requireButtonName("up"),
-    down: requireButtonName("down"),
-    left: requireButtonName("left"),
-    right: requireButtonName("right"),
-    accept: requireButtonName("accept"),
-    back: requireButtonName("back"),
-    previous: requireButtonName("previous"),
-    next: requireButtonName("next"),
-    reset: requireButtonName("reset"),
-    extra: requireButtonName("extra"),
+    menu: requireButtonName(),
+    up: requireButtonName(),
+    down: requireButtonName(),
+    left: requireButtonName(),
+    right: requireButtonName(),
+    accept: requireButtonName(),
+    back: requireButtonName(),
+    previous: requireButtonName(),
+    next: requireButtonName(),
+    reset: requireButtonName(),
+    extra: requireButtonName(),
   },
-  'is an object: what the menu reads a button for, and the button, like { "accept": "CIRCLE", "back": "CROSS" }',
+  "Pick a button for each control.",
 );
 
 export type ControlRole = keyof z.infer<typeof controlsSchema>;

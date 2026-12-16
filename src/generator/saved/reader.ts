@@ -7,11 +7,15 @@ import { DEFAULT_SAVED_MILLISECONDS } from "../menu/limits.ts";
 import type { FullLook, Saved } from "../menu/model.ts";
 import type { ReportProblem } from "../menu/reader.ts";
 import { checkText } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
 import type { ToastLook } from "../toast/schema.ts";
 import type { SavedThen } from "./schema.ts";
 
+const SAVED_KEY = "saved";
 const DEFAULT_SAVED_TEXT = "Saved";
 const DEFAULT_SAVED_SHOW = "toast";
+const HIDDEN_IGNORED_KEYS = ["text", "milliseconds"] as const;
 
 function readSavedThen(given: SavedThen | "home" | undefined): SavedThen {
   return given === "home" || given === "main" ? "main" : "close";
@@ -21,6 +25,7 @@ function checkSavedFits(
   saved: Saved,
   toast: ToastLook,
   toastFull: FullLook | null,
+  textPath: Path,
   reportProblem: ReportProblem,
 ): void {
   if (saved.show === "none") return;
@@ -31,13 +36,13 @@ function checkSavedFits(
   if (width <= room) return;
   if (savedLook !== "full")
     reportProblem(
-      "saved text",
-      `"${saved.text}" is ${width} pixels wide in the small font; at most ${room} fit on one line of this message`,
+      textPath,
+      `"${saved.text}" is ${width} pixels wide, and only ${room} fit on one line. Shorten it.`,
     );
   else if (splitIntoTwoLines(saved.text, "small", room) === null)
     reportProblem(
-      "saved text",
-      `"${saved.text}" is ${width} pixels wide in the small font; at most ${room} fit on a line, and it doesn't fit in two lines`,
+      textPath,
+      `"${saved.text}" is ${width} pixels wide, and only ${room} fit on a line. It doesn't fit in two lines either. Shorten it.`,
     );
 }
 
@@ -52,24 +57,27 @@ export function readSaved(
   const triggers = savedOptions.on === undefined ? [] : [savedOptions.on].flat();
   const isSavedOnProfile = triggers.includes("profile");
   if (show === "none" && isSavedOnProfile)
-    reportProblem("saved on", '"show": "none" shows nothing, so "profile" would do nothing');
+    reportProblem(
+      [SAVED_KEY, "on"],
+      `Nothing shows when ${mention("show")} is none, so a profile change shows nothing. Pick another thing to show, or take out profile.`,
+    );
   const text = savedOptions.text ?? DEFAULT_SAVED_TEXT;
-  if (savedOptions.text !== undefined) checkText(text, "saved text", reportProblem);
+  const textPath = savedOptions.text === undefined ? [SAVED_KEY] : [SAVED_KEY, "text"];
+  if (savedOptions.text !== undefined) checkText(text, textPath, reportProblem);
   const fullLookKeys = FULL_LOOK_KEYS.filter((key) => savedOptions[key] !== undefined);
   const full = show === "screen" ? readFullLook(savedOptions) : null;
-  if (full === null && fullLookKeys.length > 0)
-    reportProblem(
-      "saved",
-      `"${fullLookKeys[0]}" is for "show": "screen"; a "toast" one takes the menu's "toast" look`,
-    );
-  if (
-    show === "none" &&
-    (savedOptions.text !== undefined || savedOptions.milliseconds !== undefined)
-  )
-    reportProblem(
-      "saved",
-      '"show": "none" shows nothing, so "text" and "milliseconds" would do nothing',
-    );
+  if (full === null)
+    for (const key of fullLookKeys)
+      reportProblem(
+        [SAVED_KEY, key],
+        `Only a saved message shown as a screen uses this. Take it out, or set ${mention("show")} to screen.`,
+      );
+  if (show === "none")
+    for (const key of HIDDEN_IGNORED_KEYS.filter((key) => savedOptions[key] !== undefined))
+      reportProblem(
+        [SAVED_KEY, key],
+        `Nothing shows when ${mention("show")} is none, so this does nothing. Take it out, or pick another thing to show.`,
+      );
   const saved: Saved = {
     show,
     text,
@@ -78,6 +86,6 @@ export function readSaved(
     isSavedOnProfile,
     full,
   };
-  checkSavedFits(saved, toast, toastFull, reportProblem);
+  checkSavedFits(saved, toast, toastFull, textPath, reportProblem);
   return saved;
 }

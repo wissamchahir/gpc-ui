@@ -5,24 +5,26 @@ import { addOpenRow } from "../menu/screens/entry-row.ts";
 import type { ItemOf, Reader } from "../menu/reader.ts";
 import { addReservedScreen, readScreenTitle } from "../menu/reader.ts";
 import { readNumberItem } from "../number/reader.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
 
 export function readGaugeItem(
   reader: Reader,
   item: ItemOf<"gauge">,
   screen: Screen,
-  where: string,
+  where: Path,
 ): void {
   const { reportProblem } = reader;
   const label = item.gauge;
   const target = addReservedScreen(reader, readScreenTitle(item, label), "gauge", where);
   if (item.value !== undefined) {
-    if (!Number.isInteger(item.minimum) || !Number.isInteger(item.maximum))
-      reportProblem(where, GAUGE_ENDS_MESSAGE);
+    for (const key of ["minimum", "maximum"] as const)
+      if (!Number.isInteger(item[key])) reportProblem([...where, key], GAUGE_ENDS_MESSAGE);
     for (const key of ["default", "step", "wrap", "decimals"] as const)
       if (item[key] !== undefined)
         reportProblem(
-          where,
-          `"${key}" is for a gauge the player changes; a gauge with a "value" shows your variable`,
+          [...where, key],
+          `The player can't change a gauge that shows ${mention("value")}. Take out this setting.`,
         );
     readInfoItem(
       reader,
@@ -35,6 +37,7 @@ export function readGaugeItem(
       },
       target.screen,
       where,
+      [...where, "gauge"],
     );
   } else {
     readNumberItem(
@@ -53,7 +56,14 @@ export function readGaugeItem(
       },
       target.screen,
       where,
+      [...where, "gauge"],
     );
   }
-  addOpenRow(reader, screen, { label, id: item.id, index: target.index, where });
+  addOpenRow(reader, screen, {
+    label,
+    id: item.id,
+    index: target.index,
+    where,
+    source: [...where, "gauge"],
+  });
 }

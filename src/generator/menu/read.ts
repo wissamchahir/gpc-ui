@@ -14,6 +14,7 @@ import { FONT_CELL, measureRowHeight } from "./measure/geometry.ts";
 import { expandGlyphs } from "./measure/glyphs.ts";
 import { LINE_CHARACTERS } from "./limits.ts";
 import { MenuError } from "./error.ts";
+import type { Path, Problem } from "./problem.ts";
 import { readMessages } from "./screens/messages.ts";
 import type { Controller, Menu } from "./model.ts";
 import { readOpenAt } from "./screens/opening-path.ts";
@@ -32,6 +33,7 @@ import { checkText } from "./measure/text.ts";
 import { readWelcome } from "../welcome/reader.ts";
 
 const DEFAULT_MENU_TITLE = "MENU";
+const ROOT_PATH: Path = ["menu"];
 
 export function readMenu(input: unknown, shouldDeferMessageLabels = false): Menu {
   return readMenuFile(parseMenuFile(input), shouldDeferMessageLabels);
@@ -102,20 +104,19 @@ function createReader(
 function addMenuScreens(reader: Reader): void {
   const { file } = reader;
   if (file.menu.pages !== undefined) {
-    addTabs(reader, file.menu.pages, "menu");
+    addTabs(reader, file.menu.pages, ROOT_PATH);
     return;
   }
   addMenuScreen(reader, file.menu, {
     title: file.menu.title ?? DEFAULT_MENU_TITLE,
-    screenWhere: "menu",
-    where: "menu",
+    where: ROOT_PATH,
   });
 }
 
 function checkName(reader: ResolvedReader): void {
   const { file, reportProblem } = reader;
-  checkTextLength(file.name, "name", LINE_CHARACTERS, reportProblem);
-  checkText(file.name, "name", reportProblem);
+  checkTextLength(file.name, ["name"], LINE_CHARACTERS, reportProblem);
+  checkText(file.name, ["name"], reportProblem);
 }
 
 function readBehavior(
@@ -136,8 +137,10 @@ function readBehavior(
 }
 
 function readFile(file: ParsedMenuFile): Menu {
-  const problems: string[] = [];
-  const reportProblem = (where: string, message: string) => problems.push(`${where}: ${message}`);
+  const problems: Problem[] = [];
+  const reportProblem: ReportProblem = (path, message) => {
+    problems.push({ path, message });
+  };
 
   const collected = collectMenu(file, reportProblem);
   const resolved = resolveMenuLinks(collected.reader);
@@ -156,9 +159,9 @@ function collectMenu(file: ParsedMenuFile, reportProblem: ReportProblem) {
 
   const { open } = file;
   const openButton = findButton(open);
-  if (!openButton) reportProblem("open", describeUnknownOpenButton(open));
+  if (!openButton) reportProblem(["open"], describeUnknownOpenButton(open));
   if (openButton === OPTIONS_BUTTON)
-    reportProblem("open", "OPTIONS already opens the menu together with this button; pick another");
+    reportProblem(["open"], "The Options button already opens the menu. Pick another button.");
 
   const { hints: hasHints, rowOptions: hasRowOptions } = file;
   const fastStep = resolveFastStep(file.fastStep);
@@ -183,10 +186,7 @@ function collectMenu(file: ParsedMenuFile, reportProblem: ReportProblem) {
   addMenuScreens(reader);
 
   if (profiles && reader.counts.profileRows === 0)
-    reportProblem(
-      "profiles",
-      'add a row that switches profiles somewhere in the menu: { "profile": "Profile" }',
-    );
+    reportProblem(["profiles"], "No row switches profiles. Add one to the menu.");
 
   return { reader, openButton, hasRowOptions, fastStep };
 }
@@ -204,7 +204,7 @@ function resolveMenuLinks(reader: Reader) {
 function finishMenu(
   { openButton, hasRowOptions, fastStep }: ReturnType<typeof collectMenu>,
   { reader, onlyKinds, dashboardScreens }: ReturnType<typeof resolveMenuLinks>,
-  problems: string[],
+  problems: Problem[],
 ): Menu {
   const { file, reportProblem, controller, hasHints, style, profiles, words } = reader;
   checkFit(reader);

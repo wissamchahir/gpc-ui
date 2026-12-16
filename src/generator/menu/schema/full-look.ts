@@ -1,6 +1,5 @@
-import { z } from "zod";
-import { suggestAlternatives } from "./suggest-key.ts";
-import { joinQuoted } from "../../words/quoted-list.ts";
+import type { z } from "zod";
+import { suggestChoice } from "./choose.ts";
 import { TEXT_SIZES } from "../model.ts";
 import { chooseFrom } from "./choose.ts";
 import { requireFlag } from "./flag.ts";
@@ -20,14 +19,10 @@ export const FULL_ANCHORS = [
 export type FullAnchor = (typeof FULL_ANCHORS)[number];
 
 export const fullLookShape = {
-  anchor: z
-    .enum(FULL_ANCHORS, {
-      error: (issue) => suggestAlternatives(String(issue.input), FULL_ANCHORS),
-    })
-    .optional(),
+  anchor: suggestChoice(FULL_ANCHORS).optional(),
   frame: requireFlag().optional(),
   font: chooseFrom(TEXT_SIZES).optional(),
-  icon: chooseFrom(RESULT_ICONS, `use ${joinQuoted(RESULT_ICONS)}`).optional(),
+  icon: chooseFrom(RESULT_ICONS).optional(),
 };
 
 export type FullLookFile = z.infer<z.ZodObject<typeof fullLookShape>>;

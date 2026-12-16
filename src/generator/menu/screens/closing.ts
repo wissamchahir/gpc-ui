@@ -1,4 +1,5 @@
 import { convertSecondsToMilliseconds } from "../milliseconds.ts";
+import { mention } from "../mention.ts";
 import type { ResolvedReader } from "../reader.ts";
 
 export function readClosing(reader: ResolvedReader): {
@@ -9,8 +10,8 @@ export function readClosing(reader: ResolvedReader): {
   const closeMilliseconds = convertSecondsToMilliseconds(file.closeAfter);
   if (file.closeAfterSaves !== undefined && closeMilliseconds === 0)
     reportProblem(
-      "closeAfterSaves",
-      'goes with "closeAfter", and this menu never closes by itself',
+      ["closeAfterSaves"],
+      `The menu never closes by itself. Set ${mention("closeAfter")}, or take this out.`,
     );
   return { closeMilliseconds, shouldCloseAfterSaves: file.closeAfterSaves ?? true };
 }

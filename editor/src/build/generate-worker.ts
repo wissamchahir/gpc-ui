@@ -1,25 +1,34 @@
 import type { MenuFile as GeneratorMenuFile } from "gpc-ui/generator/generate/menu-file.ts";
 import { generatePreview } from "gpc-ui/generator/generate/preview.ts";
 import { MenuError } from "gpc-ui/generator/menu/error.ts";
+import type { Problem } from "gpc-ui/generator/menu/problem.ts";
 import { estimateBudget } from "gpc-ui/simulator/budget.ts";
 import { isJsonList } from "../document/json.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { loadLibrary } from "./library.ts";
 import { readBuildRequest, type BuildResponse, type BuildResult } from "./protocol.ts";
 
-const SUMMARY_LINE = "The menu has";
-const MISSING_MENU = "The menu needs a title and a list of items.";
-const UNMEASURABLE_SCRIPT = "The script size couldn't be measured.";
+const MISSING_MENU: Problem = {
+  path: ["menu"],
+  message: "The menu has no title or items. Add a title and at least one item.",
+};
+const UNMEASURABLE_SCRIPT: Problem = {
+  path: [],
+  message: "The script's size couldn't be measured. Undo the last change and try again.",
+};
+const describeFailure = (message: string): Problem => ({
+  path: [],
+  message: `The script couldn't be built: ${message}`,
+});
 
 loadLibrary();
 
 const isGeneratorMenuFile = (file: MenuFile): file is MenuFile & GeneratorMenuFile =>
   typeof file.menu["title"] === "string" && isJsonList(file.menu["items"]);
 
-function readProblems(error: unknown): readonly string[] {
+function readProblems(error: unknown): readonly Problem[] {
   if (error instanceof MenuError) return error.problems;
-  const message = error instanceof Error ? error.message : String(error);
-  return message.split("\n").filter((line) => line.trim() !== "" && !line.startsWith(SUMMARY_LINE));
+  return [describeFailure(error instanceof Error ? error.message : String(error))];
 }
 
 function build(file: MenuFile): BuildResult {

@@ -1,7 +1,5 @@
 import { z } from "zod";
-import { suggestAlternatives } from "../menu/schema/suggest-key.ts";
-import { markOwner } from "../menu/schema/owner-problem.ts";
-import { chooseFrom } from "../menu/schema/choose.ts";
+import { chooseFrom, suggestChoice } from "../menu/schema/choose.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
 import { allowText } from "../menu/schema/require/text.ts";
 
@@ -9,20 +7,16 @@ const DIVIDERS = ["line", "none"] as const;
 
 const WAKE_TRIGGERS = ["menu", "button"] as const;
 
-const SHOW_IDS_MESSAGE = markOwner('"show" lists ids, like ["rapid_fire"]');
+const SHOW_MESSAGE = "Pick the settings to show.";
 
-const SLEEP_AFTER_MESSAGE = "use a number of seconds, or 0 to stay on";
+const SLEEP_AFTER_MESSAGE = "Use a number of seconds, or 0 to stay on.";
 
-const STATUS_MESSAGE = 'use true, false, or an object like { "show": ["rapid_fire"] }';
+const STATUS_MESSAGE = "Turn it on or off, or choose what it shows.";
 
 const statusOptionsSchema = buildStrictObject(
   {
-    dashboard: z
-      .string({
-        error: 'use the "id" of a dashboard in the menu, like "dashboard": "stats"',
-      })
-      .optional(),
-    show: z.array(z.string({ error: SHOW_IDS_MESSAGE }), { error: SHOW_IDS_MESSAGE }).optional(),
+    dashboard: z.string({ error: "Pick a dashboard in the menu." }).optional(),
+    show: z.array(z.string({ error: SHOW_MESSAGE }), { error: SHOW_MESSAGE }).optional(),
     sleepAfter: z
       .number({ error: SLEEP_AFTER_MESSAGE })
       .min(0, { error: SLEEP_AFTER_MESSAGE })
@@ -31,18 +25,8 @@ const statusOptionsSchema = buildStrictObject(
     layout: chooseFrom(["rows", "big"]).optional(),
     title: chooseFrom(["name", "profile"]).optional(),
     values: chooseFrom(["plain", "boxed"]).optional(),
-    divider: z
-      .enum(DIVIDERS, {
-        error: (issue) =>
-          `the line under the title: ${suggestAlternatives(String(issue.input), DIVIDERS)}`,
-      })
-      .optional(),
-    wakeOn: z
-      .enum(WAKE_TRIGGERS, {
-        error: (issue) =>
-          `what wakes the dark screen: ${suggestAlternatives(String(issue.input), WAKE_TRIGGERS)}`,
-      })
-      .optional(),
+    divider: suggestChoice(DIVIDERS).optional(),
+    wakeOn: suggestChoice(WAKE_TRIGGERS).optional(),
   },
   STATUS_MESSAGE,
 );

@@ -113,7 +113,7 @@ export function placeItems<Item extends Placeable>(
   const fills = items.filter((item) => item.width === "fill").length;
   const spare = room - used;
   if (spare < 0)
-    return `they need ${used + gap * (items.length - 1)} pixels and there are ${right - left + 1}`;
+    return `${used + gap * (items.length - 1)} pixels, and only ${right - left + 1} fit`;
   let given = 0;
   let x = left;
   return items.map((item) => {

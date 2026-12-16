@@ -6,5 +6,5 @@ import { MenuError } from "./error.ts";
 export function parseMenuFile(input: unknown): ParsedMenuFile {
   const result = menuFileSchema.safeParse(input);
   if (result.success) return result.data;
-  throw new MenuError([...new Set(describeIssues(result.error.issues))]);
+  throw new MenuError(describeIssues(result.error.issues));
 }

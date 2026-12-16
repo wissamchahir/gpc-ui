@@ -1,6 +1,9 @@
 import { findButton, PLAYSTATION_PREFIX } from "../menu/controls/buttons.ts";
 import { findConstantValue } from "../../simulator/device/constants.ts";
 import type { Menu } from "../menu/model.ts";
+import { MenuError } from "../menu/error.ts";
+import { mention } from "../menu/mention.ts";
+import type { Problem } from "../menu/problem.ts";
 import { readLibraryFile } from "../library/files.ts";
 import { LIBRARY_ANCHORS } from "../library/anchors.ts";
 import type { Look } from "../options/catalog.ts";
@@ -78,6 +81,8 @@ function readMenuControls(model: Menu): Look {
   return { controls: look };
 }
 
+const CONTROLS_PATH = ["drawing", "controls"];
+
 const isTrigger = (candidate: Value): candidate is ActionControl["trigger"] =>
   FIRES.some((trigger) => trigger === candidate);
 const isBlock = (candidate: Value): candidate is Controls["block"] =>
@@ -144,10 +149,11 @@ export function readControls(
   const problems = findControlProblems(controls);
   const select = actions.select.trigger;
   if (hasHoldRows && select !== "press")
-    problems.push(
-      `controls: select fires on ${select === "doubleTap" ? "a double tap" : select}, but this menu has a hold action, which fills while select is held from its press; let select fire on press, or turn the row's hold off`,
-    );
-  if (problems.length) throw new Error(problems.join("\n"));
+    problems.push({
+      path: [...CONTROLS_PATH, "selectFires"],
+      message: `Select fires on ${select === "doubleTap" ? "a double tap" : select}, but this menu has a hold action, which fills while select is held. Let select fire on press, or turn off the row's hold.`,
+    });
+  if (problems.length > 0) throw new MenuError(problems);
   return controls;
 }
 
@@ -155,14 +161,15 @@ const canShare = (left: ActionControl, right: ActionControl) =>
   new Set([left.trigger, right.trigger]).size === 2 &&
   [left.trigger, right.trigger].every((trigger) => trigger === "release" || trigger === "hold");
 
-function findControlProblems(controls: Controls): string[] {
-  const problems: string[] = [];
+function findControlProblems(controls: Controls): Problem[] {
+  const problems: Problem[] = [];
   const { actions, repeat } = controls;
   for (const action of CONTROL_ACTIONS) {
     if (actions[action].modifier === actions[action].button)
-      problems.push(
-        `controls: ${action} is held with its own button; pick another button for ${action}With, or "none"`,
-      );
+      problems.push({
+        path: [...CONTROLS_PATH, `${action}With`],
+        message: `${mention(action)} is held with its own button. Pick another button, or "none".`,
+      });
   }
   MENU_ACTIONS.forEach((action, index) => {
     for (const other of MENU_ACTIONS.slice(index + 1)) {
@@ -172,19 +179,22 @@ function findControlProblems(controls: Controls): string[] {
         continue;
       const name =
         (left.modifier ? `${shortenName(left.modifier)} + ` : "") + shortenName(left.button);
-      problems.push(
-        `controls: ${action} and ${other} are both ${name}; give each its own button, or let one fire on release and the other on hold`,
-      );
+      problems.push({
+        path: [...CONTROLS_PATH, other],
+        message: `${mention(action)} and ${mention(other)} are both ${name}. Give each its own button, or let one fire on release and the other on hold.`,
+      });
     }
   });
   if (repeat && repeat.fastEvery > repeat.every)
-    problems.push(
-      `controls: repeatFastEvery ${repeat.fastEvery} ms is slower than repeatEvery ${repeat.every} ms`,
-    );
+    problems.push({
+      path: [...CONTROLS_PATH, "repeatFastEvery"],
+      message: `The fast repeat, every ${repeat.fastEvery} ms, is slower than the normal repeat, every ${repeat.every} ms. Use ${repeat.every} ms or less.`,
+    });
   if (repeat && repeat.fastAfter !== 0 && repeat.fastAfter < repeat.delay)
-    problems.push(
-      `controls: repeatFastAfter ${repeat.fastAfter} ms comes before the first repeat at repeatDelay ${repeat.delay} ms; make it ${repeat.delay} or more, or 0 for never`,
-    );
+    problems.push({
+      path: [...CONTROLS_PATH, "repeatFastAfter"],
+      message: `The fast repeat starts at ${repeat.fastAfter} ms, before the first repeat at ${repeat.delay} ms. Use ${repeat.delay} ms or more, or 0 for never.`,
+    });
   return problems;
 }
 

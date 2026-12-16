@@ -8,9 +8,7 @@ const TOAST_LOOKS = ["bar", "top", "center", "full"] as const;
 
 export type ToastLook = (typeof TOAST_LOOKS)[number];
 
-const LOOK_MESSAGE = `use ${formatQuotedList(TOAST_LOOKS)}`;
-
-const TOAST_MESSAGE = `${LOOK_MESSAGE}, or an object like { "look": "full", "anchor": "center" }`;
+const TOAST_MESSAGE = `Pick one of ${formatQuotedList(TOAST_LOOKS)}, or set the details.`;
 
 export const toastSchema = z.union(
   [

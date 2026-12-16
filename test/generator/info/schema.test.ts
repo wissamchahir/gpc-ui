@@ -45,18 +45,18 @@ test("the label of an info row stays put when its value changes", () => {
 test("an info row's minimum and maximum must make sense", () => {
   assert.throws(
     () => generatePreview(buildInfoFile({ minimum: 100, maximum: 0 })),
-    /"minimum" 100 must be below "maximum" 0/,
+    /Use a maximum above the minimum, 100/,
   );
   assert.throws(
     () => generatePreview(buildInfoFile({ minimum: 1.5 })),
-    /"minimum" must be a whole number/,
+    /minimum: Use a whole number from/,
   );
   assert.throws(
     () => generatePreview(buildInfoFile({ bar: [0, 100], maximum: 50 })),
-    /a bar takes its range from "bar"/,
+    /A bar takes its range from "bar"/,
   );
   assert.throws(
     () => generatePreview(buildInfoFile({ onOff: true, minimum: 0 })),
-    /ON and OFF have no "minimum"/,
+    /ON and OFF have no range/,
   );
 });

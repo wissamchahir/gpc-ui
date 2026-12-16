@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Place } from "../build/problem.ts";
 import { readOutput, type Build } from "../build/use-build.ts";
 import { usePreview } from "../build/use-preview.ts";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
@@ -84,6 +85,10 @@ export function Stage({
   });
   useModeShortcuts(setMode);
   const select = (path: Path) => editor.dispatch({ kind: "select", path });
+  const show = (place: Place) => {
+    select(place.path);
+    if (place.field !== null) onFocusOption(place.field.key);
+  };
 
   const pick = (screenPick: ScreenPick): boolean => {
     const path = pickPath(editor.file, selected, screenPick);
@@ -103,7 +108,9 @@ export function Stage({
 
   return (
     <Panel element="section" label="Zen screen" className={className}>
-      <PanelHead title="Screen" />
+      <PanelHead title="Screen">
+        {build.kind === "failed" && <Problems problems={build.problems} onShow={show} />}
+      </PanelHead>
       <div className="stage-row panel__fill">
         <Sidebar
           mode={shownMode}
@@ -128,9 +135,6 @@ export function Stage({
           />
         </div>
       </div>
-      {build.kind === "failed" && (
-        <Problems problems={build.problems} className="panel__fixed" onSelect={select} />
-      )}
     </Panel>
   );
 }

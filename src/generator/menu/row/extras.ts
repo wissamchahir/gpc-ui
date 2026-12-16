@@ -1,5 +1,7 @@
 import { ONLY_KINDS } from "../controls/device.ts";
-import { joinQuoted } from "../../words/quoted-list.ts";
+import { formatQuotedList } from "../../words/quoted-list.ts";
+import { mention } from "../mention.ts";
+import type { Path } from "../problem.ts";
 import type { Item } from "../schema/items.ts";
 import { canGridHold } from "../../grid/reader.ts";
 import { MAXIMUM_ICON_SIZE } from "../limits.ts";
@@ -12,24 +14,23 @@ import { ONLY_KINDS_MESSAGE } from "../schema/item/common.ts";
 
 const INVERT_PREFIX = "!";
 
-function buildHelpLineMessage(key: "whenHelp" | "onlyHelp"): string {
-  return `"${key}" goes on the help line of a waiting row, so the menu needs "hidden": "dimmed" or "hidden": "strike"`;
-}
+const HELP_LINE_MESSAGE = `This help only shows when ${mention("hidden")} is dimmed or strike. Change that setting.`;
 
 type RowContext = {
   readonly reader: Reader;
   readonly item: Item;
   readonly row: Row;
-  readonly where: string;
+  readonly where: Path;
 };
 
 function readHelp({ reader, item, row, where }: RowContext, isGrid: boolean): void {
   if (item.help === undefined) return;
   const { reportProblem, say } = reader;
   const help = say(item.help);
-  checkText(help, `${where} help`, reportProblem);
-  checkHelpLength(help, `${where} help`, reportProblem);
-  if (isGrid) reportProblem(where, "a grid has no help line; its label shows under the icons");
+  const helpPath = [...where, "help"];
+  checkText(help, helpPath, reportProblem);
+  checkHelpLength(help, helpPath, reportProblem);
+  if (isGrid) reportProblem(helpPath, "A grid has no help line. Take out the help.");
   if (row.kind !== "header") row.help = help;
 }
 
@@ -54,10 +55,10 @@ function readWhen({ reader, item, row, where }: RowContext, follows: Row[]): voi
       follows,
     });
   } else if (item.whenHelp !== undefined) {
-    reportProblem(where, '"whenHelp" says why a row is waiting, so the row needs a "when"');
+    reportProblem([...where, "whenHelp"], `This help needs a ${mention("when")}. Add one.`);
   }
   if (item.whenHelp !== undefined && !isListedWhenHidden(style))
-    reportProblem(where, buildHelpLineMessage("whenHelp"));
+    reportProblem([...where, "whenHelp"], HELP_LINE_MESSAGE);
 }
 
 function readOnly({ reader, item, row, where }: RowContext, follows: Row[]): void {
@@ -69,9 +70,12 @@ function readOnly({ reader, item, row, where }: RowContext, follows: Row[]): voi
   } = reader;
   if (item.only !== undefined) {
     const kind = item.only.trim().toLowerCase();
-    if (ONLY_KINDS[kind] === undefined) reportProblem(where, ONLY_KINDS_MESSAGE);
+    if (ONLY_KINDS[kind] === undefined) reportProblem([...where, "only"], ONLY_KINDS_MESSAGE);
     else if (item.when !== undefined)
-      reportProblem(where, 'a row waits for one thing: give it "when" or "only", not both');
+      reportProblem(
+        [...where, "only"],
+        `A row waits for one thing. Take out ${mention("when")} or ${mention("only")}.`,
+      );
     else
       onlys.push({
         row,
@@ -81,20 +85,17 @@ function readOnly({ reader, item, row, where }: RowContext, follows: Row[]): voi
         onlyHelp: item.onlyHelp === undefined ? undefined : say(item.onlyHelp),
       });
   } else if (item.onlyHelp !== undefined) {
-    reportProblem(
-      where,
-      '"onlyHelp" says why a row is waiting for a controller, so the row needs an "only"',
-    );
+    reportProblem([...where, "onlyHelp"], `This help needs an ${mention("only")}. Add one.`);
   }
   if (item.onlyHelp !== undefined && !isListedWhenHidden(style))
-    reportProblem(where, buildHelpLineMessage("onlyHelp"));
+    reportProblem([...where, "onlyHelp"], HELP_LINE_MESSAGE);
 }
 
 function checkCanHold({ reader, row, where }: RowContext, container: "carousel" | "grid"): void {
   if (!canGridHold(row.kind))
     reader.reportProblem(
       where,
-      `a ${container} holds items that open a screen or run an action; a setting, header or hold action belongs in a list`,
+      `A ${container} only holds items that open a screen or run an action. Move this item to a list.`,
     );
 }
 
@@ -104,7 +105,7 @@ function readGridIcon(context: RowContext): void {
   if (item.icon === undefined)
     reader.reportProblem(
       where,
-      `every item in a grid needs an "icon": rows of # and ., up to ${MAXIMUM_ICON_SIZE} by ${MAXIMUM_ICON_SIZE}`,
+      `Every item in a grid needs an icon, up to ${MAXIMUM_ICON_SIZE} by ${MAXIMUM_ICON_SIZE}. Add one.`,
     );
   else row.icon = readIcon(reader, item.icon, where);
 }
@@ -122,22 +123,29 @@ function readListIcon({ reader, item, row, where }: RowContext, screen: Screen):
     content: { infos, symbols },
   } = reader;
   const name = Array.isArray(item.icon) ? encodeCustomIcon(item.icon) : item.icon;
+  const iconPath = [...where, "icon"];
   if (name === null)
     reportProblem(
-      where,
-      `"icon" drawn on a row is up to ${ICON_SIZE} rows of up to ${ICON_SIZE} # and . each`,
+      iconPath,
+      `Draw the icon with up to ${ICON_SIZE} rows of up to ${ICON_SIZE} characters, using # for a lit pixel and . for a dark one.`,
     );
   else if (!Object.hasOwn(ICONS, name) && !name.startsWith(CUSTOM_ICON_PREFIX))
     reportProblem(
-      where,
-      `"icon" on a row is one of ${joinQuoted(Object.keys(ICONS))}, or your own ${ICON_SIZE} by ${ICON_SIZE} rows of # and .`,
+      iconPath,
+      `There's no icon called "${name}". Pick one of ${formatQuotedList(Object.keys(ICONS))}, or draw your own.`,
     );
   else if (row.kind === "header" || row.kind === "fold")
-    reportProblem(where, "a heading has no icon");
+    reportProblem(iconPath, "A heading has no icon. Take out the icon.");
   else if (row.kind === "hold")
-    reportProblem(where, "a hold row draws its own label as it fills, so it has no icon");
+    reportProblem(
+      iconPath,
+      "A hold row draws its own label, so it has no icon. Take out the icon.",
+    );
   else if (row.kind === "info" && infos[row.argument]?.big)
-    reportProblem(where, "a big info row has its label above its value, so it has no icon");
+    reportProblem(
+      iconPath,
+      "A big info row shows its label above its value, so it has no icon. Take out the icon.",
+    );
   else {
     if (!symbols.includes(name)) symbols.push(name);
     row.symbol = symbols.indexOf(name);
@@ -150,7 +158,7 @@ export function readRowExtras(
   item: Item,
   screen: Screen,
   rowIndex: number,
-  where: string,
+  where: Path,
   isGrid: boolean,
   isCarousel = false,
 ): void {

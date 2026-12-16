@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { generateUnoptimized } from "../../../../src/generator/generate/unoptimized.ts";
+import { MenuError } from "../../../../src/generator/menu/error.ts";
 import { readResolvedMenu } from "../../../../src/generator/resolve/read.ts";
 import type { MenuFile, DrawingItem } from "../../../../src/generator/generate/menu-file.ts";
 import type { Look } from "../../../../src/generator/options/catalog.ts";
@@ -78,5 +79,14 @@ test("a root grid translates its layout and preserves explicit drawing overrides
 test("short spacing outside the drawing range raises an error that names the range", () => {
   const grid = structuredClone(GRID_PAGE);
   requireValue(grid.menu.items[1])["gap"] = 9;
-  assert.throws(() => readResolvedMenu(grid), /cells.spacing.*0 to 8/);
+  assert.throws(
+    () => readResolvedMenu(grid),
+    (error: unknown) => {
+      assert.ok(error instanceof MenuError);
+      assert.deepEqual(error.problems, [
+        { path: ["menu", "items", 1, "gap"], message: "Use a whole number from 0 to 8." },
+      ]);
+      return true;
+    },
+  );
 });

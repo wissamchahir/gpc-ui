@@ -2,10 +2,14 @@ import { resolveLook, validateLook } from "../../options/catalog.ts";
 import { readRowLook } from "../../menu/row/looks.ts";
 import type { DrawingItem } from "../../generate/menu-file.ts";
 import type { ItemModel } from "../../resolve/model.ts";
+import type { Path } from "../../menu/problem.ts";
+import type { Walked } from "../../resolve/walk-screens.ts";
 import { KIND_NUMBER } from "../../items/kinds.ts";
 import { readSettingRow } from "../settings/read.ts";
 import type { ModelRow, ReaderState, ModelInfo } from "../state.ts";
-import type { ScreenContext, RowState } from "../screens/context.ts";
+import type { LocatedSource, ScreenContext, RowState } from "../screens/context.ts";
+import { BAR_RANGE_MESSAGE } from "../../menu/schema/item/bar.ts";
+import { UNDRAWABLE_ROW_MESSAGE } from "../undrawable-row.ts";
 import { THENS } from "../../menu/schema/then.ts";
 import { findActionNumber, USER_ACTION_NUMBER } from "../../generate/actions.ts";
 import { NO_CONDITION } from "../../menu/row/condition.ts";
@@ -14,12 +18,18 @@ import { FORMATTED_NUMBER_LIMIT, PLAIN_NUMBER_LIMIT } from "../settings/limits.t
 import { requireOption } from "../require-option.ts";
 import { GAUGE_SCREEN_KINDS } from "../../screens/kinds.ts";
 
-function readRowKind(context: ScreenContext, row: ModelRow, source: DrawingItem, item: ItemModel) {
+function readRowKind(
+  context: ScreenContext,
+  row: ModelRow,
+  located: LocatedSource,
+  item: ItemModel,
+) {
   const { state, rowState } = context;
+  const { source } = located;
   const { kind } = row;
   switch (kind) {
     case "setting":
-      return readSettingRow(context, row, source, item);
+      return readSettingRow(context, row, located, item);
     case "open":
       item.kind = KIND_NUMBER.SUBMENU;
       item.target = row.argument;
@@ -34,7 +44,7 @@ function readRowKind(context: ScreenContext, row: ModelRow, source: DrawingItem,
     case "fold":
       return readFoldRow(rowState, row, source, item);
     case "info":
-      return readInfoRow(context, row, item);
+      return readInfoRow(context, row, located.path, item);
     case "option":
       return readOptionRow(state, rowState, row, item);
     case "space":
@@ -42,28 +52,27 @@ function readRowKind(context: ScreenContext, row: ModelRow, source: DrawingItem,
       return;
     case "action":
     case "hold":
-      return readActionRow(state, row, source, item);
+      return readActionRow(state, row, located, item);
     case "choose":
     case "pick":
       break;
     default:
       kind satisfies never;
   }
-  state.problems.push(`${row.label}: a ${kind} row is not drawn by the new library yet`);
+  state.problems.push({ path: row.source, message: UNDRAWABLE_ROW_MESSAGE });
 }
 
 export const MISSING_INFO_MESSAGE = "an info row has no info";
 
 export function readRow(context: ScreenContext, row: ModelRow) {
-  const { state, walkedScreen, where, rowState } = context;
-  const source = takeRowSource(context, row);
-  if (!source) {
-    state.problems.push(
-      `${where}: the ${row.kind} row ${row.label} has no place in the menu file the new library can draw`,
-    );
+  const { state, walkedScreen, rowState } = context;
+  const located = takeRowSource(context, row);
+  if (!located) {
+    state.problems.push({ path: row.source, message: UNDRAWABLE_ROW_MESSAGE });
     return;
   }
-  state.problems.push(...validateLook(source.drawing, "item", row.label));
+  const { source } = located;
+  state.problems.push(...validateLook(source.drawing, "item", [...located.path, "drawing"]));
   const item: ItemModel = {
     ...blankItem,
     label: row.label,
@@ -71,7 +80,7 @@ export function readRow(context: ScreenContext, row: ModelRow) {
     look: resolveLook("item", [...walkedScreen.chain, readRowLook(source), source.drawing]),
     source,
   };
-  readRowKind(context, row, source, item);
+  readRowKind(context, row, located, item);
   placeInFold(context, row, source, item);
   item.when = row.when;
   item.whenHelp = row.why ?? "";
@@ -90,19 +99,24 @@ const readThen = (source: DrawingItem) => {
   return source["then"];
 };
 
-function readAction(state: ReaderState, row: ModelRow, source: DrawingItem, item: ItemModel) {
-  const action = source["do"];
+function readAction(state: ReaderState, row: ModelRow, located: LocatedSource, item: ItemModel) {
+  const action = located.source["do"];
   if (action === "reset") item.action = findActionNumber("RESET");
   else if (action === "close") item.action = findActionNumber("CLOSE");
   else if (action === undefined) {
     item.action = USER_ACTION_NUMBER;
     item.slot = row.argument;
-  } else state.problems.push(`${row.label}: a button can reset or close`);
+  } else
+    state.problems.push({
+      path: [...located.path, "do"],
+      message: "A button can only reset the menu or close it. Pick one of them.",
+    });
 }
 
-function readActionRow(state: ReaderState, row: ModelRow, source: DrawingItem, item: ItemModel) {
+function readActionRow(state: ReaderState, row: ModelRow, located: LocatedSource, item: ItemModel) {
+  const { source } = located;
   item.kind = KIND_NUMBER.BUTTON;
-  readAction(state, row, source, item);
+  readAction(state, row, located, item);
   if (typeof source["confirm"] === "string") item.confirm = source["confirm"];
   const then = readThen(source);
   item.then = Math.max(
@@ -179,7 +193,7 @@ function readInfoShape(context: ScreenContext, row: ModelRow, info: ModelInfo, i
   }
 }
 
-function readInfoRow(context: ScreenContext, row: ModelRow, item: ItemModel) {
+function readInfoRow(context: ScreenContext, row: ModelRow, path: Path, item: ItemModel) {
   const info = context.state.model.infos[row.argument];
   if (info === undefined) throw new Error(MISSING_INFO_MESSAGE);
   item.kind = KIND_NUMBER.INFO;
@@ -189,7 +203,7 @@ function readInfoRow(context: ScreenContext, row: ModelRow, item: ItemModel) {
   if (info.big) item.span = info.big.span;
   readInfoShape(context, row, info, item);
   if (info.style === "bar" && info.maximum <= info.minimum)
-    context.state.problems.push(`${row.label}: a meter needs a highest value above its lowest`);
+    context.state.problems.push({ path: [...path, "bar"], message: BAR_RANGE_MESSAGE });
 }
 
 function readOptionRow(state: ReaderState, rowState: RowState, row: ModelRow, item: ItemModel) {
@@ -216,12 +230,21 @@ function placeInFold(
   }
 }
 
+const locateSource = ({ items, paths }: Walked, index: number): LocatedSource | undefined => {
+  const source = items[index];
+  const path = paths[index];
+  return source === undefined || path === undefined ? undefined : { source, path };
+};
+
 function takeRowSource(
   { screen, walkedScreen, rowState }: ScreenContext,
   row: ModelRow,
-): DrawingItem | null | undefined {
-  if (GAUGE_SCREEN_KINDS.includes(screen.kind)) return walkedScreen.source;
-  if (row.kind === "space") return {};
-  if (row.kind === "option") return walkedScreen.items[rowState.sourceIndex - 1];
-  return walkedScreen.items[rowState.sourceIndex++];
+): LocatedSource | undefined {
+  if (GAUGE_SCREEN_KINDS.includes(screen.kind))
+    return walkedScreen.source
+      ? { source: walkedScreen.source, path: walkedScreen.path }
+      : undefined;
+  if (row.kind === "space") return { source: {}, path: row.source };
+  if (row.kind === "option") return locateSource(walkedScreen, rowState.sourceIndex - 1);
+  return locateSource(walkedScreen, rowState.sourceIndex++);
 }

@@ -8,6 +8,8 @@ import { addSpaceRows, createRow } from "../menu/reader.ts";
 import { chooseBigFont } from "../menu/row/looks.ts";
 import { readSampling, readUnit, readVariable } from "../menu/values/read.ts";
 import { BAR_RANGE_MESSAGE } from "../menu/schema/item/bar.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
 
 interface InfoRange {
   readonly style: Info["style"];
@@ -24,25 +26,29 @@ function readRangeStyle(
   reportProblem: ReportProblem,
   item: ItemOf<"info">,
   unit: string,
-  where: string,
+  where: Path,
 ): InfoRange {
   let style: Info["style"] = "number";
   let minimum = STORED_MINIMUM;
   let maximum = STORED_MAXIMUM;
   if (item.bar !== undefined && item.onOff)
-    reportProblem(where, 'use either "bar" or "onOff", not both');
+    reportProblem(
+      [...where, "onOff"],
+      `A row shows a bar or ON and OFF, not both. Take out ${mention("bar")}, or take out this one.`,
+    );
   if (item.bar !== undefined) {
     style = "bar";
-    if (item.bar[0] >= item.bar[1]) reportProblem(where, BAR_RANGE_MESSAGE);
+    if (item.bar[0] >= item.bar[1]) reportProblem([...where, "bar"], BAR_RANGE_MESSAGE);
     else if (item.bar[0] < STORED_MINIMUM || item.bar[1] > STORED_MAXIMUM)
-      reportProblem(where, `"bar" must be between ${STORED_MINIMUM} and ${STORED_MAXIMUM}`);
+      reportProblem([...where, "bar"], `Use numbers from ${STORED_MINIMUM} to ${STORED_MAXIMUM}.`);
     else [minimum, maximum] = item.bar;
-    if (unit !== "") reportProblem(where, 'a bar has no number to put a "unit" on');
+    if (unit !== "") reportProblem([...where, "unit"], "A bar has no unit. Take out the unit.");
   } else if (item.onOff) {
     style = "switch";
     minimum = 0;
     maximum = 1;
-    if (unit !== "") reportProblem(where, 'ON and OFF have no "unit"');
+    if (unit !== "")
+      reportProblem([...where, "unit"], "ON and OFF have no unit. Take out the unit.");
   }
   return { style, minimum, maximum };
 }
@@ -51,7 +57,7 @@ function readGivenRange(
   reportProblem: ReportProblem,
   item: ItemOf<"info">,
   range: InfoRange,
-  where: string,
+  where: Path,
 ): InfoRange {
   const { style } = range;
   let { minimum, maximum } = range;
@@ -60,21 +66,21 @@ function readGivenRange(
     if (given === undefined) continue;
     if (style !== "number")
       reportProblem(
-        where,
+        [...where, key],
         style === "bar"
-          ? `a bar takes its range from "bar", so it has no "${key}"`
-          : `ON and OFF have no "${key}"`,
+          ? `A bar takes its range from ${mention("bar")}. Take out this setting.`
+          : "ON and OFF have no range. Take out this setting.",
       );
     else if (!Number.isInteger(given) || given < STORED_MINIMUM || given > STORED_MAXIMUM)
       reportProblem(
-        where,
-        `"${key}" must be a whole number from ${STORED_MINIMUM} to ${STORED_MAXIMUM}`,
+        [...where, key],
+        `Use a whole number from ${STORED_MINIMUM} to ${STORED_MAXIMUM}.`,
       );
     else if (key === "minimum") minimum = given;
     else maximum = given;
   }
   if (minimum >= maximum)
-    reportProblem(where, `"minimum" ${minimum} must be below "maximum" ${maximum}`);
+    reportProblem([...where, "maximum"], `Use a maximum above the minimum, ${minimum}.`);
   return { style, minimum, maximum };
 }
 
@@ -82,7 +88,7 @@ function readBarLimits(
   reportProblem: ReportProblem,
   item: ItemOf<"info">,
   { style, minimum, maximum }: InfoRange,
-  where: string,
+  where: Path,
 ): BarLimits {
   const limits: Record<"low" | "high", number | null> = { low: null, high: null };
   for (const key of ["low", "high"] as const) {
@@ -90,18 +96,18 @@ function readBarLimits(
     if (given === undefined) continue;
     if (style !== "bar")
       reportProblem(
-        where,
-        `"${key}" is where a bar turns inverted, so the row needs a "bar": [minimum, maximum]`,
+        [...where, key],
+        `This is where a bar turns inverted, and this row has no bar. Add ${mention("bar")}.`,
       );
     else if (given < minimum || given > maximum)
       reportProblem(
-        where,
-        `"${key}" must be a whole number from ${minimum} to ${maximum}, the ends of the bar`,
+        [...where, key],
+        `Use a whole number from ${minimum} to ${maximum}, the ends of the bar.`,
       );
     else limits[key] = given;
   }
   if (limits.low !== null && limits.high !== null && limits.low >= limits.high)
-    reportProblem(where, `"low" ${limits.low} must be below "high" ${limits.high}`);
+    reportProblem([...where, "high"], `Use a high limit above the low limit, ${limits.low}.`);
   return limits;
 }
 
@@ -109,12 +115,12 @@ function readBigInfo(
   reader: Reader,
   { style, minimum, maximum }: InfoRange,
   unit: string,
-  where: string,
+  where: Path,
 ): BigInfo {
   if (style === "bar")
     reader.reportProblem(
-      where,
-      'a bar has no number to make big; use "look": "big" on a number or an "onOff" row',
+      [...where, "look"],
+      `A bar has no number to make big. Change the ${mention("look")}, or take out ${mention("bar")}.`,
     );
   const characters =
     style === "switch"
@@ -131,33 +137,35 @@ function checkGraphRow(
   reportProblem: ReportProblem,
   style: Info["style"],
   limits: BarLimits,
-  where: string,
+  where: Path,
 ): void {
   if (style !== "bar")
     reportProblem(
-      where,
-      'a graph row needs "bar": [minimum, maximum], the bottom and top of its plot',
+      [...where, "look"],
+      `A graph row needs a bar for the bottom and top of its plot. Add ${mention("bar")}.`,
     );
-  if (limits.low !== null || limits.high !== null)
-    reportProblem(where, 'a graph row has no "low" or "high"; they invert a bar');
+  for (const key of ["low", "high"] as const)
+    if (limits[key] !== null)
+      reportProblem([...where, key], "A graph row has no inverted bar. Take out this limit.");
 }
 
 export function readInfoItem(
   reader: Reader,
   item: ItemOf<"info">,
   screen: Screen,
-  where: string,
+  where: Path,
+  source: Path = [...where, "info"],
 ): void {
   const {
     reportProblem,
     content: { infos, graphs },
   } = reader;
   const label = item.info;
-  const variable = readVariable(reader, item.value, where);
+  const variable = readVariable(reader, item.value, [...where, "value"]);
   if (hasConstant(variable))
     reportProblem(
-      where,
-      `the info row "${label}" shows ${variable}, a built-in constant; it needs a variable from your own code, like "my_kills"; to plot a controller input, use a graph screen`,
+      [...where, "value"],
+      `"${variable}" is a built-in constant, not a variable from your own code. Use a variable like "my_kills", or use a graph to plot a controller input.`,
     );
   const unit = item.unit === undefined ? "" : readUnit(reader, item.unit, where);
   const range = readGivenRange(
@@ -168,8 +176,13 @@ export function readInfoItem(
   );
   const { style, minimum, maximum } = range;
   const limits = readBarLimits(reportProblem, item, range, where);
-  if (item.look !== "graph" && (item.samples !== undefined || item.every !== undefined))
-    reportProblem(where, '"samples" and "every" are for "look": "graph"');
+  if (item.look !== "graph")
+    for (const key of ["samples", "every"] as const)
+      if (item[key] !== undefined)
+        reportProblem(
+          [...where, key],
+          `Only a graph row has this setting. Set ${mention("look")} to graph, or take out this setting.`,
+        );
   const bigInfo = item.look === "big" ? readBigInfo(reader, range, unit, where) : null;
   if (item.look === "graph") {
     checkGraphRow(reportProblem, style, limits, where);
@@ -194,6 +207,6 @@ export function readInfoItem(
     high: limits.high,
     big: bigInfo,
   });
-  screen.rows.push(createRow(reader, label, "info", infos.length - 1));
-  if (bigInfo !== null) addSpaceRows(reader, screen, bigInfo.span);
+  screen.rows.push(createRow(reader, { label, kind: "info", argument: infos.length - 1, source }));
+  if (bigInfo !== null) addSpaceRows(reader, screen, bigInfo.span, source);
 }

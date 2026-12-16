@@ -1,5 +1,9 @@
 import type { WordsFile } from "../menu/schema/words.ts";
 import { HELP_CHARACTERS, LINE_CHARACTERS, PROFILE_NAME_CHARACTERS } from "../menu/limits.ts";
+import { describeTooLong } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
+import type { ReportProblem } from "../menu/reader.ts";
 
 export interface Words {
   yes: string;
@@ -36,6 +40,7 @@ export interface Words {
 }
 
 const LABEL_PLACEHOLDER = "{label}";
+const WORDS_KEY = "words";
 
 const DEFAULT_WORDS: Words = {
   yes: "Yes",
@@ -94,7 +99,6 @@ const GROUPS: readonly Group[] = [
 ];
 
 const CHARACTER_WIDTH = 7;
-const SMALL_FONT_LIMIT = 9;
 const BUTTON_CHARACTERS = 7;
 const BAR_BUTTON_CHARACTERS = 6;
 const SWITCH_CHARACTERS = 9;
@@ -129,35 +133,17 @@ const LIMITS: Readonly<Record<string, number>> = {
   "onlyHelp.xbox": HELP_CHARACTERS,
 };
 
-const PLACE_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  yes: "the dialog's Yes button",
-  no: "the dialog's No button",
-  on: "a switch's value",
-  off: "a switch's value",
-  picked: "the word after a several's count",
-  profile: "the profile row's label in pop-ups",
-  hints: "the hint bar",
-  steps: "a steps screen's bottom bar",
-  digits: "the digit editor's bottom bar",
-  name: "the name entry's bottom bar",
-  popup: "a row pop-up",
-  titles: "a screen title",
-  messages: "a quick message",
-  whenHelp: "the help line",
-  onlyHelp: "the help line",
-};
-
 const removeLabel = (text: string) => text.replaceAll(LABEL_PLACEHOLDER, "");
 
 export function readWords(
   given: WordsFile | undefined,
   expandText: (text: string) => string,
-  checkText: (text: string, where: string) => void,
-  reportProblem: (where: string, message: string) => void,
+  checkText: (text: string, where: Path) => void,
+  reportProblem: ReportProblem,
 ): Words {
   const words: Words = structuredClone(DEFAULT_WORDS);
   if (given === undefined) return words;
-  const readWord = (value: string | undefined, key: string, where: string): string | null => {
+  const readWord = (value: string | undefined, key: string, where: Path): string | null => {
     if (value === undefined) return null;
     const isTemplated = key.startsWith("whenHelp.");
     if (
@@ -165,27 +151,25 @@ export function readWords(
       value.includes(LABEL_PLACEHOLDER) &&
       value.split(LABEL_PLACEHOLDER).length > 2
     )
-      reportProblem(where, `"${LABEL_PLACEHOLDER}" can be in it once`);
+      reportProblem(where, `Use ${LABEL_PLACEHOLDER} once at most.`);
     const expanded = isTemplated
       ? value.split(LABEL_PLACEHOLDER).map(expandText).join(LABEL_PLACEHOLDER)
       : expandText(value);
     const shown = removeLabel(expanded);
     if (isTemplated && shown === "")
-      reportProblem(where, `needs some text besides ${LABEL_PLACEHOLDER}`);
+      reportProblem(where, `Add some text besides ${LABEL_PLACEHOLDER}.`);
     else checkText(isTemplated ? shown : expanded, where);
     const limit = LIMITS[key];
     if (limit !== undefined && shown.length > limit) {
-      const [group = ""] = key.split(".");
-      const placeDescription = PLACE_DESCRIPTIONS[key] ?? PLACE_DESCRIPTIONS[group];
       reportProblem(
         where,
-        `"${expanded}" is ${shown.length} characters; ${placeDescription} has room for ${limit}${limit <= SMALL_FONT_LIMIT ? ` (${limit * CHARACTER_WIDTH} pixels in the small font)` : ""}`,
+        `"${expanded}" is ${shown.length} characters, and only ${limit} fit${isTemplated ? ` besides ${LABEL_PLACEHOLDER}` : ""}. Shorten it.`,
       );
     }
     return expanded;
   };
   for (const key of SINGLES) {
-    const expanded = readWord(Reflect.get(given, key), key, `words ${key}`);
+    const expanded = readWord(Reflect.get(given, key), key, [WORDS_KEY, key]);
     if (expanded !== null) words[key] = expanded;
   }
   for (const group of GROUPS) {
@@ -194,7 +178,7 @@ export function readWords(
     const target = words[group];
     const replacements: Record<string, string> = {};
     for (const key of Object.keys(target)) {
-      const expanded = readWord(Reflect.get(part, key), `${group}.${key}`, `words ${group} ${key}`);
+      const expanded = readWord(Reflect.get(part, key), `${group}.${key}`, [WORDS_KEY, group, key]);
       if (expanded !== null) replacements[key] = expanded;
     }
     Object.assign(target, replacements);
@@ -268,54 +252,48 @@ function measureWordPlaces(words: Words): WordPlaces {
   };
 }
 
-export function checkWordsFit(
-  words: Words,
-  listCell: number,
-  reportProblem: (where: string, message: string) => void,
-): void {
+export function checkWordsFit(words: Words, listCell: number, reportProblem: ReportProblem): void {
   const places = measureWordPlaces(words);
-  const checkRoom = (
-    where: string,
-    text: string,
-    from: number,
-    to: number,
-    placeDescription: string,
-  ) => {
+  const checkRoom = (where: Path, text: string, from: number, to: number, neighbor: string) => {
     if (from + text.length * CHARACTER_WIDTH > to)
       reportProblem(
         where,
-        `"${text}" is ${text.length} characters; ${placeDescription} has room for ${Math.max(0, Math.floor((to - from) / CHARACTER_WIDTH))} there (${Math.max(0, to - from)} pixels)`,
+        describeTooLong(
+          text,
+          Math.max(0, Math.floor((to - from) / CHARACTER_WIDTH)),
+          ` beside "${neighbor}"`,
+        ),
       );
   };
   for (const key of HINT_KEYS) {
     checkRoom(
-      `words hints ${key}`,
+      [WORDS_KEY, "hints", key],
       words.hints[key],
       HINT_START,
       places.hintsBack - BAR_GAP_ROOM,
-      `beside "${pickHintsBackWord(words)}", the hint bar`,
+      pickHintsBackWord(words),
     );
   }
   checkRoom(
-    "words hints change",
+    [WORDS_KEY, "hints", "change"],
     words.hints.change,
     HINT_CHANGE_START,
     places.hintsBack - BAR_GAP_ROOM,
-    `beside "${pickHintsBackWord(words)}", the hint bar`,
+    pickHintsBackWord(words),
   );
   checkRoom(
-    "words steps previous",
+    [WORDS_KEY, "steps", "previous"],
     words.steps.previous,
     STEPS_PREVIOUS_START,
     places.stepsForward - BAR_GAP_ROOM,
-    `beside "${pickStepsForwardWord(words)}", a steps screen's bar`,
+    pickStepsForwardWord(words),
   );
   checkRoom(
-    "words digits keep",
+    [WORDS_KEY, "digits", "keep"],
     words.digits.keep,
     DIGITS_KEEP_START,
     places.digitsBack - BAR_GAP_ROOM,
-    `beside "${words.digits.cancel}", the digit editor's bar`,
+    words.digits.cancel,
   );
   if (places.nameGap < NAME_BUTTON_GAP) {
     const needs =
@@ -323,22 +301,23 @@ export function checkWordsFit(
       (words.name.save.length + words.name.back.length + words.name.case.length) * CHARACTER_WIDTH +
       (NAME_BUTTON_COUNT - 1) * NAME_BUTTON_GAP;
     reportProblem(
-      "words name",
-      `"${words.name.save}", "${words.name.back}" and "${words.name.case}" don't fit on the name entry's bar together: with a button before each and a gap between, they need ${needs} pixels of the ${NAME_BAR_WIDTH - 1}`,
+      [WORDS_KEY, "name"],
+      `"${words.name.save}", "${words.name.back}" and "${words.name.case}" need ${needs} pixels together, and only ${NAME_BAR_WIDTH - 1} fit. Shorten one of them.`,
     );
   }
   const valueRoom = Math.max(MINIMUM_VALUE_ROOM, VALUE_ROOM_CHARACTERS * listCell);
+  const valueCharacters = Math.floor(valueRoom / listCell);
   const switchWord = pickLongest(words.on, words.off);
-  if (switchWord.length * listCell > valueRoom)
+  if (switchWord.length > valueCharacters)
     reportProblem(
-      `words ${switchWord === words.on ? "on" : "off"}`,
-      `"${switchWord}" is ${switchWord.length * listCell} pixels wide in the lists' font; a switch's value has room for ${valueRoom} (${Math.floor(valueRoom / listCell)} characters)`,
+      [WORDS_KEY, switchWord === words.on ? "on" : "off"],
+      `"${switchWord}" is ${switchWord.length} characters, and only ${valueCharacters} fit. Shorten it, or use a smaller ${mention("text")}.`,
     );
-  const pickedWidth = (PICKED_COUNT_CHARACTERS + words.picked.length) * listCell;
-  if (pickedWidth > valueRoom)
+  const pickedCharacters = valueCharacters - PICKED_COUNT_CHARACTERS;
+  if (words.picked.length > pickedCharacters)
     reportProblem(
-      "words picked",
-      `"15 ${words.picked}" is ${pickedWidth} pixels wide in the lists' font; a several's value has room for ${valueRoom} (${Math.floor(valueRoom / listCell) - PICKED_COUNT_CHARACTERS} characters after the count)`,
+      [WORDS_KEY, "picked"],
+      `"${words.picked}" is ${words.picked.length} characters, and only ${pickedCharacters} fit after the count. Shorten it, or use a smaller ${mention("text")}.`,
     );
 }
 

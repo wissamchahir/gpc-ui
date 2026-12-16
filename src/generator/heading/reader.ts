@@ -4,39 +4,48 @@ import type { Screen } from "../menu/model.ts";
 import type { ItemOf, Reader } from "../menu/reader.ts";
 import { createRow } from "../menu/reader.ts";
 import { checkText } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
 
 export function readHeaderItem(
   reader: Reader,
   item: ItemOf<"header">,
   screen: Screen,
-  where: string,
+  where: Path,
 ): void {
   const { reportProblem } = reader;
-  checkText(item.header, `${where} header`, reportProblem);
-  checkTextLength(
-    item.header,
-    `${where} header`,
-    HEADER_CHARACTERS,
-    reportProblem,
-    " between its lines",
-  );
+  const source = [...where, "header"];
+  checkText(item.header, source, reportProblem);
+  checkTextLength(item.header, source, HEADER_CHARACTERS, reportProblem, " between its lines");
   if (item.fold !== undefined) {
     if (item.when !== undefined)
       reportProblem(
-        where,
-        'a header that folds can\'t wait for a setting; put the "when" on the rows under it',
+        [...where, "when"],
+        "A header that folds can't wait for a setting. Take out this condition, and put it on the rows under the header.",
       );
     if (reader.counts.foldCount >= MAXIMUM_FOLDS)
-      reportProblem(where, `at most ${MAXIMUM_FOLDS} headers can fold`);
+      reportProblem(
+        [...where, "fold"],
+        `Only ${MAXIMUM_FOLDS} headers can fold. Take out the fold here.`,
+      );
     if (item.fold) reader.counts.foldStart |= 2 ** reader.counts.foldCount;
-    screen.rows.push(createRow(reader, item.header, "fold", reader.counts.foldCount));
+    screen.rows.push(
+      createRow(reader, {
+        label: item.header,
+        kind: "fold",
+        argument: reader.counts.foldCount,
+        source,
+      }),
+    );
     reader.counts.foldCount++;
   } else {
     if (item.help !== undefined)
       reportProblem(
-        where,
-        'a header can\'t be selected, so it has no "help"; give it "fold" and the cursor stops on it',
+        [...where, "help"],
+        `A header can't be selected, so it has no help. Take out the help, or turn on ${mention("fold")}.`,
       );
-    screen.rows.push(createRow(reader, item.header, "header", 0));
+    screen.rows.push(
+      createRow(reader, { label: item.header, kind: "header", argument: 0, source }),
+    );
   }
 }

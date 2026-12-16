@@ -8,7 +8,9 @@ import { KIND_NUMBER, SETTING_KINDS } from "../items/kinds.ts";
 import { removeDrawing } from "./remove/drawing.ts";
 import { removeIgnoredOptions } from "./remove/ignored-options.ts";
 import { walkScreens } from "./walk-screens.ts";
-import { checkScreenKinds } from "../drawing/screens/kinds.ts";
+import { findUndrawableScreens } from "../drawing/screens/kinds.ts";
+import { MenuError } from "../menu/error.ts";
+import type { Problem } from "../menu/problem.ts";
 import { orderItems } from "../drawing/rows/order.ts";
 import { readReservedScreen } from "../drawing/screens/reserved.ts";
 import { readSave } from "../drawing/saving/read.ts";
@@ -32,16 +34,17 @@ function omitSave(value: object): Record<string, unknown> {
 }
 
 export function readResolvedMenu(original: MenuFile): ResolvedMenu {
-  const problems: string[] = [];
+  const problems: Problem[] = [];
   const given = removeIgnoredOptions(original);
   const file = prepareFile(given);
   const parsed = parseMenuFile(omitSave(removeDrawing(file)));
   const menuDefaults = readMenuDefaults(parsed);
   const model = readMenuFile(parsed, true);
   const walked = walkScreens(file, model.editorScreens.digits, menuDefaults);
-  checkScreenKinds(model, problems);
+  const undrawable = findUndrawableScreens(model, walked);
+  if (undrawable.length > 0) throw new MenuError(undrawable);
   if (model.screens.length !== walked.length) throw new Error(SCREEN_DISAGREEMENT_MESSAGE);
-  problems.push(...validateLook(file.drawing, "menu", "the menu"));
+  problems.push(...validateLook(file.drawing, "menu", ["drawing"]));
   const state: ReaderState = {
     file,
     model,
@@ -60,11 +63,11 @@ export function readResolvedMenu(original: MenuFile): ResolvedMenu {
     if (walkedScreen.reserved) readReservedScreen(state, walkedScreen, screenIndex, screen);
     else readScreen(state, walkedScreen, screenIndex, screen);
   });
-  const save = readSave(problems, file, model, state.grouped);
+  const save = readSave(problems, file, model);
   const items = orderItems(state.screens, state.grouped);
   linkRadioOptions(state.radioOf, items);
   resolveConditions(model, items);
-  if (problems.length > 0) throw new Error(problems.join("\n"));
+  if (problems.length > 0) throw new MenuError(problems);
   const menu: ResolvedMenu = {
     model,
     screens: state.screens,
@@ -92,7 +95,7 @@ function prepareFile(original: MenuFile): MenuFile {
     ? { ...original, drawing: applyPlayStationNames(original.drawing) }
     : original;
   if (!file.menu || typeof file.menu !== "object")
-    throw new Error('The menu file needs a "menu" object.');
+    throw new MenuError([{ path: [], message: "The menu is missing. Add one." }]);
   return file;
 }
 

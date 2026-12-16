@@ -88,5 +88,5 @@ test("a close button closes the menu", () => {
 
 test("a row waiting on a setting needs the dimmed look", () => {
   const file = { ...EVERY_KIND, hidden: undefined };
-  assert.throws(() => generatePreview(file), /"hidden": "dimmed"/);
+  assert.throws(() => generatePreview(file), /only shows when "hidden" is dimmed or strike/);
 });

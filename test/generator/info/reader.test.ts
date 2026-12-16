@@ -17,7 +17,7 @@ test("an info row set to a built-in constant is refused with a plain message", (
       assert.ok(error instanceof MenuError);
       assert.match(
         error.message,
-        /the info row "Recoil" shows PS5_R2, a built-in constant; it needs a variable from your own code/,
+        /"PS5_R2" is a built-in constant, not a variable from your own code/,
       );
       return true;
     },

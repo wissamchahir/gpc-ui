@@ -27,7 +27,9 @@ import {
 import type { DashboardFile } from "../dashboard/schema.ts";
 import type { PanelValueFile } from "../menu/schema/item/panel-value.ts";
 import type { TableFile } from "../table/schema.ts";
-import { checkTextFits } from "../menu/measure/text.ts";
+import { checkTextFits, describeTooLong } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
 import type { ValueWords } from "../words/read.ts";
 import { OLED_HEIGHT, OLED_WIDTH } from "../../simulator/display/oled.ts";
 
@@ -52,7 +54,7 @@ interface DashboardTile {
   label: string;
   value: PanelValue;
   span: number;
-  where: string;
+  where: Path;
 }
 
 interface PlacedColumn {
@@ -78,14 +80,15 @@ export interface Panel {
 }
 
 export interface PanelContext {
-  reportProblem: (where: string, message: string) => void;
+  reportProblem: (where: Path, message: string) => void;
   say: (text: string) => string;
-  checkText: (text: string, where: string) => void;
+  checkText: (text: string, where: Path) => void;
   findSetting: (id: string) => number;
   settings: Setting[];
   addInfo: (specification: {
     label: string;
     variable: string;
+    variablePath: Path;
     style: "number" | "bar" | "switch";
     minimum: number;
     maximum: number;
@@ -97,6 +100,7 @@ export interface PanelContext {
 
 const SETTING_VALUE_KEYS: readonly string[] = ["setting", "label", "span"];
 const AUTO_FONTS: readonly TextSize[] = ["large", "medium", "small"];
+const AUTOMATIC_FONT = "auto";
 const BAR_PADDING = 3;
 const LAST_ROW = OLED_HEIGHT - 1;
 const LAST_COLUMN = OLED_WIDTH - 1;
@@ -168,23 +172,23 @@ function findValueCellAnchor(slot: Slot, align: Align, font: TextSize, value: Pa
 function readValue(
   given: PanelValueFile,
   label: string,
-  where: string,
+  where: Path,
   context: PanelContext,
 ): PanelValue | null {
   const { reportProblem } = context;
   if (given.setting !== undefined) {
     const extra = Object.keys(given).filter((key) => !SETTING_VALUE_KEYS.includes(key));
-    if (extra.length > 0)
+    for (const key of extra)
       reportProblem(
-        where,
-        `a setting is shown the way its menu row shows it, so it takes no ${extra.map((key) => `"${key}"`).join(" or ")}`,
+        [...where, key],
+        "A setting shows the way its menu row does, so this does nothing. Take it out.",
       );
     const index = context.findSetting(given.setting.toLowerCase());
     const setting = index < 0 ? undefined : context.settings[index];
     if (setting === undefined) {
       reportProblem(
-        where,
-        `"setting" must be the id of a setting in the menu; there is none called "${given.setting}"`,
+        [...where, "setting"],
+        `There's no setting called "${given.setting}". Pick a setting in the menu.`,
       );
       return null;
     }
@@ -196,33 +200,48 @@ function readValue(
   }
   const { value: variable, bar, onOff, digits = DEFAULT_READING_DIGITS } = given;
   if (variable === undefined) {
-    reportProblem(where, '"value" is the name of a variable in your own code, like "my_kills"');
+    reportProblem(
+      where,
+      `Pick a ${mention("setting")}, or name a variable from your own code in ${mention("value")}, like "my_kills".`,
+    );
     return null;
   }
   const unit = given.unit ?? "";
-  if (given.unit !== undefined)
-    checkTextFits(unit, `${where} unit`, MAXIMUM_UNIT_LENGTH, reportProblem);
+  const unitPath = [...where, "unit"];
+  if (given.unit !== undefined) checkTextFits(unit, unitPath, MAXIMUM_UNIT_LENGTH, reportProblem);
   let style: "number" | "bar" | "switch" = "number";
   let minimum = STORED_MINIMUM;
   let maximum = STORED_MAXIMUM;
-  if (bar !== undefined && onOff) reportProblem(where, 'use either "bar" or "onOff", not both');
+  if (bar !== undefined && onOff)
+    reportProblem(
+      [...where, "onOff"],
+      `This shows a ${mention("bar")}, so it can't be on or off too. Take out one.`,
+    );
   if (bar !== undefined) {
     style = "bar";
     const [low, high] = bar;
     if (low >= high)
       reportProblem(
-        where,
-        '"bar" is [minimum, maximum], two whole numbers with minimum below maximum',
+        [...where, "bar"],
+        "The minimum is not below the maximum. Use two whole numbers, smallest first.",
       );
     else [minimum, maximum] = bar;
-    if (unit) reportProblem(where, 'a bar has no number to put a "unit" on');
+    if (unit) reportProblem(unitPath, "A bar has no number to put a unit on. Take out the unit.");
   } else if (onOff) {
     style = "switch";
     minimum = 0;
     maximum = 1;
-    if (unit) reportProblem(where, 'ON and OFF have no "unit"');
+    if (unit) reportProblem(unitPath, "On and off have no unit. Take out the unit.");
   }
-  const info = context.addInfo({ label, variable, style, minimum, maximum, unit });
+  const info = context.addInfo({
+    label,
+    variable,
+    variablePath: [...where, "value"],
+    style,
+    minimum,
+    maximum,
+    unit,
+  });
   const characters = style === "switch" ? context.words.switchCharacters : digits + unit.length;
   return { source: { info }, characters, isBar: style === "bar" };
 }
@@ -268,7 +287,8 @@ interface RowFit {
 }
 
 interface TableLayout {
-  where: string;
+  where: Path;
+  fontPath: Path;
   lines: NonNullable<TableFile["lines"]>;
   gap: number;
   padding: number;
@@ -286,13 +306,14 @@ const areColumnsRuled = (lines: TableLayout["lines"]) => lines === "columns" || 
 function readTableColumn(
   given: string | TableColumnFile,
   columnIndex: number,
-  where: string,
+  where: Path,
   context: PanelContext,
 ): TableColumn {
+  const columnPath = [...where, "columns", columnIndex];
   const specification: TableColumnFile = typeof given === "string" ? { title: given } : given;
   const title = specification.title === undefined ? "" : context.say(specification.title);
   if (specification.title !== undefined)
-    context.checkText(title, `${where} column ${columnIndex + 1} title`);
+    context.checkText(title, typeof given === "string" ? columnPath : [...columnPath, "title"]);
   return {
     title,
     align: specification.align ?? (columnIndex === 0 ? "left" : "right"),
@@ -303,13 +324,16 @@ function readTableColumn(
 function readHasHeader(
   item: TableFile,
   columns: TableColumn[],
-  where: string,
+  where: Path,
   reportProblem: PanelContext["reportProblem"],
 ): boolean {
   const isTitled = columns.some((column) => column.title !== "");
   const hasHeader = item.header ?? isTitled;
   if (hasHeader && !isTitled)
-    reportProblem(where, 'a header shows the columns\' titles, and no column has a "title"');
+    reportProblem(
+      [...where, "header"],
+      "The header shows column titles, and no column has one. Add a title to a column, or take out the header.",
+    );
   return hasHeader;
 }
 
@@ -317,11 +341,11 @@ function readTableCell(
   cell: CellFile,
   row: CellFile[],
   position: { rowIndex: number; cellIndex: number },
-  at: string,
+  at: Path,
   context: PanelContext,
 ): ReadCell {
   const { rowIndex, cellIndex } = position;
-  const here = `${at} cell ${cellIndex + 1}`;
+  const here = [...at, cellIndex];
   if (typeof cell === "number") return { text: String(cell) };
   if (typeof cell === "string") {
     const text = context.say(cell);
@@ -331,7 +355,7 @@ function readTableCell(
   if (cellIndex === 0)
     context.reportProblem(
       here,
-      "the first column is the row's label; put values in the columns after it",
+      "The first column is the row's label. Put values in the columns after it.",
     );
   const label = typeof row[0] === "string" ? row[0] : `row ${rowIndex + 1}`;
   return readValue(cell, label, here, context) ?? { text: " " };
@@ -339,14 +363,17 @@ function readTableCell(
 
 function readTableRows(
   item: TableFile,
-  where: string,
+  where: Path,
   columns: TableColumn[],
   context: PanelContext,
 ): ReadCell[][] {
   return item.rows.map((row, rowIndex) => {
-    const at = `${where} row ${rowIndex + 1}`;
+    const at = [...where, "rows", rowIndex];
     if (row.length !== columns.length) {
-      context.reportProblem(at, `needs ${columns.length} cells, one for each column`);
+      context.reportProblem(
+        at,
+        `This row has ${row.length} cells, and the table has ${columns.length} columns. Give one cell for each column.`,
+      );
       return columns.map(() => ({ text: " " }));
     }
     return row.map((cell, cellIndex) =>
@@ -421,16 +448,16 @@ function placeTableColumns(
   );
   if (typeof placedColumns === "string") {
     reportProblem(
-      where,
-      `the columns don't fit across the screen in the ${font} font: ${placedColumns}. Shorten the text, use a smaller "font", a smaller "gap" or fixed widths`,
+      [...where, "columns"],
+      `The columns need ${placedColumns}. Shorten the text, or use a smaller ${mention("font")} or ${mention("gap")}.`,
     );
     return null;
   }
   placedColumns.forEach(({ item: column, slot }, columnIndex) => {
     if (column.content > slot.width)
       reportProblem(
-        `${where} column ${columnIndex + 1}`,
-        `is ${slot.width} pixels wide, and what it holds takes ${column.content}; give it a wider "width" or shorten the cells`,
+        [...where, "columns", columnIndex],
+        `The column is ${slot.width} pixels wide, and what it holds takes ${column.content}. Give it a wider ${mention("width")}, or shorten the cells.`,
       );
   });
   return placedColumns;
@@ -446,8 +473,8 @@ function buildColumnRules(
   if (!areColumnsRuled(lines)) return { columnRules: [], ruleTop: 0, ruleBottom: 0 };
   if (gap < MINIMUM_COLUMN_RULE_GAP)
     reportProblem(
-      where,
-      `lines between columns need a "gap" of at least ${MINIMUM_COLUMN_RULE_GAP} pixels, so the text keeps a pixel either side; it is ${gap}`,
+      [...where, "gap"],
+      `Lines between columns need a gap of at least ${MINIMUM_COLUMN_RULE_GAP} pixels, and this is ${gap}. Use a bigger gap.`,
     );
   const shown = Math.min(fit.visible, rows.length);
   return {
@@ -509,7 +536,7 @@ function buildTablePanel(
   };
 }
 
-export function readTable(item: TableFile, where: string, context: PanelContext): Panel | null {
+export function readTable(item: TableFile, where: Path, context: PanelContext): Panel | null {
   const { reportProblem } = context;
   const { lines, gap } = item;
   const padding = item.padding ?? DEFAULT_PADDING;
@@ -523,6 +550,7 @@ export function readTable(item: TableFile, where: string, context: PanelContext)
   const headerPitch = hasHeader ? FONT_CELL.small.row + (lines === "none" ? 0 : 1) : 0;
   const layout: TableLayout = {
     where,
+    fontPath: item.font === undefined ? where : [...where, "font"],
     lines,
     gap,
     padding,
@@ -536,8 +564,8 @@ export function readTable(item: TableFile, where: string, context: PanelContext)
   const fit = chooseRowFit(layout, item.font ?? context.style.text, item.font);
   if (fit.visible === 0) {
     reportProblem(
-      where,
-      `no row fits under the ${hasHeader ? "header" : "title"} in the ${fit.font} font; use a smaller "font"${hasHeader ? " or leave out the header" : ""}`,
+      layout.fontPath,
+      `No row fits under the ${hasHeader ? "header" : "title"} in the ${fit.font} font. Use a smaller ${mention("font")}${hasHeader ? `, or take out the ${mention("header")}` : ""}.`,
     );
     return null;
   }
@@ -564,22 +592,25 @@ function readDashboardTile(
   tile: TileFile,
   tileIndex: number,
   across: number,
-  where: string,
+  where: Path,
   context: PanelContext,
 ): DashboardTile | null {
   const { reportProblem } = context;
-  const at = `${where} tile ${tileIndex + 1}`;
+  const at = [...where, "tiles", tileIndex];
   const label = context.say(tile.label);
-  context.checkText(label, `${at} label`);
+  context.checkText(label, [...at, "label"]);
   if ((tile.setting === undefined) === (tile.value === undefined)) {
     reportProblem(
       at,
-      'a tile shows one thing: give it "setting" (a setting\'s id) or "value" (a variable of your code)',
+      `A tile shows one thing. Give it a ${mention("setting")} or a ${mention("value")}, not both.`,
     );
     return null;
   }
   if (tile.span > across)
-    reportProblem(at, `"span" is how many columns the tile takes, 1 to ${across}`);
+    reportProblem(
+      [...at, "span"],
+      `The dashboard has ${across} columns, and this tile spans ${tile.span}. Use a number from 1 to ${across}.`,
+    );
   const value = readValue(tile, label, at, context);
   if (!value) return null;
   return { label, value, span: Math.min(tile.span, across), where: at };
@@ -588,7 +619,7 @@ function readDashboardTile(
 function readDashboardTiles(
   item: DashboardFile,
   across: number,
-  where: string,
+  where: Path,
   context: PanelContext,
 ): DashboardTile[] | null {
   const tiles = item.tiles.map((tile, tileIndex) =>
@@ -668,13 +699,13 @@ function reportTileProblems(
       const labelInk = measureTextInk(tile.label, "small").width;
       if (labelInk > inner.width)
         reportProblem(
-          `${tile.where} label`,
-          `"${tile.label}" takes ${labelInk} pixels and the tile has ${inner.width}`,
+          [...tile.where, "label"],
+          `"${tile.label}" takes ${labelInk} pixels, and the tile has ${inner.width}. Shorten it.`,
         );
       if (measureValueInkWidth(tile.value, font) > inner.width)
         reportProblem(
           tile.where,
-          `its value takes ${measureValueInkWidth(tile.value, font)} pixels in the ${font} font and the tile has ${inner.width}; use a smaller "font" or fewer "columns"`,
+          `The value takes ${measureValueInkWidth(tile.value, font)} pixels in the ${font} font, and the tile has ${inner.width}. Use a smaller ${mention("font")} or fewer ${mention("columns")}.`,
         );
     }
   }
@@ -744,7 +775,7 @@ function chooseTilePlacement(search: TilePlacementSearch): TileChoice | null {
 
 export function readDashboard(
   item: DashboardFile,
-  where: string,
+  where: Path,
   context: PanelContext,
 ): Panel | null {
   const { reportProblem } = context;
@@ -790,8 +821,8 @@ export function readDashboard(
   });
   if (!chosen) {
     reportProblem(
-      where,
-      `${across} columns don't fit across the screen with a "gap" of ${gap} and a "padding" of ${padding}`,
+      [...where, "columns"],
+      `${across} columns don't fit across the screen with a gap of ${gap} and padding of ${padding}. Use fewer columns, or a smaller ${mention("gap")} or ${mention("padding")}.`,
     );
     return null;
   }
@@ -802,8 +833,8 @@ export function readDashboard(
   const visible = countVisibleTiles(top, pitch, tileHeight);
   if (visible === 0) {
     reportProblem(
-      where,
-      `a tile is ${tileHeight} pixels tall in the ${font} font and only ${OLED_HEIGHT - top} are free; use a smaller "font"`,
+      wanted === AUTOMATIC_FONT ? where : [...where, "font"],
+      `A tile is ${tileHeight} pixels tall in the ${font} font, and only ${OLED_HEIGHT - top} are free. Use a smaller ${mention("font")}.`,
     );
     return null;
   }
@@ -839,8 +870,8 @@ export function readTextColumns(
     align?: Align | undefined;
     roll?: boolean | number | undefined;
   },
-  where: string,
-  reportProblem: (where: string, message: string) => void,
+  where: Path,
+  reportProblem: (where: Path, message: string) => void,
 ): {
   lines: string[];
   lineKinds: { kind: "plain"; value: number; box: number }[];
@@ -849,6 +880,7 @@ export function readTextColumns(
   isRolling: boolean;
   rollMilliseconds: number;
 } {
+  const bodyPath = [...where, "body"];
   const across = item.columns ?? DEFAULT_TEXT_COLUMNS;
   const gap = item.gap ?? DEFAULT_TEXT_COLUMNS_GAP;
   const align = item.align ?? "left";
@@ -856,8 +888,8 @@ export function readTextColumns(
   const cells = body.split("\n").map((line) => line.trim());
   if (cells.some((cell) => /^(# |\* |\|)/.test(cell) || /=>/.test(cell)))
     reportProblem(
-      where,
-      'a text in columns is plain lines; headings, lit lines, rows and boxes ("# ", "* ", "=>", "|") are for a text without "columns"',
+      bodyPath,
+      `Text in columns is plain lines, so headings ("# "), lit lines ("* "), rows ("=>") and boxes ("|") don't work. Take them out, or take out ${mention("columns")}.`,
     );
   const rows = Math.ceil(cells.length / across);
   const right = rows > TEXT_LINES ? TEXT_COLUMNS_SCROLLING_RIGHT : TEXT_COLUMNS_RIGHT;
@@ -871,11 +903,7 @@ export function readTextColumns(
     const room = Math.floor(
       (slot.width + INK.small.left + INK.small.right) / FONT_CELL.small.width,
     );
-    if (text.length > room)
-      reportProblem(
-        `${where} body`,
-        `"${text}" is ${text.length} characters; a column ${slot.width} pixels wide holds ${room}`,
-      );
+    if (text.length > room) reportProblem(bodyPath, describeTooLong(text, room, " in a column"));
     lines.push(text);
     lineX.push(
       findPrintX(alignIn(slot, measureTextInk(text, "small").width, align), text, "small"),

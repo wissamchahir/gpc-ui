@@ -29,6 +29,7 @@ import type {
 } from "./model.ts";
 import { checkText } from "./measure/text.ts";
 import { SETTING_ID_MESSAGE } from "./schema/require/setting-id.ts";
+import type { Path } from "./problem.ts";
 
 export const SCREEN_NAME_PREFIX = "SCREEN_";
 const ACTION_NAME_PREFIX = "ACTION_";
@@ -49,12 +50,12 @@ export interface ScreenSlot {
 
 export type Say = (text: string) => string;
 
-export type ReportProblem = (where: string, message: string) => void;
+export type ReportProblem = (where: Path, message: string) => void;
 
 interface OnlyReference {
   row: Row;
   kind: string;
-  where: string;
+  where: Path;
   follows: Row[];
   onlyHelp?: string | undefined;
 }
@@ -62,21 +63,20 @@ interface OnlyReference {
 interface PendingPanel {
   item: TableFile | DashboardFile;
   slot: ScreenSlot;
-  where: string;
+  where: Path;
 }
 
 interface PendingAction {
   target: { action: number };
   id: string;
-  confirm?: string;
-  where: string;
+  where: Path;
 }
 
 interface WhenReference {
   row: Row;
   id: string;
   isInverted: boolean;
-  where: string;
+  where: Path;
   whenHelp?: string | undefined;
   follows?: Row[];
 }
@@ -84,7 +84,7 @@ interface WhenReference {
 interface ProfileEdit {
   screen: Screen;
   id: string;
-  where: string;
+  where: Path;
 }
 
 export interface Reader {
@@ -148,6 +148,7 @@ export function readThen(given: ThenFile | undefined, fallback: Then): Then {
 export function reserveScreen(
   reader: Reader,
   title: string,
+  path: Path,
   kind: ParsedScreenKind = "list",
 ): ScreenSlot {
   const {
@@ -155,6 +156,7 @@ export function reserveScreen(
     content: { screens },
   } = reader;
   const screen: Screen = {
+    path,
     title: say(title),
     kind,
     rows: [],
@@ -183,62 +185,53 @@ export function addReservedScreen(
   reader: Reader,
   title: string,
   kind: ParsedScreenKind,
-  where: string,
+  where: Path,
 ): ScreenSlot {
   const { reportProblem } = reader;
-  const slot = reserveScreen(reader, title, kind);
-  checkText(title, `${where} title`, reportProblem);
-  checkTextLength(
-    title,
-    `${where} title`,
-    LINE_CHARACTERS,
-    reportProblem,
-    ', so give it a shorter "title"',
-  );
+  const slot = reserveScreen(reader, title, where, kind);
+  checkText(title, [...where, "title"], reportProblem);
+  checkTextLength(title, [...where, "title"], LINE_CHARACTERS, reportProblem);
   return slot;
 }
 
 export function claimId(
   reader: Pick<ResolvedReader, "reportProblem" | "references">,
   key: string,
-  where: string,
-  what = "id",
+  where: Path,
 ): void {
   const {
     reportProblem,
     references: { ids },
   } = reader;
-  if (ids.has(key)) reportProblem(where, `the ${what} "${key}" is used twice`);
+  if (ids.has(key)) reportProblem(where, `"${key}" is already used. Pick another name.`);
   ids.add(key);
 }
 
 export function checkId(
   reader: Reader,
   id: string | undefined,
-  where: string,
+  where: Path,
   also: string[] = [],
 ): string {
   const {
     reportProblem,
     references: { ids },
   } = reader;
+  const idPath = [...where, "id"];
   if (id === undefined) {
-    reportProblem(where, SETTING_ID_MESSAGE);
+    reportProblem(idPath, SETTING_ID_MESSAGE);
     return `bad_${ids.size}`;
   }
   const key = id.toLowerCase();
   if (hasConstant(key.toUpperCase()))
-    reportProblem(
-      where,
-      `the id "${id}" becomes ${key.toUpperCase()}, which GPC already uses; pick another id`,
-    );
+    reportProblem(idPath, `"${id}" is a name the Zen already uses. Pick another name.`);
   else if (RESERVED_ID_PATTERN.test(key))
     reportProblem(
-      where,
-      `the id "${id}" becomes ${key.toUpperCase()}, which looks like one of GPC UI's own names; pick another id`,
+      idPath,
+      `Names starting with "action_", "message_", "screen_" or "toast_" are kept for the menu. Pick another name.`,
     );
-  claimId(reader, key, where);
-  for (const extra of also) claimId(reader, `${key}${extra}`, where, "name");
+  claimId(reader, key, idPath);
+  for (const extra of also) claimId(reader, `${key}${extra}`, idPath);
   return key;
 }
 
@@ -254,7 +247,7 @@ export function nameScreen(
   reader: Reader,
   given: string | undefined,
   screen: number,
-  where: string,
+  where: Path,
 ): void {
   const {
     reportProblem,
@@ -262,13 +255,21 @@ export function nameScreen(
   } = reader;
   if (given === undefined) return;
   if (findScreenById(screenIds, given) !== undefined)
-    reportProblem(where, `the screen id "${given}" is used twice`);
+    reportProblem(
+      [...where, "id"],
+      `There's already a screen named "${given}". Pick another name.`,
+    );
   screenIds.push({ name: buildScreenName(given), screen });
 }
 
-export function createRow(reader: Reader, label: string, kind: Row["kind"], argument: number): Row {
+export function createRow(
+  reader: Reader,
+  row: { label: string; kind: Row["kind"]; argument: number; source: Path },
+): Row {
   const { say } = reader;
+  const { label, kind, argument, source } = row;
   return {
+    source,
     label: say(label),
     symbol: -1,
     kind,
@@ -281,9 +282,9 @@ export function createRow(reader: Reader, label: string, kind: Row["kind"], argu
   };
 }
 
-export function addSpaceRows(reader: Reader, screen: Screen, span: number): void {
+export function addSpaceRows(reader: Reader, screen: Screen, span: number, source: Path): void {
   for (let spaceRow = 1; spaceRow < span; spaceRow++)
-    screen.rows.push(createRow(reader, " ", "space", 0));
+    screen.rows.push(createRow(reader, { label: " ", kind: "space", argument: 0, source }));
 }
 
 export function createSetting(

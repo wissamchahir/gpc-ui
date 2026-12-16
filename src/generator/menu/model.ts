@@ -1,4 +1,5 @@
 import type { Device } from "./controls/device.ts";
+import type { Path } from "./problem.ts";
 import type { Panel } from "../panel/read.ts";
 import type { Words } from "../words/read.ts";
 import type { ControlRole } from "./schema/controls.ts";
@@ -36,6 +37,7 @@ export const TEXT_SIZES = ["small", "medium", "large"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
 export interface Screen {
+  path: Path;
   title: string;
   kind: ParsedScreenKind;
   rows: Row[];
@@ -107,6 +109,7 @@ type RowKind =
   | "space";
 
 export interface Row {
+  source: Path;
   label: string;
   symbol: number;
   kind: RowKind;
@@ -160,7 +163,7 @@ export interface Picture {
   source: string[];
   isInverted: boolean;
   place: "titled" | "full" | "text";
-  where: string;
+  where: Path;
 }
 
 export interface Graph {

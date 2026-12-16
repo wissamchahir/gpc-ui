@@ -137,7 +137,7 @@ test("profile lists switch banks, track the active profile and return from the e
 test("a trailing unsupported screen is refused", () => {
   assert.throws(
     () => generatePreview(buildMenu([RAPID, { custom: "Radar", id: "radar" }])),
-    /each item needs one of/,
+    /This item has no kind/,
   );
 });
 
@@ -145,5 +145,5 @@ test("the old button bar is refused", () => {
   const file = buildMenu([RAPID]);
   const buttons = { square: { do: "reset" }, triangle: { do: "close" } };
   const menu = { ...file.menu, buttons };
-  assert.throws(() => readResolvedMenu({ ...file, menu }), /"drawing\.back"/);
+  assert.throws(() => readResolvedMenu({ ...file, menu }), /The button bar is no longer drawn/);
 });

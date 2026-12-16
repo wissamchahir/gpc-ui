@@ -1,29 +1,18 @@
 import type { z } from "zod";
-import { describePath } from "./path.ts";
-import { OWNER_MARK } from "../owner-problem.ts";
+import type { Path, Problem } from "../../problem.ts";
 import { UNKNOWN_KEY_SEPARATOR } from "../strict-object.ts";
 import { BRANCH_MARK, UNION_MARK } from "../union-message.ts";
 
 type Issue = z.core.$ZodIssue;
-type Path = readonly PropertyKey[];
 
-const MENU_FILE_WHERE = "menu file";
 const SHAPE_CODES: readonly string[] = ["invalid_type", "invalid_value"];
 
-const findOwnerPath = (path: Path): Path => {
-  let end = path.length;
-  while (end > 0 && typeof path[end - 1] === "number") end--;
-  return path.slice(0, end - 1);
-};
+const toPath = (path: readonly PropertyKey[]): Path =>
+  path.map((part) => (typeof part === "number" ? part : String(part)));
 
-const describeProblem = (path: Path, message: string): string => {
-  const isOwnerMessage = message.startsWith(OWNER_MARK);
-  const text = isOwnerMessage ? message.slice(OWNER_MARK.length) : message;
-  const where = describePath(isOwnerMessage ? findOwnerPath(path) : path);
-  return where === "" ? text : `${where}: ${text}`;
-};
+const describeProblem = (path: Path, message: string): Problem => ({ path, message });
 
-function describeUnion(issue: Extract<Issue, { code: "invalid_union" }>, path: Path): string[] {
+function describeUnion(issue: Extract<Issue, { code: "invalid_union" }>, path: Path): Problem[] {
   if (issue.message.startsWith(UNION_MARK))
     return [describeProblem(path, issue.message.slice(UNION_MARK.length))];
   if (issue.message.startsWith(BRANCH_MARK)) {
@@ -37,14 +26,12 @@ function describeUnion(issue: Extract<Issue, { code: "invalid_union" }>, path: P
   return matching ? describeIssues(matching, path) : [describeProblem(path, issue.message)];
 }
 
-export function describeIssues(issues: readonly Issue[], prefix: Path = []): string[] {
+export function describeIssues(issues: readonly Issue[], prefix: Path = []): Problem[] {
   return issues.flatMap((issue) => {
-    const path = [...prefix, ...issue.path];
+    const path = [...prefix, ...toPath(issue.path)];
     if (issue.code === "invalid_union") return describeUnion(issue, path);
-    if (issue.code === "unrecognized_keys") {
-      const where = describePath(path) || MENU_FILE_WHERE;
-      return issue.message.split(UNKNOWN_KEY_SEPARATOR).map((line) => `${where}: ${line}`);
-    }
+    if (issue.code === "unrecognized_keys")
+      return issue.message.split(UNKNOWN_KEY_SEPARATOR).map((message) => ({ path, message }));
     return [describeProblem(path, issue.message)];
   });
 }

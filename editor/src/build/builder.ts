@@ -1,3 +1,4 @@
+import type { Problem } from "gpc-ui/generator/menu/problem.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { readBuildResponse, type BuildRequest, type BuildResult } from "./protocol.ts";
 
@@ -6,14 +7,17 @@ export type Builder = {
   readonly stop: () => void;
 };
 
-const CRASHED_PROBLEM = "The build stopped unexpectedly. Reload the page to try again.";
-const STOPPED_PROBLEM = "The build was stopped.";
+const CRASHED_PROBLEM: Problem = {
+  path: [],
+  message: "The build stopped unexpectedly. Reload the page to try again.",
+};
+const STOPPED_PROBLEM: Problem = { path: [], message: "The build was stopped." };
 
 export function createBuilder(): Builder {
   const worker = new Worker(new URL("./generate-worker.ts", import.meta.url), { type: "module" });
   const waiting = new Map<number, (result: BuildResult) => void>();
   let nextIdentifier = 0;
-  const failWaiting = (problem: string) => {
+  const failWaiting = (problem: Problem) => {
     for (const resolve of waiting.values()) resolve({ kind: "failed", problems: [problem] });
     waiting.clear();
   };

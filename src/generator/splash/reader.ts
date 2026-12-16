@@ -4,8 +4,10 @@ import { convertSecondsToMilliseconds } from "../menu/milliseconds.ts";
 import type { Menu } from "../menu/model.ts";
 import type { ResolvedReader } from "../menu/reader.ts";
 import { checkText } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
 
-const SPLASH_TEXT_NAME = "splash text";
+const SPLASH_KEY = "splash";
+const NAME_PATH = ["name"];
 
 export function readSplash(reader: ResolvedReader): Menu["splash"] {
   const { file, reportProblem } = reader;
@@ -14,14 +16,21 @@ export function readSplash(reader: ResolvedReader): Menu["splash"] {
   const pixels = given.pixels ?? null;
   const text = pixels === null ? (given.text ?? file.name) : null;
   if (pixels !== null && given.text !== undefined)
-    reportProblem("splash", 'use either "pixels" or "text", not both');
+    reportProblem(
+      [SPLASH_KEY, "text"],
+      `The splash already shows ${mention("pixels")}. Take out the text.`,
+    );
   const font = given.font ?? "small";
   if (given.font !== undefined && pixels !== null)
-    reportProblem("splash font", '"font" is for "text"');
+    reportProblem(
+      [SPLASH_KEY, "font"],
+      `The font only applies to text, and the splash shows ${mention("pixels")}. Take out the font.`,
+    );
   if (text !== null) {
-    checkText(text, SPLASH_TEXT_NAME, reportProblem);
+    const textPath = given.text === undefined ? NAME_PATH : [SPLASH_KEY, "text"];
+    checkText(text, textPath, reportProblem);
     const lineCharacters = countCharactersThatFit(font);
-    checkTextLength(text, SPLASH_TEXT_NAME, lineCharacters, reportProblem, ` in the ${font} font`);
+    checkTextLength(text, textPath, lineCharacters, reportProblem, ` in the ${font} font`);
   }
   return {
     pixels,

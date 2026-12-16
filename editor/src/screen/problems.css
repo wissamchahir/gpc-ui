@@ -1,35 +1,64 @@
 @layer components {
   .problems {
-    max-block-size: var(--problems-height);
-    overflow-block: auto;
-    padding-block: var(--inset-row);
+    display: flex;
+    align-items: center;
+    gap: var(--gap-tiny);
+    align-self: stretch;
+    margin-inline-start: auto;
+    margin-inline-end: calc(-1 * var(--inset-end));
     padding-inline: var(--inset);
-    border-block-start: var(--line-width) solid var(--panel-line);
-  }
-
-  .problems__count {
-    margin-block-end: var(--gap-tiny);
+    border: 0;
+    border-inline-start: var(--line-width) solid var(--panel-line);
+    background: var(--danger-tint);
     color: var(--danger);
     font-weight: var(--weight-strong);
+    cursor: pointer;
+    transition: background-color var(--hover-duration) var(--ease-hover);
+  }
+
+  .problems:hover,
+  .problems[data-popup-open] {
+    background: var(--danger-tint-strong);
+  }
+
+  .problems:focus-visible {
+    outline: var(--line-width) solid var(--focus-ring);
+    outline-offset: calc(-1 * var(--line-width));
+  }
+
+  .problems__popup {
+    inline-size: min(var(--problems-width), var(--available-width));
+    max-block-size: min(var(--problems-height), var(--available-height));
   }
 
   .problems__problem {
-    display: block;
+    display: grid;
+    gap: var(--gap-hairline);
     inline-size: var(--full);
-    padding-block: var(--inset-small);
-    padding-inline: 0;
+    padding-block: var(--inset-end);
+    padding-inline: var(--inset-control);
     border: 0;
     background: transparent;
-    color: var(--text-label);
     text-align: start;
-  }
-
-  .problems__problem--link {
     cursor: pointer;
-    transition: color var(--hover-duration) var(--ease-hover);
+    transition: background-color var(--hover-duration) var(--ease-hover);
   }
 
-  .problems__problem--link:hover {
+  .problems__problem:hover {
+    background: var(--surface-popup-hover);
+  }
+
+  .problems__problem:focus-visible {
+    outline: var(--line-width) solid var(--focus-ring);
+    outline-offset: calc(-1 * var(--line-width));
+  }
+
+  .problems__place {
     color: var(--text-strong);
+    font-weight: var(--weight-strong);
+  }
+
+  .problems__message {
+    color: var(--text-label);
   }
 }

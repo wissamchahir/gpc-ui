@@ -27,10 +27,11 @@ function addPanelInfo(reader: Reader, specification: PanelInfoSpecification): nu
     say,
     content: { infos },
   } = reader;
-  readVariable(reader, specification.variable, specification.label);
+  const { variablePath, ...info } = specification;
+  readVariable(reader, info.variable, variablePath);
   infos.push({
-    ...specification,
-    label: say(specification.label),
+    ...info,
+    label: say(info.label),
     low: null,
     high: null,
     big: null,

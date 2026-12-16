@@ -210,15 +210,15 @@ test('the old "open" and "controls" keys still choose the buttons', () => {
 test("two actions on one button are refused, unless one fires on release and the other on hold", () => {
   assert.throws(
     () => generatePreview(buildFileWithControls({ select: "CIRCLE" })),
-    /back and select are both CIRCLE/,
+    /"back" and "select" are both CIRCLE/,
   );
   assert.throws(
     () => generatePreview(buildFileWithControls({ up: "L1" })),
-    /up and pageLeft are both L1/,
+    /"up" and "pageLeft" are both L1/,
   );
   assert.throws(
     () => generatePreview(buildFileWithControls({ openWith: "OPTIONS" })),
-    /open is held with its own button/,
+    /"open" is held with its own button/,
   );
   assert.throws(
     () => generatePreview(buildFileWithControls({ repeat: true, repeatFastAfter: 200 })),
@@ -226,7 +226,7 @@ test("two actions on one button are refused, unless one fires on release and the
   );
   assert.throws(
     () => generatePreview(buildFileWithControls({ select: "DPAD" })),
-    /controls.select must be one of/,
+    /drawing controls select: Use "UP"/,
   );
   const nested: MenuFile = {
     ...SWITCH_NUMBER_CHOICE,
@@ -241,7 +241,7 @@ test("two actions on one button are refused, unless one fires on release and the
       ],
     },
   };
-  assert.throws(() => generatePreview(nested), /can be set at menu, not at screen/);
+  assert.throws(() => generatePreview(nested), /can't be set on a screen. Set it on the menu/);
   assert.doesNotThrow(() =>
     generatePreview(
       buildFileWithControls({
@@ -356,7 +356,7 @@ test("a menu with a hold action refuses select on release, hold or double tap", 
   for (const fires of ["release", "hold", "doubleTap"])
     assert.throws(
       () => generatePreview(buildFileWithControls({ selectFires: fires }, holding)),
-      /select fires on .*hold action/,
+      /Select fires on .*hold action/,
     );
   assert.doesNotThrow(() =>
     generatePreview(buildFileWithControls({ select: "CIRCLE", back: "CROSS" }, holding)),

@@ -10,30 +10,38 @@ import {
 } from "../menu/reader.ts";
 import { checkText } from "../menu/measure/text.ts";
 import { SEVERAL_OPTIONS_MESSAGE } from "./schema.ts";
+import type { Path } from "../menu/problem.ts";
 
 export function readSeveralItem(
   reader: Reader,
   item: ItemOf<"multiple">,
   screen: Screen,
-  where: string,
+  where: Path,
 ): void {
   const {
     reportProblem,
     content: { settings },
   } = reader;
-  const id = checkId(reader, item.id, where);
+  const id = checkId(reader, item.id, [...where, "id"]);
   const { options } = item;
   if (options.length < 2 || options.length > MAXIMUM_SEVERAL)
-    reportProblem(where, SEVERAL_OPTIONS_MESSAGE);
+    reportProblem([...where, "options"], SEVERAL_OPTIONS_MESSAGE);
   options.forEach((option, position) => {
-    checkText(option, `${where} option ${position + 1}`, reportProblem);
+    checkText(option, [...where, "options", position], reportProblem);
     if (options.indexOf(option) !== position)
-      reportProblem(where, `the option "${option}" is listed twice`);
+      reportProblem(
+        [...where, "options", position],
+        `"${option}" is listed twice. Take out one of them.`,
+      );
   });
   let mask = 0;
-  for (const name of item.default ?? []) {
+  for (const [position, name] of (item.default ?? []).entries()) {
     const bit = options.indexOf(name);
-    if (bit < 0) reportProblem(where, `"default" has "${name}", which is not one of the options`);
+    if (bit < 0)
+      reportProblem(
+        [...where, "default", position],
+        `"${name}" isn't one of the options. Pick one of the options.`,
+      );
     else mask |= 1 << bit;
   }
   const label = item.multiple;
@@ -50,7 +58,21 @@ export function readSeveralItem(
   });
   settings.push(setting);
   const pick = addReservedScreen(reader, title, "list", where);
-  pick.screen.rows = options.map((option) => createRow(reader, option, "pick", index));
+  pick.screen.rows = options.map((option, position) =>
+    createRow(reader, {
+      label: option,
+      kind: "pick",
+      argument: index,
+      source: [...where, "options", position],
+    }),
+  );
   setting.pick = pick.index;
-  screen.rows.push(createRow(reader, label, "setting", index));
+  screen.rows.push(
+    createRow(reader, {
+      label,
+      kind: "setting",
+      argument: index,
+      source: [...where, "multiple"],
+    }),
+  );
 }

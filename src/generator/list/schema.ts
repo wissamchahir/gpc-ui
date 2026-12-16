@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { markOwner } from "../menu/schema/owner-problem.ts";
 import { screenOptionsShape } from "../menu/schema/screen/options.ts";
 import { requireScreenId } from "../menu/schema/require/screen-id.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
@@ -16,6 +15,6 @@ export const menuSchema = buildStrictObject({
   title: allowText(),
 }).extend({
   get items(): z.ZodArray<ReturnType<typeof getItemSchema>> {
-    return z.array(getItemSchema(), { error: markOwner(MENU_ITEMS_MESSAGE) });
+    return z.array(getItemSchema(), { error: MENU_ITEMS_MESSAGE });
   },
 });

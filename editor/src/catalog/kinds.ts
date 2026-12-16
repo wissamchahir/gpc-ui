@@ -54,7 +54,7 @@ const ITEM_KEYS = [
   "steps",
 ] as const;
 
-export const SCREEN_KEYS = ["splash", "welcome", "status", "screenSaver"] as const;
+const SCREEN_KEYS = ["splash", "welcome", "status", "screenSaver"] as const;
 
 export type ItemKey = (typeof ITEM_KEYS)[number];
 export type ScreenKey = (typeof SCREEN_KEYS)[number];

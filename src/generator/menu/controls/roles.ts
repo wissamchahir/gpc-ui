@@ -2,6 +2,7 @@ import { OPTIONS_BUTTON, findButton, shortenButtonName } from "./buttons.ts";
 import type { ParsedMenuFile } from "../schema/file.ts";
 import type { ControlRole } from "../schema/controls.ts";
 import { CONTROL_ROLES, describeUnknownControlButton } from "../schema/controls.ts";
+import { mention } from "../mention.ts";
 import type { ReportProblem } from "../reader.ts";
 
 const DEFAULT_CONTROLS: Readonly<Record<ControlRole, string>> = {
@@ -17,6 +18,7 @@ const DEFAULT_CONTROLS: Readonly<Record<ControlRole, string>> = {
   reset: "PS5_SQUARE",
   extra: "PS5_TRIANGLE",
 };
+const CONTROLS_KEY = "controls";
 const FACE_ROLES: readonly ControlRole[] = ["accept", "back", "reset", "extra"];
 const FACE_BUTTONS: readonly string[] = ["PS5_CROSS", "PS5_CIRCLE", "PS5_SQUARE", "PS5_TRIANGLE"];
 
@@ -33,13 +35,13 @@ export function readControlRoles(
     if (name === undefined) continue;
     const button = findButton(name);
     if (button === undefined) {
-      reportProblem("controls", describeUnknownControlButton(role, name));
+      reportProblem([CONTROLS_KEY, role], describeUnknownControlButton(name));
       continue;
     }
     if (FACE_ROLES.includes(role) && !FACE_BUTTONS.includes(button))
       reportProblem(
-        "controls",
-        `"${role}" shows on screen as a face button, so it is "CROSS", "CIRCLE", "SQUARE" or "TRIANGLE"`,
+        [CONTROLS_KEY, role],
+        "This button shows on screen as a face button. Pick CROSS, CIRCLE, SQUARE or TRIANGLE.",
       );
     controls[role] = button;
   }
@@ -48,15 +50,15 @@ export function readControlRoles(
     const existingRole = roleByButton.get(controls[role]);
     if (existingRole !== undefined)
       reportProblem(
-        "controls",
-        `"${existingRole}" and "${role}" are both ${shortenButtonName(controls[role])}; each needs its own button`,
+        [CONTROLS_KEY, role],
+        `${shortenButtonName(controls[role])} is already the button for ${mention(existingRole)}. Pick another button.`,
       );
     roleByButton.set(controls[role], role);
   }
   if (open === controls.menu)
     reportProblem(
-      "controls",
-      `"menu" is ${shortenButtonName(controls.menu)}, the same as "open", the button held to open the menu`,
+      [CONTROLS_KEY, "menu"],
+      `${shortenButtonName(controls.menu)} is already the button held to ${mention("open")} the menu. Pick another button.`,
     );
   return controls;
 }

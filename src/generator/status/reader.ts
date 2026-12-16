@@ -1,4 +1,3 @@
-import { formatQuotedList } from "../words/quoted-list.ts";
 import type { ParsedMenuFile } from "../menu/schema/file.ts";
 import { LINE_CHARACTERS, MAXIMUM_STATUS_SETTINGS } from "../menu/limits.ts";
 import { convertSecondsToMilliseconds } from "../menu/milliseconds.ts";
@@ -6,6 +5,10 @@ import type { Menu } from "../menu/model.ts";
 import type { ReportProblem, ResolvedReader } from "../menu/reader.ts";
 import { findScreenById, findSetting } from "../menu/reader.ts";
 import { checkTextFits } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
+
+const STATUS_KEY = "status";
 
 const DEFAULT_SLEEP_AFTER_SECONDS = 60;
 
@@ -19,6 +22,8 @@ const DEFAULT_WAKE_ON = "menu";
 
 const DASHBOARD_EXCLUDED_KEYS = ["show", "layout", "title", "values", "divider"] as const;
 
+const DASHBOARD_PATH: Path = [STATUS_KEY, "dashboard"];
+
 type StatusFile = Exclude<NonNullable<ParsedMenuFile["status"]>, false>;
 
 function readShow(
@@ -31,7 +36,7 @@ function readShow(
   } = reader;
   const show: number[] = [];
   let isLive = false;
-  for (const id of status?.show ?? []) {
+  (status?.show ?? []).forEach((id, position) => {
     const index = findSetting(reader, id.toLowerCase());
     const info = infos.findIndex((entry) => entry.variable === id);
     if (index >= 0) show.push(index);
@@ -40,14 +45,14 @@ function readShow(
       isLive = true;
     } else
       reportProblem(
-        "status show",
-        `there is no setting with the id "${id}", nor an info row showing a variable called that`,
+        [STATUS_KEY, "show", position],
+        `There's no setting or info row called "${id}". Pick another setting.`,
       );
-  }
+  });
   if (show.length > MAXIMUM_STATUS_SETTINGS)
     reportProblem(
-      "status show",
-      `at most ${MAXIMUM_STATUS_SETTINGS} settings fit on the status screen`,
+      [STATUS_KEY, "show"],
+      `Only ${MAXIMUM_STATUS_SETTINGS} settings fit on the status screen. Take out ${show.length - MAXIMUM_STATUS_SETTINGS}.`,
     );
   return { show, isLive };
 }
@@ -66,10 +71,10 @@ function readStatusDashboard(
   const found = findScreenById(screenIds, id);
   const dashboard = readDashboardScreen(reportProblem, id, found?.screen, dashboardScreens);
   const excludedKeys = DASHBOARD_EXCLUDED_KEYS.filter((key) => given[key] !== undefined);
-  if (excludedKeys.length > 0)
+  for (const key of excludedKeys)
     reportProblem(
-      "status dashboard",
-      `the dashboard is the whole status screen, so leave out ${formatQuotedList(excludedKeys, "and")}`,
+      [STATUS_KEY, key],
+      "The dashboard fills the whole status screen, so this does nothing. Take it out.",
     );
   return dashboard;
 }
@@ -82,15 +87,15 @@ function readDashboardScreen(
 ): number | null {
   if (screen === undefined) {
     reportProblem(
-      "status dashboard",
-      `there is no screen with the id "${id}"; give the dashboard "id": "${id}"`,
+      DASHBOARD_PATH,
+      `There's no dashboard called "${id}". Pick a dashboard in the menu.`,
     );
     return null;
   }
   if (!dashboardScreens.has(screen)) {
     reportProblem(
-      "status dashboard",
-      `"${id}" is not a dashboard; the status screen can show a dashboard only`,
+      DASHBOARD_PATH,
+      `"${id}" isn't a dashboard, and the status screen can only show a dashboard. Pick a dashboard in the menu.`,
     );
     return null;
   }
@@ -105,11 +110,12 @@ function readHint(
   const { reportProblem, say } = reader;
   if (given === undefined) return null;
   const said = say(given);
-  checkTextFits(said, "status hint", LINE_CHARACTERS, reportProblem);
+  const hintPath = [STATUS_KEY, "hint"];
+  checkTextFits(said, hintPath, LINE_CHARACTERS, reportProblem);
   if (hasOtherContent)
     reportProblem(
-      "status hint",
-      "the hint shows only on a status screen with no setting, profile or dashboard to show",
+      hintPath,
+      "The hint only shows when the status screen has no setting, profile or dashboard. Take out the hint, or the others.",
     );
   return said;
 }
@@ -122,20 +128,20 @@ export function readStatus(reader: ResolvedReader, dashboardScreens: Set<number>
   const layout = given.layout ?? DEFAULT_LAYOUT;
   if (layout === "big" && show.length !== 1)
     reportProblem(
-      "status layout",
-      '"big" shows one value in the large font, so "show" names exactly one',
+      [STATUS_KEY, "layout"],
+      `The big layout shows one setting, and ${mention("show")} lists ${show.length}. Show exactly one setting.`,
     );
   const title = given.title ?? DEFAULT_TITLE;
   if (title === "profile" && file.profiles === undefined)
     reportProblem(
-      "status title",
-      '"profile" shows the current profile\'s name, so the menu needs "profiles"',
+      [STATUS_KEY, "title"],
+      `The title shows the profile name, and the menu has no ${mention("profiles")}. Add profiles, or pick another title.`,
     );
   const sleepAfter = given.sleepAfter ?? DEFAULT_SLEEP_AFTER_SECONDS;
   if (given.wakeOn !== undefined && sleepAfter === 0)
     reportProblem(
-      "status wakeOn",
-      'the screen never sleeps with "sleepAfter": 0, so nothing wakes it; leave out "wakeOn" or give "sleepAfter"',
+      [STATUS_KEY, "wakeOn"],
+      `The screen never sleeps, so nothing wakes it. Set ${mention("sleepAfter")} above 0, or take this out.`,
     );
   const dashboard = readStatusDashboard(reader, given, dashboardScreens);
   const hasOtherContent =

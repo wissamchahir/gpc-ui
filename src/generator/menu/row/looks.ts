@@ -1,6 +1,8 @@
 import type { Look } from "../../options/catalog.ts";
 import { FONT_CELL, formatNumber } from "../measure/geometry.ts";
 import { BIG_SLIDER_LOOK } from "../../number/schema.ts";
+import { mention } from "../mention.ts";
+import type { Path } from "../problem.ts";
 import type { ItemOf, Reader } from "../reader.ts";
 import { checkTextFits } from "../measure/text.ts";
 
@@ -9,32 +11,32 @@ const RADIO_LOOK = "radio";
 const BIG_ROOM = 116;
 const BIG_BAR = 8;
 
-export function readSwitchLook(reader: Reader, item: ItemOf<"switch">, where: string): void {
+export function readSwitchLook(reader: Reader, item: ItemOf<"switch">, where: Path): void {
   const { reportProblem } = reader;
   for (const key of ["on", "off"] as const) {
     const text = item[key];
     if (text === undefined) continue;
     if (item.look !== undefined && item.look !== "words")
       reportProblem(
-        where,
-        `"${key}" is the text of the words look; leave it out or use "look": "words"`,
+        [...where, key],
+        `This text only shows with the words look. Change ${mention("look")} to words, or take it out.`,
       );
-    checkTextFits(text, `${where} ${key}`, SWITCH_TEXT_CHARACTERS, reportProblem);
+    checkTextFits(text, [...where, key], SWITCH_TEXT_CHARACTERS, reportProblem);
   }
 }
 
 export function readSliderLook(
   reader: Reader,
   item: { look?: string | undefined; limits?: boolean | undefined; bar?: boolean | undefined },
-  where: string,
+  where: Path,
 ): boolean {
   const { reportProblem } = reader;
   if (item.look !== undefined && item.bar !== true)
-    reportProblem(where, '"look" draws a slider; add "bar": true');
+    reportProblem([...where, "look"], `This look draws a slider. Turn on ${mention("bar")}.`);
   if (item.limits !== undefined && item.bar !== true)
     reportProblem(
-      where,
-      '"limits" writes the lowest and highest at a slider\'s ends; add "bar": true',
+      [...where, "limits"],
+      `Limits show at the ends of a slider. Turn on ${mention("bar")}.`,
     );
   return item.look === BIG_SLIDER_LOOK && item.bar === true;
 }
@@ -59,15 +61,19 @@ export function measureBigSliderSpan(
 export function readRadio(
   reader: Reader,
   item: Pick<ItemOf<"choice">, "look" | "mark" | "pick">,
-  where: string,
+  where: Path,
 ): boolean {
   const { reportProblem } = reader;
   const isRadio = item.look === RADIO_LOOK;
-  if (item.mark !== undefined && !isRadio) reportProblem(where, '"mark" is for "look": "radio"');
+  if (item.mark !== undefined && !isRadio)
+    reportProblem(
+      [...where, "mark"],
+      `A mark only applies to the radio look. Change ${mention("look")} to radio.`,
+    );
   if (isRadio && item.pick !== undefined)
     reportProblem(
-      where,
-      'a radio list shows every option in the list, so it has no pick list; leave out "pick"',
+      [...where, "pick"],
+      "A radio list shows every option, so it has no pick list. Take out the pick list.",
     );
   return isRadio;
 }

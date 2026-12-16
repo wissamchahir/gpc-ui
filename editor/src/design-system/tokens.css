@@ -14,6 +14,7 @@
   --accent-ink: var(--blue-gray-160);
   --danger: var(--red-720);
   --danger-tint: color-mix(in oklch, var(--red-720) var(--percent-12), transparent);
+  --danger-tint-strong: color-mix(in oklch, var(--red-720) var(--percent-20), transparent);
   --solid: var(--gray-950);
   --solid-hover: var(--white);
   --surface-raised: var(--white-60);
@@ -154,6 +155,7 @@
   --hidden-opacity: var(--opacity-0);
   --shown-opacity: var(--opacity-100);
   --problems-height: var(--percent-35);
+  --problems-width: var(--size-360);
   --meta-width: var(--percent-45);
   --half: var(--percent-50);
   --full: var(--percent-100);

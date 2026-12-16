@@ -1,16 +1,15 @@
 import { checkTextLength } from "../menu/validation/text-length.ts";
 import { countCharactersThatFit, countWelcomeLines } from "../menu/measure/geometry.ts";
-import { LINE_CHARACTERS, WELCOME_LINES } from "../menu/limits.ts";
+import { LINE_CHARACTERS } from "../menu/limits.ts";
 import { convertSecondsToMilliseconds } from "../menu/milliseconds.ts";
 import type { Menu, TextSize } from "../menu/model.ts";
 import type { ResolvedReader } from "../menu/reader.ts";
 import { claimId, createSetting } from "../menu/reader.ts";
 import { checkText, checkTextFits } from "../menu/measure/text.ts";
-import { WELCOME_LINES_MESSAGE } from "./schema.ts";
+import { mention } from "../menu/mention.ts";
 
+const WELCOME_KEY = "welcome";
 const WELCOME_SEEN_ID = "welcome_seen";
-
-const MAXIMUM_SMALL_WELCOME_LINES = WELCOME_LINES.small;
 
 const DEFAULT_WELCOME_TITLE = "WELCOME";
 
@@ -34,36 +33,31 @@ export function readWelcome(reader: ResolvedReader): Menu["welcome"] {
   const { font: lineFont, titleFont } = given;
   const maximumLines = countWelcomeLines(titleFont, lineFont);
   const lineCharacters = countCharactersThatFit(lineFont);
-  checkText(title, "welcome title", reportProblem);
+  const titlePath = [WELCOME_KEY, "title"];
+  checkText(title, titlePath, reportProblem);
   const titleFits = countCharactersThatFit(titleFont);
-  checkTextLength(title, "welcome title", titleFits, reportProblem, formatFontSuffix(titleFont));
+  checkTextLength(title, titlePath, titleFits, reportProblem, formatFontSuffix(titleFont));
   if (maximumLines === 0)
     reportProblem(
-      "welcome",
-      `a ${titleFont} title and ${lineFont} lines leave no room between the title and the footer; give "titleFont": "small" or a smaller "font"`,
+      [WELCOME_KEY, "titleFont"],
+      `A ${titleFont} title with ${lineFont} lines leaves no room for lines. Use a smaller ${mention("titleFont")} or ${mention("font")}.`,
     );
   else if (lines.length === 0 || lines.length > maximumLines)
     reportProblem(
-      "welcome lines",
-      titleFont === "small" && maximumLines === MAXIMUM_SMALL_WELCOME_LINES
-        ? WELCOME_LINES_MESSAGE
-        : `give 1 to ${maximumLines} line${maximumLines === 1 ? "" : "s"}: ${maximumLines} fit${maximumLines === 1 ? "s" : ""} between the title and the footer in the ${lineFont} font${titleFont === "small" ? "" : ` under a ${titleFont} title (a "titleFont" of "small" leaves more room)`}`,
+      [WELCOME_KEY, "lines"],
+      `Only ${maximumLines} fit between the title and the footer. Use ${maximumLines === 1 ? "1 line" : `1 to ${maximumLines} lines`}.${titleFont === "small" ? "" : ` A smaller ${mention("titleFont")} leaves more room.`}`,
     );
   lines.forEach((line, position) => {
-    checkText(line, `welcome line ${position + 1}`, reportProblem);
-    checkTextLength(
-      line,
-      `welcome line ${position + 1}`,
-      lineCharacters,
-      reportProblem,
-      formatFontSuffix(lineFont),
-    );
+    const linePath = [WELCOME_KEY, "lines", position];
+    checkText(line, linePath, reportProblem);
+    checkTextLength(line, linePath, lineCharacters, reportProblem, formatFontSuffix(lineFont));
   });
   const footer = given.footer === undefined ? null : say(given.footer);
-  if (footer !== null) checkTextFits(footer, "welcome footer", LINE_CHARACTERS, reportProblem);
+  if (footer !== null)
+    checkTextFits(footer, [WELCOME_KEY, "footer"], LINE_CHARACTERS, reportProblem);
   let once = -1;
   if (given.once === true) {
-    claimId(reader, WELCOME_SEEN_ID, "welcome", "name");
+    claimId(reader, WELCOME_SEEN_ID, [WELCOME_KEY, "once"]);
     settings.push(
       createSetting(reader, {
         id: WELCOME_SEEN_ID,

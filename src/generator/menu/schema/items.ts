@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatQuotedList } from "../../words/quoted-list.ts";
+import { mentionList } from "../mention.ts";
 import { FLIP_REMOVED_REASON } from "./flip-removed-reason.ts";
 import { markBranch, markUnion } from "./union-message.ts";
 import { actionSchema } from "../../action/schema.ts";
@@ -24,9 +24,9 @@ import { tableSchema } from "../../table/schema.ts";
 import { tabsSchema } from "../../tabs/schema.ts";
 import { textSchema } from "../../text/schema.ts";
 
-const NOT_AN_OBJECT_MESSAGE = "each item must be an object";
-const FLIP_ROW_MESSAGE = `the { "flip": ... } row was removed, ${FLIP_REMOVED_REASON}; delete this row`;
-const NO_KIND_MESSAGE = `each item needs one of ${formatQuotedList([
+const NOT_AN_OBJECT_MESSAGE = "This isn't an item. Take it out.";
+const FLIP_ROW_MESSAGE = `This row was removed ${FLIP_REMOVED_REASON}. Take it out.`;
+const NO_KIND_MESSAGE = `This item has no kind. Add ${mentionList([
   "menu",
   "tabs",
   "text",
@@ -44,7 +44,7 @@ const NO_KIND_MESSAGE = `each item needs one of ${formatQuotedList([
   "choice",
   "multiple",
   "action",
-])}`;
+])}.`;
 
 const buildItemSchemas = () => ({
   table: tableSchema,

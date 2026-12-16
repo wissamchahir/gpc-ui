@@ -1,4 +1,5 @@
-import type { RefObject } from "react";
+import { useEffect, type RefObject } from "react";
+import type { OptionFocus } from "../app/option-focus.ts";
 import { describe } from "../catalog/describe.ts";
 import { Input } from "../design-system/input/input.tsx";
 import { isJsonObject } from "../document/json.ts";
@@ -11,10 +12,23 @@ type NameFieldProperties = {
   placeholder: string;
   isAdded: boolean;
   reference: RefObject<HTMLInputElement | null>;
+  focusedOption: OptionFocus | null;
 };
 
-export function NameField({ editor, path, placeholder, isAdded, reference }: NameFieldProperties) {
+export function NameField({
+  editor,
+  path,
+  placeholder,
+  isAdded,
+  reference,
+  focusedOption,
+}: NameFieldProperties) {
   const nameKey = describe(editor.file, path)?.nameKey ?? null;
+  const isFocusRequested = focusedOption?.isFlashing === true && focusedOption.key === nameKey;
+  const focusTimestamp = isFocusRequested ? focusedOption.timestamp : null;
+  useEffect(() => {
+    if (focusTimestamp !== null) reference.current?.focus();
+  }, [focusTimestamp, reference]);
   if (nameKey === null) return null;
   const node = readAt(editor.file, path);
   const value = isJsonObject(node) ? node[nameKey] : undefined;

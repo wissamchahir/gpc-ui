@@ -1,3 +1,5 @@
+import type { Path } from "../problem.ts";
+
 interface Grouping {
   parent: object | null;
   depth: number;
@@ -29,3 +31,13 @@ export function flattenGroups<Item>(
 
 export const findGrouping = (item: object): Grouping =>
   groupings.get(item) ?? { parent: null, depth: 0 };
+
+export function locateGroupItems<Item>(items: Item[], path: Path): { item: Item; path: Path }[] {
+  return items.flatMap((item, index) => {
+    const itemPath = [...path, index];
+    const located = { item, path: itemPath };
+    return isGroup(item)
+      ? [located, ...locateGroupItems(item.items, [...itemPath, "items"])]
+      : [located];
+  });
+}

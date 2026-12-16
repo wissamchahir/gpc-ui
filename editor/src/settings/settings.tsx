@@ -67,6 +67,7 @@ export function Settings({
                 placeholder={spec.label}
                 isAdded={editor.selection.kind === "added"}
                 reference={nameInput}
+                focusedOption={focusedOption}
               />
               {isSettingKind(kind) && identifier !== null && (
                 <SettingName identifier={identifier} />

@@ -3,6 +3,7 @@ import { GLYPH_TOKEN_PATTERN, NAMES } from "./glyphs.ts";
 import { HELP_CHARACTERS, LINE_CHARACTERS, TEXT_LINES } from "../limits.ts";
 import type { TextLine } from "../model.ts";
 import type { ReportProblem } from "../reader.ts";
+import type { Path } from "../problem.ts";
 import { NEEDS_TEXT } from "../schema/require/text.ts";
 
 const BOX_SIDE = 1;
@@ -19,7 +20,7 @@ const ROW_PATTERN = /^(.*?)\s*=>\s*(.+)$/;
 type TextAlign = "left" | "center";
 export const PREVIEW_CHARACTERS = 20;
 
-export function checkText(text: string, where: string, reportProblem: ReportProblem): void {
+export function checkText(text: string, where: Path, reportProblem: ReportProblem): void {
   if (text.length === 0) {
     reportProblem(where, NEEDS_TEXT);
     return;
@@ -34,25 +35,28 @@ export function checkText(text: string, where: string, reportProblem: ReportProb
   if (invalidCharacter !== undefined)
     reportProblem(
       where,
-      `"${text}" has the character ${JSON.stringify(invalidCharacter)}, which the Zen can't show; use plain letters, digits and punctuation without " or \\`,
+      `The Zen can't show the character ${JSON.stringify(invalidCharacter)} in "${text}". Use plain letters, digits and punctuation, without " or \\.`,
     );
   const unknownGlyph = GLYPH_TOKEN_PATTERN.exec(text);
   if (unknownGlyph)
     reportProblem(
       where,
-      `"${unknownGlyph[0]}" isn't a button I know; use ${NAMES.map((name) => `{${name}}`).join(
+      `"${unknownGlyph[0]}" isn't a button name. Use ${NAMES.map((name) => `{${name}}`).join(
         ", ",
-      )} or an Xbox name`,
+      )} or an Xbox name.`,
     );
 }
 
-export function checkHelpLength(help: string, where: string, reportProblem: ReportProblem): void {
+export function checkHelpLength(help: string, where: Path, reportProblem: ReportProblem): void {
   if (help.length > HELP_CHARACTERS)
     reportProblem(
       where,
-      `"${help.slice(0, PREVIEW_CHARACTERS)}..." is ${help.length} characters; at most ${HELP_CHARACTERS}`,
+      `"${help.slice(0, PREVIEW_CHARACTERS)}..." is ${help.length} characters, and only ${HELP_CHARACTERS} fit. Shorten it.`,
     );
 }
+
+export const describeTooLong = (text: string, limit: number, place = ""): string =>
+  `"${text}" is ${text.length} characters, and only ${limit} fit${place}. Shorten it.`;
 
 export function flattenLines(text: string): string {
   return text.replace(/\n/g, " ");
@@ -60,13 +64,12 @@ export function flattenLines(text: string): string {
 
 export function checkTextFits(
   text: string,
-  where: string,
+  where: Path,
   limit: number,
   reportProblem: ReportProblem,
 ): void {
   checkText(text, where, reportProblem);
-  if (text.length > limit)
-    reportProblem(where, `"${text}" is ${text.length} characters; at most ${limit} fit`);
+  if (text.length > limit) reportProblem(where, describeTooLong(text, limit));
 }
 
 export function markLines(
@@ -96,16 +99,14 @@ export function markLines(
     if (text.startsWith(HEADING_MARKUP)) {
       const heading = text.slice(HEADING_MARKUP.length).trim();
       if (heading.length > room - HEADING_MARGIN)
-        reportProblem(
-          `the heading "${heading}" is ${heading.length} characters; at most ${room - HEADING_MARGIN} fit`,
-        );
+        reportProblem(describeTooLong(heading, room - HEADING_MARGIN, " in a heading"));
       push(heading, "heading", heading.length);
     } else if (rowLabel !== undefined && rowValue !== undefined) {
       const label = rowLabel.trim();
       const value = rowValue.trim();
       if (label.length + value.length + ROW_GAP > room)
         reportProblem(
-          `"${label} => ${value}" needs ${label.length + value.length + ROW_GAP} characters; at most ${room} fit`,
+          `"${label} => ${value}" needs ${label.length + value.length + ROW_GAP} characters, and only ${room} fit. Shorten it.`,
         );
       push(
         label + " ".repeat(Math.max(1, room - label.length - value.length)) + value,

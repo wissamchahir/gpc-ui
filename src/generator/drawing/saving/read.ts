@@ -1,21 +1,17 @@
 import type { MenuFile } from "../../generate/menu-file.ts";
-import type { ItemModel, SaveModel } from "../../resolve/model.ts";
+import { mention } from "../../menu/mention.ts";
+import type { Problem } from "../../menu/problem.ts";
+import type { SaveModel } from "../../resolve/model.ts";
 import type { MenuModel, ModelSetting } from "../state.ts";
 import { placeSavedBits, buildSaveId } from "../../save/bits.ts";
 import { findBlocksStart } from "../../save/blocks.ts";
-import { KIND_NUMBER } from "../../items/kinds.ts";
 import { HIGH_SUFFIX } from "../../declarations/range-suffixes.ts";
 
-export function readSave(
-  problems: string[],
-  file: MenuFile,
-  model: MenuModel,
-  grouped: ItemModel[][],
-): SaveModel | null {
+export function readSave(problems: Problem[], file: MenuFile, model: MenuModel): SaveModel | null {
   const profileCount = model.profiles?.count ?? 0;
   const configuration = file["save"] === false ? null : (file["save"] ?? {});
   const savedSettings = findSavedSettings(model);
-  checkSave(problems, file, configuration, profileCount, savedSettings, grouped);
+  checkSave(problems, file, configuration, profileCount, savedSettings);
   if (!configuration || (savedSettings.length === 0 && profileCount === 0)) return null;
   return buildSave(problems, file, model, configuration, profileCount, savedSettings);
 }
@@ -25,10 +21,11 @@ interface SaveConfiguration {
   load?: boolean;
 }
 
+const SAVE_KEY = "save";
 const SAVE_WORD_LIMIT = 64;
 
 function buildSave(
-  problems: string[],
+  problems: Problem[],
   file: MenuFile,
   model: MenuModel,
   configuration: SaveConfiguration,
@@ -39,9 +36,10 @@ function buildSave(
   const blocksStart = findBlocksStart(profileCount);
   const neededWords = blocksStart + words * Math.max(profileCount, 1);
   if (neededWords > SAVE_WORD_LIMIT)
-    problems.push(
-      `the saved settings need ${neededWords} words and the Zen keeps ${SAVE_WORD_LIMIT}: use fewer profiles or settings, or narrower numbers`,
-    );
+    problems.push({
+      path: file["save"] === undefined ? [] : [SAVE_KEY],
+      message: `The saved settings take ${neededWords} words, and the Zen keeps ${SAVE_WORD_LIMIT}. Use fewer profiles or settings, or numbers with a smaller range.`,
+    });
   return {
     on: configuration.on === "change" ? "change" : "close",
     shouldLoad: configuration.load !== false,
@@ -54,33 +52,39 @@ function buildSave(
 
 const SAVED_SETTINGS_LIMIT = 255;
 
-const hasWalkedProfileRow = (grouped: ItemModel[][]) =>
-  grouped.some((list) => list.some((item) => item.kind === KIND_NUMBER.PROFILE));
-
 function checkSave(
-  problems: string[],
+  problems: Problem[],
   file: MenuFile,
   configuration: SaveConfiguration | null,
   profileCount: number,
   savedSettings: ModelSetting[],
-  grouped: ItemModel[][],
 ) {
   const hasExplicitSave = file["save"] !== undefined && file["save"] !== false;
   if (profileCount > 0 && !configuration)
-    problems.push('profiles keep their values by saving: add "save": {}');
+    problems.push({
+      path: ["profiles"],
+      message: `Profiles need saving to keep their values. Turn on ${mention(SAVE_KEY)}.`,
+    });
   if (hasExplicitSave && !profileCount && savedSettings.length === 0)
-    problems.push('"save" has nothing to save: the menu has no settings');
+    problems.push({
+      path: [SAVE_KEY],
+      message: "There's nothing to save, because the menu has no settings. Add a setting.",
+    });
   if (
     configuration &&
     configuration.on !== undefined &&
     configuration.on !== "close" &&
     configuration.on !== "change"
   )
-    problems.push('"save.on" is "close" or "change"');
-  if (!configuration && hasWalkedProfileRow(grouped))
-    problems.push('a profile row needs "profiles" and "save" in the menu file');
+    problems.push({
+      path: [SAVE_KEY, "on"],
+      message: "Pick when to save: when the menu closes or when a setting changes.",
+    });
   if (configuration && savedSettings.length > SAVED_SETTINGS_LIMIT)
-    problems.push(`"save" keeps up to ${SAVED_SETTINGS_LIMIT} settings`);
+    problems.push({
+      path: [SAVE_KEY],
+      message: `Saving keeps up to ${SAVED_SETTINGS_LIMIT} settings, and the menu has ${savedSettings.length}. Take out some settings.`,
+    });
 }
 
 const findSavedSettings = (model: MenuModel) =>

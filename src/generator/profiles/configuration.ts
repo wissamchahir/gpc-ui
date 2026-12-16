@@ -3,8 +3,9 @@ import { PROFILE_NAME_CHARACTERS } from "../menu/limits.ts";
 import type { Profiles } from "../menu/model.ts";
 import type { ReportProblem } from "../menu/reader.ts";
 import { readThen } from "../menu/reader.ts";
-import { NEEDS_NAME } from "./settings-schema.ts";
+import { mention } from "../menu/mention.ts";
 
+const PROFILES_KEY = "profiles";
 const DEFAULT_PROFILE_NAME = "Slot";
 
 function readNames(
@@ -13,13 +14,19 @@ function readNames(
   reportProblem: ReportProblem,
 ): string[] {
   if (given.names !== undefined && given.names.length !== count)
-    reportProblem("profiles", `"names" needs ${count} names, one for each profile`);
+    reportProblem(
+      [PROFILES_KEY, "names"],
+      `There ${given.names.length === 1 ? "is 1 name" : `are ${given.names.length} names`} for ${count} profiles. Give one name for each profile.`,
+    );
   return Array.from({ length: count }, (_, profileIndex) => {
     const name = given.names
       ? given.names[profileIndex]
       : `${DEFAULT_PROFILE_NAME} ${profileIndex + 1}`;
     if (name === undefined) {
-      reportProblem(`profiles name ${profileIndex + 1}`, NEEDS_NAME);
+      reportProblem(
+        [PROFILES_KEY, "names"],
+        `Profile ${profileIndex + 1} has no name. Add a name.`,
+      );
       return "";
     }
     return name.padEnd(PROFILE_NAME_CHARACTERS, " ");
@@ -34,15 +41,24 @@ export function readProfiles(file: ParsedMenuFile, reportProblem: ReportProblem)
   const hasPopup = given.popup !== false;
   if (!hasPopup && given.rename === true)
     reportProblem(
-      "profiles",
-      '"rename" is an entry of the pop-up, so it needs "popup"; leave "popup": false out, or "rename" out',
+      [PROFILES_KEY, "rename"],
+      `Renaming happens in the pop-up, and the ${mention("popup")} is off. Turn the pop-up on, or turn renaming off.`,
     );
   if (!hasPopup && given.afterCopy !== undefined)
-    reportProblem("profiles afterCopy", 'Copy is an entry of the pop-up, and "popup" is false');
+    reportProblem(
+      [PROFILES_KEY, "afterCopy"],
+      `Copy is an entry of the pop-up, and the ${mention("popup")} is off. Turn the pop-up on, or take this out.`,
+    );
   if (!hasPopup && given.afterRename !== undefined)
-    reportProblem("profiles afterRename", 'Rename is an entry of the pop-up, and "popup" is false');
+    reportProblem(
+      [PROFILES_KEY, "afterRename"],
+      `Rename is an entry of the pop-up, and the ${mention("popup")} is off. Turn the pop-up on, or take this out.`,
+    );
   if (given.afterRename !== undefined && given.rename !== true)
-    reportProblem("profiles afterRename", 'goes with "rename": true');
+    reportProblem(
+      [PROFILES_KEY, "afterRename"],
+      `This only applies when ${mention("rename")} is on. Turn renaming on, or take this out.`,
+    );
   return {
     count,
     names,

@@ -19,21 +19,19 @@ export type SavedThen = (typeof SAVED_THENS)[number];
 
 const SAVED_TRIGGERS = ["close", "profile"] as const;
 
-const SHOW_MESSAGE = `use ${formatQuotedList(SAVED_SHOWS)}`;
-
-const SAVED_MESSAGE = `${SHOW_MESSAGE}, or an object like { "show": "screen", "text": "Saved", "then": "home" }`;
+const SAVED_MESSAGE = `Pick one of ${formatQuotedList(SAVED_SHOWS)}, or set the details.`;
 
 const THEN_MESSAGE =
-  'use "close" (the menu closes) or "home" (it goes back to its first screen and stays open; "main" works too)';
+  'Pick "close" to close the menu, or "home" to go back to its first screen and keep it open.';
 
 const describeTriggers = (input: unknown): string => {
   const given = Array.isArray(input) ? input : [input];
   const invalid = given.find((value) => !SAVED_TRIGGERS.some((trigger) => trigger === value));
-  return `the saves that show it: ${
+  return `${
     given.length === 0
-      ? `use ${formatQuotedList(SAVED_TRIGGERS, "and")}, one or a list`
+      ? `Pick ${formatQuotedList(SAVED_TRIGGERS, "and")}, one or both.`
       : suggestAlternatives(String(invalid), SAVED_TRIGGERS)
-  }; "close" always shows it`;
+  } "close" always shows it.`;
 };
 
 const savedTrigger = z.enum(SAVED_TRIGGERS);
@@ -48,7 +46,7 @@ export const savedSchema = z.union(
         milliseconds: requireWholeNumber(
           MINIMUM_SAVED_MILLISECONDS,
           MAXIMUM_SAVED_MILLISECONDS,
-          `use a whole number of ms from ${MINIMUM_SAVED_MILLISECONDS} to ${MAXIMUM_SAVED_MILLISECONDS}`,
+          `Use a whole number of milliseconds from ${MINIMUM_SAVED_MILLISECONDS} to ${MAXIMUM_SAVED_MILLISECONDS}.`,
         ).optional(),
         then: chooseFrom([...SAVED_THENS, "home"], THEN_MESSAGE).optional(),
         on: z

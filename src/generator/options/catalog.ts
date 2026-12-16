@@ -4,6 +4,7 @@ import {
   MINIMUM_SAVED_MILLISECONDS,
 } from "../menu/limits.ts";
 import { TEXT_SIZES } from "../menu/model.ts";
+import type { Path, Problem } from "../menu/problem.ts";
 import { OLED_HEIGHT, OLED_WIDTH } from "../../simulator/display/oled.ts";
 
 type Level = "menu" | "screen" | "item";
@@ -542,31 +543,49 @@ function encodeValue(definition: OptionDefinition, value: Value): number {
   return value as number;
 }
 
-export function validateLook(look: Look | undefined, level: Level, where: string): string[] {
-  const problems: string[] = [];
+const LEVEL_NAMES: Record<Level, string> = {
+  menu: "the menu",
+  screen: "a screen",
+  item: "an item",
+};
+
+const listAlternatives = (words: readonly string[]): string =>
+  new Intl.ListFormat("en-GB", { type: "disjunction" }).format(words);
+
+export function validateLook(look: Look | undefined, level: Level, where: Path): Problem[] {
+  const problems: Problem[] = [];
   for (const [part, properties] of Object.entries(look ?? {})) {
     if (!PART_NAMES.some((name) => name === part)) {
-      problems.push(`${where}: unknown part ${part}`);
+      problems.push({
+        path: [...where, part],
+        message: `There's no part called "${part}". Pick another part.`,
+      });
       continue;
     }
     for (const [property, value] of Object.entries(properties)) {
+      const path = [...where, part, property];
       const definition = findOption(part, property);
       if (!definition) {
-        problems.push(`${where}: unknown option ${part}.${property}`);
+        problems.push({
+          path,
+          message: `There's no option called "${property}" for ${part}. Pick another option.`,
+        });
         continue;
       }
       if (!definition.levels.includes(level)) {
-        problems.push(
-          `${where}: ${part}.${property} can be set at ${definition.levels.join(", ")}, not at ${level}`,
-        );
+        problems.push({
+          path,
+          message: `This option can't be set on ${LEVEL_NAMES[level]}. Set it on ${listAlternatives(definition.levels.map((allowed) => LEVEL_NAMES[allowed]))}.`,
+        });
         continue;
       }
       if (definition.type === "bool" && typeof value !== "boolean")
-        problems.push(`${where}: ${part}.${property} must be true or false`);
+        problems.push({ path, message: "Use true or false." });
       if (definition.type === "enum" && !definition.values.some((allowed) => allowed === value))
-        problems.push(
-          `${where}: ${part}.${property} must be one of ${definition.values.join(", ")}`,
-        );
+        problems.push({
+          path,
+          message: `Use ${listAlternatives(definition.values.map((allowed) => `"${allowed}"`))}.`,
+        });
       if (
         definition.type === "int" &&
         (typeof value !== "number" ||
@@ -574,9 +593,10 @@ export function validateLook(look: Look | undefined, level: Level, where: string
           value < definition.minimum ||
           value > definition.maximum)
       ) {
-        problems.push(
-          `${where}: ${part}.${property} must be a whole number from ${definition.minimum} to ${definition.maximum}`,
-        );
+        problems.push({
+          path,
+          message: `Use a whole number from ${definition.minimum} to ${definition.maximum}.`,
+        });
       }
     }
   }

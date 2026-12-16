@@ -97,10 +97,7 @@ test("a paged menu holds only switches, numbers and choices", () => {
       ),
     /only switches, numbers and choices/,
   );
-  assert.throws(
-    () => readResolvedMenu(buildPagedFile({}, { pageLabel: "TOOLONG" })),
-    /at most 6 fit/,
-  );
+  assert.throws(() => readResolvedMenu(buildPagedFile({}, { pageLabel: "TOOLONG" })), /only 6 fit/);
 });
 
 test("a paged menu of switches or choices only builds, in a submenu and as the root", () => {

@@ -82,7 +82,7 @@ test("Cross opens the item in the middle", () => {
 test("a carousel refuses settings and a second screen kind", () => {
   assert.throws(
     () => readResolvedMenu(buildCarouselFile({}, [{ switch: "A", id: "a" }])),
-    /carousel holds/,
+    /A carousel only holds items/,
   );
   assert.throws(
     () =>
@@ -93,6 +93,6 @@ test("a carousel refuses settings and a second screen kind", () => {
           items: [{ menu: "M", carousel: true, grid: true, items: ITEMS }],
         },
       }),
-    /not more than one/,
+    /A menu has one layout/,
   );
 });

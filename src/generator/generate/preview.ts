@@ -1,4 +1,6 @@
-import { LOOK_ERROR, STRIPPING_ERROR, checkScript } from "./check-script.ts";
+import { checkScript } from "./check-script.ts";
+import { LookError } from "./look-error.ts";
+import { StrippingError } from "./stripping-error.ts";
 import type { MenuFile } from "./menu-file.ts";
 import { makeQuickVariant, makeSearchedVariant, type PreviewSource } from "./make-variant.ts";
 import { pickSmallest } from "./pick-smallest.ts";
@@ -15,7 +17,7 @@ function buildSearchedPreview(source: PreviewSource): string {
 }
 
 const isLookFailure = (error: unknown) =>
-  String(error).includes(LOOK_ERROR) || String(error).includes(STRIPPING_ERROR);
+  error instanceof LookError || error instanceof StrippingError;
 
 export function generatePreview(file: MenuFile): string {
   return rememberResult(`preview ${JSON.stringify(file)}`, () => {

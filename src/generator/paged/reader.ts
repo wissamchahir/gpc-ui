@@ -4,6 +4,8 @@ import type { ScreenOptions } from "../menu/schema/screen/options.ts";
 import type { Screen, Setting } from "../menu/model.ts";
 import type { Reader } from "../menu/reader.ts";
 import { checkText } from "../menu/measure/text.ts";
+import { mention } from "../menu/mention.ts";
+import type { Path } from "../menu/problem.ts";
 
 const PAGE_LABEL_CHARACTERS = 6;
 
@@ -13,7 +15,7 @@ export function readPaged(
   reader: Reader,
   given: Pick<ScreenOptions, "paged" | "pageLabel" | "grid">,
   screen: Screen,
-  where: string,
+  where: Path,
 ): void {
   const {
     reportProblem,
@@ -22,13 +24,13 @@ export function readPaged(
   if (given.pageLabel !== undefined) {
     if (given.paged !== true)
       reportProblem(
-        where,
-        '"pageLabel" names the settings on a paged menu; give the menu "paged": true',
+        [...where, "pageLabel"],
+        `The page label names the settings on a paged menu. Turn on ${mention("paged")} for this menu.`,
       );
-    checkText(given.pageLabel, `${where} pageLabel`, reportProblem);
+    checkText(given.pageLabel, [...where, "pageLabel"], reportProblem);
     checkTextLength(
       given.pageLabel,
-      `${where} pageLabel`,
+      [...where, "pageLabel"],
       PAGE_LABEL_CHARACTERS,
       reportProblem,
       " before the number",
@@ -41,8 +43,8 @@ export function readPaged(
     const setting = row.kind === "setting" ? settings[row.argument] : undefined;
     if (!setting || !PAGED_STYLES.includes(setting.style))
       reportProblem(
-        `"${row.label}" on ${screen.title}`,
-        "a paged menu shows one setting at a time, so it holds only switches, numbers and choices",
+        row.source,
+        "A paged menu shows one setting at a time, so it holds only switches, numbers and choices. Take this out.",
       );
   }
 }

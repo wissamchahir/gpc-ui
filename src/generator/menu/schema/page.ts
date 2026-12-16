@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { getItemSchema } from "./items.ts";
 import { MENU_ITEMS_MESSAGE } from "./no-items.ts";
-import { markOwner } from "./owner-problem.ts";
 import { rejectButtons } from "./reject/buttons.ts";
 import { buildStrictObject } from "./strict-object.ts";
+import { mention } from "../mention.ts";
 import { requireText } from "./require/text.ts";
 
-const PAGE_MESSAGE = 'each page is an object with a "title" and "items"';
+const PAGE_MESSAGE = `Give the page a ${mention("title")} and ${mention("items")}.`;
 
 export const pageSchema = buildStrictObject(
   {
@@ -16,7 +16,7 @@ export const pageSchema = buildStrictObject(
   PAGE_MESSAGE,
 ).extend({
   get items(): z.ZodArray<ReturnType<typeof getItemSchema>> {
-    return z.array(getItemSchema(), { error: markOwner(MENU_ITEMS_MESSAGE) });
+    return z.array(getItemSchema(), { error: MENU_ITEMS_MESSAGE });
   },
 });
 

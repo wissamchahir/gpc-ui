@@ -1,6 +1,9 @@
 import type { TopLevel } from "../../gpc/ast.ts";
 import { parseSourceOrThrow } from "../../gpc/analyze-source.ts";
 import { collectDeclaredNames } from "../../gpc/declared-names.ts";
+import { MenuError } from "../menu/error.ts";
+import type { Problem } from "../menu/problem.ts";
+import { buildCodeProblem, describeCodeLine } from "./code-problem.ts";
 import { collectNames } from "../resolve/collect-names.ts";
 
 export const USER_CODE_MARKER = "// ==== your code ====";
@@ -12,13 +15,23 @@ export interface UserCode {
   readonly named: ReadonlySet<string>;
 }
 
+const PARSE_LINE = /^Line (\d+): (.*)$/;
+
+function describeParseLine(line: string): Problem {
+  const [, number, message] = PARSE_LINE.exec(line) ?? [];
+  return buildCodeProblem(
+    number === undefined || message === undefined
+      ? line
+      : describeCodeLine(Number(number), message),
+  );
+}
+
 function parseUserSource(source: string): TopLevel[] {
   try {
     return parseSourceOrThrow(source);
   } catch (error) {
-    throw new Error(
-      `Your code does not parse.\n${error instanceof Error ? error.message : String(error)}`,
-    );
+    if (!(error instanceof Error)) throw error;
+    throw new MenuError(error.message.split("\n").map(describeParseLine));
   }
 }
 

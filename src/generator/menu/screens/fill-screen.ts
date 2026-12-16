@@ -1,5 +1,6 @@
 import { checkTextLength } from "../validation/text-length.ts";
-import { flattenGroups } from "./groups.ts";
+import { flattenGroups, locateGroupItems } from "./groups.ts";
+import type { Path } from "../problem.ts";
 import { readActionItem } from "../../action/reader.ts";
 import { readChoiceItem } from "../../choice/reader.ts";
 import { readSeveralItem } from "../../several/reader.ts";
@@ -28,12 +29,14 @@ import { readSwitchItem } from "../../switch/reader.ts";
 import { checkText, flattenLines, layoutText } from "../measure/text.ts";
 import { MENU_ITEMS_MESSAGE } from "../schema/no-items.ts";
 
+const ROOT_KEY = "menu";
+
 export function fillScreen(
   reader: Reader,
   entry: {
     items?: Item[] | undefined;
     body?: string | undefined;
-    where: string;
+    where: Path;
     slot: ScreenSlot;
   },
 ): void {
@@ -41,32 +44,34 @@ export function fillScreen(
   const { screen } = entry.slot;
   const isGrid = screen.kind === "grid";
   const isCarousel = screen.kind === "carousel";
-  const isRoot = entry.where === "menu";
-  if (!isRoot || screen.title !== "")
-    checkText(screen.title, `${entry.where} title`, reportProblem);
-  checkTextLength(screen.title, `${entry.where} title`, LINE_CHARACTERS, reportProblem);
+  const isRoot = entry.where.length === 1 && entry.where[0] === ROOT_KEY;
+  const titlePath = [...entry.where, "title"];
+  if (!isRoot || screen.title !== "") checkText(screen.title, titlePath, reportProblem);
+  checkTextLength(screen.title, titlePath, LINE_CHARACTERS, reportProblem);
 
   if (entry.body !== undefined) {
     const body = say(entry.body);
-    checkText(flattenLines(body), `${entry.where} body`, reportProblem);
+    const bodyPath = [...entry.where, "body"];
+    checkText(flattenLines(body), bodyPath, reportProblem);
     Object.assign(
       screen,
-      layoutText(body, "left", (message) => reportProblem(`${entry.where} body`, message)),
+      layoutText(body, "left", (message) => reportProblem(bodyPath, message)),
     );
     return;
   }
 
-  const items = flattenGroups(entry.items ?? []);
-  if (items.length === 0 && !isRoot) reportProblem(entry.where, MENU_ITEMS_MESSAGE);
-  items.forEach((item, position) => {
-    const where = `${entry.where} item ${position + 1}`;
+  const given = entry.items ?? [];
+  flattenGroups(given);
+  const located = locateGroupItems(given, [...entry.where, "items"]);
+  if (located.length === 0 && !isRoot) reportProblem(entry.where, MENU_ITEMS_MESSAGE);
+  located.forEach(({ item, path: where }) => {
     const before = screen.rows.length;
     readItem(reader, item, screen, where);
     readRowExtras(reader, item, screen, before, where, isGrid, isCarousel);
   });
 }
 
-function readItem(reader: Reader, item: Item, screen: Screen, where: string): void {
+function readItem(reader: Reader, item: Item, screen: Screen, where: Path): void {
   if ("table" in item || "dashboard" in item) readPanelItem(reader, item, screen, where);
   else if ("steps" in item) readStepsItem(reader, item, screen, where);
   else if ("menu" in item) readMenuItem(reader, item, screen, where);

@@ -5,6 +5,7 @@ import { isController } from "../controls/buttons.ts";
 import type { MenuFile } from "./menu-file.ts";
 import type { ResolvedMenu } from "../resolve/model.ts";
 import { buildInfoReader } from "../info/code.ts";
+import { MenuError } from "../menu/error.ts";
 import { linkLibrary } from "./link-library.ts";
 import { readResolvedMenu } from "../resolve/read.ts";
 import type { Variant } from "./search-variants.ts";
@@ -27,7 +28,9 @@ export function buildMenuScript(
 ): string {
   const controller = menu.file["controller"];
   if (controller !== undefined && !isController(controller))
-    throw new Error('controller: use "playstation", "xbox" or "auto"');
+    throw new MenuError([
+      { path: ["controller"], message: 'Pick "playstation", "xbox" or "auto".' },
+    ]);
   const declared = readCode()?.declared;
   const inputs = [...new Set(menu.model.infos.map((info) => info.variable))].filter(
     (name) => !declared?.has(name),

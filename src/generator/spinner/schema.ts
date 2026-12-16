@@ -1,4 +1,4 @@
-import { chooseAtKey } from "../menu/schema/choose.ts";
+import { chooseFrom } from "../menu/schema/choose.ts";
 import { FULL_ANCHORS } from "../menu/schema/full-look.ts";
 import { requireScreenId } from "../menu/schema/require/screen-id.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
@@ -14,6 +14,6 @@ export const spinnerSchema = buildStrictObject({
   spinner: requireText(),
   title: allowText(),
   value: requireVariable().optional(),
-  look: chooseAtKey("look", SPINNER_LOOKS).optional(),
-  anchor: chooseAtKey("anchor", FULL_ANCHORS).optional(),
+  look: chooseFrom(SPINNER_LOOKS).optional(),
+  anchor: chooseFrom(FULL_ANCHORS).optional(),
 });

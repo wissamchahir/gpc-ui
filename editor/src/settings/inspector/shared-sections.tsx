@@ -17,13 +17,8 @@ import {
 } from "../fields/visibility/visibility.ts";
 import type { Values } from "../translation/values.ts";
 import { isAnySet } from "./is-set.ts";
+import { HELP, ICON, VISIBILITY } from "./shared-fields.ts";
 
-const VISIBILITY_TITLE = "Visibility";
-const HELP_TITLE = "Help line";
-const ICON_TITLE = "Icon";
-const VISIBILITY_KEYS = ["when", "whenHelp", "only", "onlyHelp"] as const;
-const HELP_KEYS = ["help"] as const;
-const ICON_KEYS = ["icon"] as const;
 const HELP_DESCRIPTION =
   "A short line shown at the bottom of the screen while this row is selected.";
 const ALWAYS_VISIBLE: Visibility = { kind: "always" };
@@ -69,15 +64,15 @@ export function SharedSections({
   return (
     <>
       <Section
-        title={VISIBILITY_TITLE}
+        title={VISIBILITY.title}
         isOptional
-        isOpen={opened.has(VISIBILITY_TITLE) || isAnySet(node, VISIBILITY_KEYS)}
+        isOpen={opened.has(VISIBILITY.title) || isAnySet(node, VISIBILITY.keys)}
         onOpen={() => {
-          onOpen(VISIBILITY_TITLE);
+          onOpen(VISIBILITY.title);
           setDraft(WAITING_FOR_SETTING);
         }}
         onClear={() => {
-          close(VISIBILITY_TITLE, VISIBILITY_KEYS);
+          close(VISIBILITY.title, VISIBILITY.keys);
           setDraft(ALWAYS_VISIBLE);
         }}
       >
@@ -88,14 +83,14 @@ export function SharedSections({
         />
       </Section>
       <Section
-        title={HELP_TITLE}
+        title={HELP.title}
         isOptional
-        isOpen={opened.has(HELP_TITLE) || isAnySet(node, HELP_KEYS)}
-        onOpen={() => onOpen(HELP_TITLE)}
-        onClear={() => close(HELP_TITLE, HELP_KEYS)}
+        isOpen={opened.has(HELP.title) || isAnySet(node, HELP.keys)}
+        onOpen={() => onOpen(HELP.title)}
+        onClear={() => close(HELP.title, HELP.keys)}
       >
         <IsLabelHidden.Provider value>
-          <Row label={HELP_TITLE} description={HELP_DESCRIPTION}>
+          <Row label={HELP.title} description={HELP_DESCRIPTION}>
             <TextField
               value={typeof values["help"] === "string" ? values["help"] : ""}
               placeholder={HELP_PLACEHOLDER}
@@ -105,11 +100,11 @@ export function SharedSections({
         </IsLabelHidden.Provider>
       </Section>
       <Section
-        title={ICON_TITLE}
+        title={ICON.title}
         isOptional
-        isOpen={opened.has(ICON_TITLE) || isAnySet(node, ICON_KEYS)}
-        onOpen={() => onOpen(ICON_TITLE)}
-        onClear={() => close(ICON_TITLE, ICON_KEYS)}
+        isOpen={opened.has(ICON.title) || isAnySet(node, ICON.keys)}
+        onOpen={() => onOpen(ICON.title)}
+        onClear={() => close(ICON.title, ICON.keys)}
       >
         <IconField
           value={readIcon(values["icon"])}

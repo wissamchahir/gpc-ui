@@ -1,3 +1,4 @@
+import type { Problem } from "../menu/problem.ts";
 import type { MenuFile } from "../generate/menu-file.ts";
 import type { ResolvedMenu, ItemModel, ScreenModel } from "../resolve/model.ts";
 
@@ -14,7 +15,7 @@ export interface PickOwner {
 export interface ReaderState {
   readonly file: MenuFile;
   readonly model: MenuModel;
-  readonly problems: string[];
+  readonly problems: Problem[];
   readonly screens: ScreenModel[];
   readonly grouped: ItemModel[][];
   readonly radioOf: Map<ItemModel, ItemModel>;

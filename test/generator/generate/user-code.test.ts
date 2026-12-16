@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { generatePreview } from "../../../src/generator/generate/preview.ts";
+import { MenuError } from "../../../src/generator/menu/error.ts";
 import type { MenuFile } from "../../../src/generator/generate/menu-file.ts";
 import type { Zen } from "../../../src/simulator/index.ts";
 import { boot } from "../../simulator/boot.ts";
@@ -126,17 +127,27 @@ test("your code sees the value the menu changed, after stripping", () => {
   assert.deepEqual(readOutputsWhileHeld(zen, "PS5_SQUARE", SETTING_OUTPUTS), [0, 65, 2]);
 });
 
+const readCodeProblems = (code: string) => {
+  try {
+    generatePreview({ ...ONE_SWITCH, code });
+  } catch (error) {
+    if (error instanceof MenuError) return error.problems;
+    throw error;
+  }
+  return [];
+};
+
 test("a script that reads an id without setting[] is refused as a problem in your code", () => {
-  assert.throws(
-    () =>
-      generatePreview({ ...ONE_SWITCH, code: "main { if (rapid_fire) set_val(PS5_R2, 100); }" }),
-    /your code, line 1: 'rapid_fire' is not defined\. The menu's value for it is setting\[RAPID_FIRE\]\.\nThe menu's values are read as setting\[ID\], with the id in capitals, like setting\[RAPID_FIRE\]\./,
-  );
-  assert.throws(
-    () =>
-      generatePreview({ ...ONE_SWITCH, code: "main { if (unknown_thing) set_val(PS5_R2, 100); }" }),
-    /'unknown_thing' is not defined\.\nThe menu's values are read as setting\[ID\]/,
-  );
+  assert.deepEqual(readCodeProblems("main { if (rapid_fire) set_val(PS5_R2, 100); }"), [
+    {
+      path: ["code"],
+      message:
+        "Line 1 of your code: 'rapid_fire' is not defined. The menu's value for it is setting[RAPID_FIRE].",
+    },
+  ]);
+  assert.deepEqual(readCodeProblems("main { if (unknown_thing) set_val(PS5_R2, 100); }"), [
+    { path: ["code"], message: "Line 1 of your code: 'unknown_thing' is not defined." },
+  ]);
 });
 
 test("your own main and init sit beside the menu's, as two sections the Zen merges, and both run", () => {
@@ -167,8 +178,8 @@ test("a menu with no init of its own still takes yours", () => {
 });
 
 test("parse errors give the original line for each problem", () => {
-  assert.throws(() => generatePreview({ ...ONE_SWITCH, code: ["", "main {", " x = ;", " /*"] }), {
-    message:
-      "Your code does not parse.\nLine 4: Unterminated block comment.\nLine 3: Expected expression got ';'.",
-  });
+  assert.deepEqual(readCodeProblems(["", "main {", " x = ;", " /*"].join("\n")), [
+    { path: ["code"], message: "Line 4 of your code: Unterminated block comment." },
+    { path: ["code"], message: "Line 3 of your code: Expected expression got ';'." },
+  ]);
 });

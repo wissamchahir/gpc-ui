@@ -14,6 +14,7 @@ import { FieldFlash } from "./field-flash.tsx";
 import { isAnySet } from "./is-set.ts";
 import { RenderField } from "./render-field.tsx";
 import { SharedSections } from "./shared-sections.tsx";
+import { SHARED_FIELDS } from "./shared-fields.ts";
 import { useChanges } from "./use-changes.ts";
 import "./inspector.css";
 
@@ -40,9 +41,14 @@ export function Inspector({ editor, path, kind, spec, node, focusedOption }: Ins
     setOpened((previous) => new Set([...previous].filter((entry) => entry !== title)));
   const fields = spec.sections.flatMap((section) => section.fields);
   const hasShared = kind.properties.has(COMMON_KEY);
-  const focusedTitle = spec.sections.find((section) =>
-    section.fields.some((field) => listFieldKeys(field).includes(focusedOption?.key ?? "")),
-  )?.title;
+  const focusedKey = focusedOption?.key;
+  const focusedTitle =
+    spec.sections.find((section) =>
+      section.fields.some((field) => listFieldKeys(field).some((key) => key === focusedKey)),
+    )?.title ??
+    (hasShared
+      ? SHARED_FIELDS.find((field) => field.keys.some((key) => key === focusedKey))?.title
+      : undefined);
 
   if (
     focusedOption !== null &&

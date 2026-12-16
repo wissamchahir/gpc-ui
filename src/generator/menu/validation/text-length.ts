@@ -1,12 +1,13 @@
+import { describeTooLong } from "../measure/text.ts";
+import type { Path } from "../problem.ts";
 import type { ReportProblem } from "../reader.ts";
 
 export function checkTextLength(
   text: string,
-  where: string,
+  where: Path,
   maximum: number,
   reportProblem: ReportProblem,
-  ending = "",
+  place = "",
 ): void {
-  if (text.length > maximum)
-    reportProblem(where, `"${text}" is ${text.length} characters; at most ${maximum} fit${ending}`);
+  if (text.length > maximum) reportProblem(where, describeTooLong(text, maximum, place));
 }

@@ -2,16 +2,12 @@ import type { z } from "zod";
 import { buildStrictObject } from "./strict-object.ts";
 import { allowText } from "./require/text.ts";
 
+const WORDS_MESSAGE = "Use text for each word you change.";
+
 const allowWord = () => allowText();
 
 const buildWordGroup = <Shape extends z.core.$ZodLooseShape>(shape: Shape) =>
-  buildStrictObject(
-    shape,
-    `give the words to change, like { ${Object.keys(shape)
-      .slice(0, 2)
-      .map((key) => `"${key}": "..."`)
-      .join(", ")} }`,
-  ).optional();
+  buildStrictObject(shape, WORDS_MESSAGE).optional();
 
 export const wordsSchema = buildStrictObject(
   {
@@ -54,7 +50,7 @@ export const wordsSchema = buildStrictObject(
     whenHelp: buildWordGroup({ on: allowWord(), off: allowWord(), value: allowWord() }),
     onlyHelp: buildWordGroup({ ps5: allowWord(), playstation: allowWord(), xbox: allowWord() }),
   },
-  'give the words to change, like { "yes": "Sure", "hints": { "open": "Go" } }',
+  WORDS_MESSAGE,
 );
 
 export type WordsFile = z.infer<typeof wordsSchema>;

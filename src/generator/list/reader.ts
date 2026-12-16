@@ -9,20 +9,26 @@ import { readCarousel } from "../carousel/reader.ts";
 import { readGridLayout } from "../grid/reader.ts";
 import { readPaged } from "../paged/reader.ts";
 import { readSelector } from "../selector/reader.ts";
+import type { Path } from "../menu/problem.ts";
 
 export function readMenuItem(
   reader: Reader,
   item: ItemOf<"menu">,
   screen: Screen,
-  where: string,
+  where: Path,
 ): void {
   const label = item.menu;
   const target = addMenuScreen(reader, item, {
     title: readScreenTitle(item, label),
-    screenWhere: `"${label}"`,
     where,
   });
-  addOpenRow(reader, screen, { label, id: item.id, index: target.index, where });
+  addOpenRow(reader, screen, {
+    label,
+    id: item.id,
+    index: target.index,
+    where,
+    source: [...where, "menu"],
+  });
 }
 
 type ListScreenKind = Extract<ParsedScreenKind, "list" | "grid" | "carousel">;
@@ -42,14 +48,13 @@ type MenuScreenOptions = Pick<
 
 interface MenuScreenNames {
   title: string;
-  screenWhere: string;
-  where: string;
+  where: Path;
 }
 
 function readListScreenKind(
   reader: Reader,
   options: MenuScreenOptions,
-  where: string,
+  where: Path,
 ): ListScreenKind {
   const isCarousel = readCarousel(reader, options, where);
   if (options.grid === true) return "grid";
@@ -59,10 +64,10 @@ function readListScreenKind(
 export function addMenuScreen(
   reader: Reader,
   options: MenuScreenOptions,
-  { title, screenWhere, where }: MenuScreenNames,
+  { title, where }: MenuScreenNames,
 ): ScreenSlot {
-  const slot = reserveScreen(reader, title, readListScreenKind(reader, options, where));
-  fillScreen(reader, { items: options.items, where: screenWhere, slot });
+  const slot = reserveScreen(reader, title, where, readListScreenKind(reader, options, where));
+  fillScreen(reader, { items: options.items, where, slot });
   slot.screen.isNumbered = options.numbered === true && options.grid !== true;
   readGridLayout(reader, options, slot.screen, where);
   readPaged(reader, options, slot.screen, where);

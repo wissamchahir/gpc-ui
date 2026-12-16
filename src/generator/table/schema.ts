@@ -9,10 +9,9 @@ import {
   TABLE_LINES,
 } from "../menu/limits.ts";
 import { TEXT_SIZES } from "../menu/model.ts";
-import { chooseAtKey } from "../menu/schema/choose.ts";
-import { requireFlagAtKey } from "../menu/schema/flag.ts";
+import { chooseFrom } from "../menu/schema/choose.ts";
+import { requireFlag } from "../menu/schema/flag.ts";
 import { requireScreenId } from "../menu/schema/require/screen-id.ts";
-import { markOwner } from "../menu/schema/owner-problem.ts";
 import { ALIGNS } from "../menu/schema/align.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
 import { allowText, requireText } from "../menu/schema/require/text.ts";
@@ -26,26 +25,20 @@ const DEFAULT_TABLE_GAP = 6;
 
 const DEFAULT_TABLE_LINES = "header";
 
-const COLUMNS_MESSAGE = markOwner(
-  `a table needs "columns": ${MINIMUM_TABLE_COLUMNS} to ${MAXIMUM_TABLE_COLUMNS} of them, a label and up to three values, like ["Gun", "Dmg"]`,
-);
+const COLUMNS_MESSAGE = `Add ${MINIMUM_TABLE_COLUMNS} to ${MAXIMUM_TABLE_COLUMNS} columns: a label and up to three values.`;
 
-const ROWS_MESSAGE = markOwner(
-  `a table needs "rows": 1 to ${MAXIMUM_TABLE_ROWS} of them, each a list of cells`,
-);
+const ROWS_MESSAGE = `Add 1 to ${MAXIMUM_TABLE_ROWS} rows, each a list of cells.`;
 
-const CELL_MESSAGE = 'a cell is text, a number, { "setting": id } or { "value": variable }';
+const CELL_MESSAGE = "Use text, a number, a setting or a variable.";
 
-const WIDTH_MESSAGE = markOwner(
-  `"width" is "fill", "auto" or a whole number of pixels from ${MINIMUM_COLUMN_WIDTH} to ${MAXIMUM_COLUMN_WIDTH}`,
-);
+const WIDTH_MESSAGE = `Use "fill", "auto" or a whole number of pixels from ${MINIMUM_COLUMN_WIDTH} to ${MAXIMUM_COLUMN_WIDTH}.`;
 
 const columnSchema = z.union(
   [
     z.string(),
     buildStrictObject({
       title: allowText(),
-      align: chooseAtKey("align", ALIGNS).optional(),
+      align: chooseFrom(ALIGNS).optional(),
       width: z
         .union(
           [
@@ -84,11 +77,11 @@ export const tableSchema = buildStrictObject({
     .array(z.array(cellSchema, { error: ROWS_MESSAGE }), { error: ROWS_MESSAGE })
     .min(1, { error: ROWS_MESSAGE })
     .max(MAXIMUM_TABLE_ROWS, { error: ROWS_MESSAGE }),
-  header: requireFlagAtKey("header").optional(),
-  lines: chooseAtKey("lines", TABLE_LINES).default(DEFAULT_TABLE_LINES),
-  gap: requirePixels("gap", MAXIMUM_TABLE_GAP).default(DEFAULT_TABLE_GAP),
+  header: requireFlag().optional(),
+  lines: chooseFrom(TABLE_LINES).default(DEFAULT_TABLE_LINES),
+  gap: requirePixels(MAXIMUM_TABLE_GAP).default(DEFAULT_TABLE_GAP),
   padding: requirePadding().optional(),
-  font: chooseAtKey("font", TEXT_SIZES).optional(),
+  font: chooseFrom(TEXT_SIZES).optional(),
 });
 
 export type TableFile = z.infer<typeof tableSchema>;

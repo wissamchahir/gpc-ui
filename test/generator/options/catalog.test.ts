@@ -83,13 +83,44 @@ test("a text part takes its parent font size unless it sets its own", () => {
 });
 
 test("an option can only be set at a level that allows it", () => {
-  assert.deepEqual(validateLook({ label: { align: "center" } }, "item", "item"), []);
-  assert.equal(validateLook({ label: { fontSize: "large" } }, "item", "Fire delay").length, 1);
-  assert.equal(validateLook({ title: { invert: true } }, "item", "Fire delay").length, 1);
-  assert.equal(validateLook({ title: { position: "middle" } }, "screen", "menu").length, 1);
-  assert.equal(validateLook({ title: { nope: 1 } }, "screen", "menu").length, 1);
-  assert.equal(validateLook({ nothing: { shown: true } }, "screen", "menu").length, 1);
-  assert.equal(validateLook({ row: { padding: 99 } }, "screen", "menu").length, 1);
+  assert.deepEqual(validateLook({ label: { align: "center" } }, "item", ["drawing"]), []);
+  assert.deepEqual(validateLook({ label: { fontSize: "large" } }, "item", ["drawing"]), [
+    {
+      path: ["drawing", "label", "fontSize"],
+      message: "This option can't be set on an item. Set it on the menu or a screen.",
+    },
+  ]);
+  assert.equal(validateLook({ title: { invert: true } }, "item", ["drawing"]).length, 1);
+});
+
+test("a value outside an option's choices says what to use", () => {
+  assert.deepEqual(validateLook({ title: { position: "middle" } }, "screen", ["drawing"]), [
+    {
+      path: ["drawing", "title", "position"],
+      message: 'Use "top", "bottom", "left", "right" or "hidden".',
+    },
+  ]);
+  assert.deepEqual(validateLook({ row: { padding: 99 } }, "screen", ["drawing"]), [
+    {
+      path: ["drawing", "row", "padding"],
+      message: "Use a whole number from 0 to 8.",
+    },
+  ]);
+});
+
+test("an unknown part or option is reported where it was written", () => {
+  assert.deepEqual(validateLook({ title: { nope: 1 } }, "screen", ["drawing"]), [
+    {
+      path: ["drawing", "title", "nope"],
+      message: 'There\'s no option called "nope" for title. Pick another option.',
+    },
+  ]);
+  assert.deepEqual(validateLook({ nothing: { shown: true } }, "screen", ["drawing"]), [
+    {
+      path: ["drawing", "nothing"],
+      message: 'There\'s no part called "nothing". Pick another part.',
+    },
+  ]);
 });
 
 test("the JSON the editor reads is the current registry", () => {

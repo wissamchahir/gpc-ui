@@ -47,6 +47,6 @@ test("then back shows the screen above, home shows the first screen, stay keeps 
 test("a then that is not stay, back, home or close is refused with the choices", () => {
   assert.throws(
     () => generatePreview(buildFile("sideways")),
-    /then: use "stay", "back", "home" or "close"/,
+    /then: Pick one of "stay", "back", "home" or "close"/,
   );
 });

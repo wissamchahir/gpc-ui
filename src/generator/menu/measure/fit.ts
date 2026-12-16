@@ -24,7 +24,9 @@ import { MenuError } from "../error.ts";
 import type { BigInfo, Menu, Row, Screen, Setting } from "../model.ts";
 import type { ResolvedReader } from "../reader.ts";
 import { SYMBOL_WIDTH } from "../row/icons.ts";
-import { checkText } from "./text.ts";
+import { checkText, describeTooLong } from "./text.ts";
+import { mention } from "../mention.ts";
+import type { Path, Problem } from "../problem.ts";
 import { OLED_WIDTH } from "../../../simulator/display/oled.ts";
 
 const HEADING_ROOM = 120;
@@ -33,7 +35,15 @@ const MAXIMUM_SCREENS = 255;
 const MAXIMUM_ROWS = 255;
 const MAXIMUM_TAB_PAGES = 127;
 const MAXIMUM_INFO_ROWS = 60;
+const ROOT_PATH: Path = ["menu"];
+const SMALLEST_TEXT = "small";
 const MESSAGE_LABEL_CHARACTERS = Math.floor((OLED_WIDTH - 4) / FONT_CELL.small.width);
+
+const suggestSmallerText = (text: string, separator: string): string =>
+  text === SMALLEST_TEXT ? "" : `${separator}use a smaller ${mention("text")}`;
+
+const describeTooLongInFont = (label: string, limit: number, font: string, place = ""): string =>
+  `"${label}" is ${label.length} characters, and only ${limit} fit${place}. Shorten it${suggestSmallerText(font, ", or ")}.`;
 
 interface ListContext {
   readonly reader: ResolvedReader;
@@ -62,8 +72,8 @@ function checkSymbolRows(reader: ResolvedReader): void {
     for (const row of screen.rows) {
       if (row.kind === "hold")
         reportProblem(
-          `"${row.label}" on ${screen.title}`,
-          "a hold row draws its own label as it fills, so it can not sit in a list with icons",
+          row.source,
+          "A hold row can't sit in a list with icons. Take out the icons or move the row.",
         );
       else if (row.symbol < 0 && hasSymbol(reader, row) && style.iconSpace === "aligned")
         row.symbol = -2;
@@ -75,14 +85,11 @@ function checkGridLabels(reader: ResolvedReader, screen: Screen): void {
   const { reportProblem } = reader;
   for (const row of screen.rows) {
     if (row.label.length > LINE_CHARACTERS)
-      reportProblem(
-        `"${row.label}" on a grid`,
-        `the label is ${row.label.length} characters; at most ${LINE_CHARACTERS} fit under the icons`,
-      );
-    checkText(row.label, `"${row.label}" on a grid`, reportProblem);
+      reportProblem(row.source, describeTooLong(row.label, LINE_CHARACTERS, " under the icons"));
+    checkText(row.label, row.source, reportProblem);
   }
   if (!screen.rows.some((row) => row.when === NO_CONDITION))
-    reportProblem("a grid", "needs at least one item that is always shown");
+    reportProblem(screen.path, "This grid has no item that is always shown. Add one.");
 }
 
 function checkGridLayout(reader: ResolvedReader, screen: Screen): void {
@@ -110,8 +117,8 @@ function checkGridLayout(reader: ResolvedReader, screen: Screen): void {
   const span = measureGridSpan(columns, gridCell.width, layout.gap);
   if (span > layout.room)
     reportProblem(
-      `"${screen.title}"`,
-      `${columns} cells of ${gridCell.width} pixels with a "gap" of ${layout.gap} take ${span} pixels between their frames, and the screen has ${layout.room} inside its margins${isScrolling ? " and the scroll arrows" : ""}; use fewer "columns" or a smaller "gap"`,
+      screen.path,
+      `${columns} cells of ${gridCell.width} pixels with a gap of ${layout.gap} take ${span} pixels, and only ${layout.room} fit${isScrolling ? " beside the scroll arrows" : ""}. Use fewer ${mention("columns")} or a smaller ${mention("gap")}.`,
     );
   layout.columns = columns;
   screen.grid = layout;
@@ -122,7 +129,7 @@ function checkGrid(reader: ResolvedReader, screen: Screen): void {
   if (reader.content.icons.length > 0) checkGridLayout(reader, screen);
 }
 
-function checkHeadingRow({ reader, screen }: ListContext, row: Row): void {
+function checkHeadingRow({ reader }: ListContext, row: Row): void {
   const {
     reportProblem,
     cell,
@@ -130,12 +137,12 @@ function checkHeadingRow({ reader, screen }: ListContext, row: Row): void {
   } = reader;
   if (row.label.length * cell.width > HEADING_ROOM)
     reportProblem(
-      `"${row.label}" on ${screen.title}`,
-      `the heading is ${row.label.length} characters; at most ${Math.floor(HEADING_ROOM / cell.width)} fit in the ${text} font`,
+      row.source,
+      describeTooLongInFont(row.label, Math.floor(HEADING_ROOM / cell.width), text),
     );
 }
 
-function checkFoldRow({ reader, screen }: ListContext, row: Row): void {
+function checkFoldRow({ reader }: ListContext, row: Row): void {
   const {
     reportProblem,
     cell,
@@ -143,27 +150,28 @@ function checkFoldRow({ reader, screen }: ListContext, row: Row): void {
   } = reader;
   if (row.label.length * cell.width + FOLD_MARK > HEADING_ROOM)
     reportProblem(
-      `"${row.label}" on ${screen.title}`,
-      `the heading is ${row.label.length} characters; at most ${Math.floor((HEADING_ROOM - FOLD_MARK) / cell.width)} fit beside its mark in the ${text} font`,
+      row.source,
+      describeTooLongInFont(
+        row.label,
+        Math.floor((HEADING_ROOM - FOLD_MARK) / cell.width),
+        text,
+        " beside its mark",
+      ),
     );
 }
 
 function checkBigRow(context: ListContext, row: Row, big: BigInfo): void {
   const { reader, screen, listRight, markerWidth } = context;
   const { reportProblem, hasHints, style } = reader;
-  const where = `"${row.label}" on ${screen.title}`;
   const visibleRows = countRowsThatFit(hasHints, screen, style);
-  checkText(row.label, where, reportProblem);
+  checkText(row.label, row.source, reportProblem);
   const bigLabelCharacters = Math.floor((listRight - markerWidth) / FONT_CELL.small.width);
   if (row.label.length > bigLabelCharacters)
-    reportProblem(
-      where,
-      `the label is ${row.label.length} characters; at most ${bigLabelCharacters} fit above a big value`,
-    );
+    reportProblem(row.source, describeTooLong(row.label, bigLabelCharacters, " above a big value"));
   if (big.span > visibleRows)
     reportProblem(
-      where,
-      `a big row takes ${big.span} places of the list and this screen shows ${visibleRows}; use a smaller "text", or take out the help and hints on this screen`,
+      row.source,
+      `A big row takes ${big.span} lines, and this screen shows ${visibleRows}. Use a smaller ${mention("text")}, or take out the ${mention("help")} and ${mention("hints")}.`,
     );
 }
 
@@ -186,45 +194,41 @@ function findSegmentedSetting(reader: ResolvedReader, row: Row): Setting | null 
   return rowSetting?.hasSegments ? rowSetting : null;
 }
 
-function reportSegmentsTooWide(reader: ResolvedReader, where: string, segmented: Setting): void {
+function reportSegmentsTooWide(reader: ResolvedReader, row: Row, segmented: Setting): void {
   const { reportProblem, style, cell } = reader;
   const widest = segmented.options.reduce((longest, candidate) =>
     candidate.length > longest.length ? candidate : longest,
   );
   reportProblem(
-    where,
-    `the option "${widest}" is too wide for its segment: ${segmented.options.length} segments of ${widest.length} letters take ${measureSegmentsWidth(segmented, cell.width)} pixels in the ${style.text} font, and the label has no room beside them; shorten it or use a smaller "text"`,
+    row.source,
+    `${segmented.options.length} segments of ${widest.length} letters take ${measureSegmentsWidth(segmented, cell.width)} pixels, and the label has no room beside them. Shorten "${widest}"${suggestSmallerText(style.text, " or ")}.`,
   );
 }
 
-function checkLabelRoom(context: ListContext, row: Row, where: string): void {
+function checkLabelRoom(context: ListContext, row: Row): void {
   const { reader } = context;
   const { reportProblem, style } = reader;
   const room = measureRowRoom(context, row);
   const segmented = findSegmentedSetting(reader, row);
-  if (segmented && room < 1) reportSegmentsTooWide(reader, where, segmented);
+  if (segmented && room < 1) reportSegmentsTooWide(reader, row, segmented);
   else if (room < 1)
     reportProblem(
-      where,
-      `its value takes the whole row in the ${style.text} font; use a shorter value or a smaller "text"`,
+      row.source,
+      `The value takes up the whole row. Use a shorter value${suggestSmallerText(style.text, ", or ")}.`,
     );
   else if (style.labels === "fit" && row.label.length > room)
     reportProblem(
-      where,
-      `the label is ${row.label.length} characters; with its value, at most ${room} fit in the ${style.text} font; shorten the label or its longest value${style.text === "small" ? "" : ', or use a smaller "text"'}`,
+      row.source,
+      `"${row.label}" is ${row.label.length} characters, and only ${room} fit with its value. Shorten the label or its longest value${suggestSmallerText(style.text, ", or ")}.`,
     );
 }
 
 function checkPlainRow(context: ListContext, row: Row): void {
   const { reportProblem } = context.reader;
-  const where = `"${row.label}" on ${context.screen.title}`;
-  checkText(row.label, where, reportProblem);
+  checkText(row.label, row.source, reportProblem);
   if (row.label.length > MAXIMUM_LABEL_CHARACTERS)
-    reportProblem(
-      where,
-      `the label is ${row.label.length} characters; at most ${MAXIMUM_LABEL_CHARACTERS}`,
-    );
-  checkLabelRoom(context, row, where);
+    reportProblem(row.source, describeTooLong(row.label, MAXIMUM_LABEL_CHARACTERS));
+  checkLabelRoom(context, row);
 }
 
 function checkListRow(context: ListContext, row: Row): void {
@@ -242,8 +246,8 @@ function checkReachableRow(reader: ResolvedReader, screen: Screen): void {
   );
   if (screen.rows.length > 0 && !hasReachableRow)
     reader.reportProblem(
-      `"${screen.title}"`,
-      "needs at least one row that is always shown and is not a header, or the cursor would have nowhere to go",
+      screen.path,
+      "Every row on this screen is a header or sometimes hidden, so the cursor has nowhere to go. Add a row that is always shown.",
     );
 }
 
@@ -275,13 +279,27 @@ function checkMenuLimits({
   reportProblem,
   content: { screens, pages, infos },
 }: ResolvedReader): void {
-  if (screens.length > MAXIMUM_SCREENS) reportProblem("menu", `at most ${MAXIMUM_SCREENS} screens`);
-  if (screens.reduce((total, screen) => total + screen.rows.length, 0) > MAXIMUM_ROWS)
-    reportProblem("menu", `at most ${MAXIMUM_ROWS} rows in all`);
+  const rowCount = screens.reduce((total, screen) => total + screen.rows.length, 0);
+  if (screens.length > MAXIMUM_SCREENS)
+    reportProblem(
+      ROOT_PATH,
+      `The menu has ${screens.length} screens, and only ${MAXIMUM_SCREENS} fit. Take some out.`,
+    );
+  if (rowCount > MAXIMUM_ROWS)
+    reportProblem(
+      ROOT_PATH,
+      `The menu has ${rowCount} rows, and only ${MAXIMUM_ROWS} fit. Take some out.`,
+    );
   if (pages.length > MAXIMUM_TAB_PAGES)
-    reportProblem("menu", `at most ${MAXIMUM_TAB_PAGES} tab pages in all`);
+    reportProblem(
+      ROOT_PATH,
+      `The menu has ${pages.length} tab pages, and only ${MAXIMUM_TAB_PAGES} fit. Take some out.`,
+    );
   if (infos.length > MAXIMUM_INFO_ROWS)
-    reportProblem("menu", `at most ${MAXIMUM_INFO_ROWS} info rows`);
+    reportProblem(
+      ROOT_PATH,
+      `The menu has ${infos.length} info rows, and only ${MAXIMUM_INFO_ROWS} fit. Take some out.`,
+    );
 }
 
 export function checkFit(reader: ResolvedReader): void {
@@ -318,15 +336,24 @@ function findToastedSettings(
   return toastedSettings;
 }
 
-export function checkMessageLabels({ code, settings }: Menu, slots?: Map<number, number>): void {
-  const problems: string[] = [];
+function findSettingSource(menu: Menu, index: number): Path {
+  for (const screen of menu.screens)
+    for (const row of screen.rows)
+      if (row.kind === "setting" && row.argument === index) return row.source;
+  return ROOT_PATH;
+}
+
+export function checkMessageLabels(menu: Menu, slots?: Map<number, number>): void {
+  const { code, settings } = menu;
+  const problems: Problem[] = [];
   const toastedSettings = findToastedSettings(code, settings, slots);
   for (const [index, setting] of settings.entries()) {
     if (setting.isHidden || !toastedSettings.has(index)) continue;
     if (setting.label.length > MESSAGE_LABEL_CHARACTERS)
-      problems.push(
-        `"${setting.label}": the label is ${setting.label.length} characters; a quick message shows it on one line, where at most ${MESSAGE_LABEL_CHARACTERS} fit`,
-      );
+      problems.push({
+        path: findSettingSource(menu, index),
+        message: describeTooLong(setting.label, MESSAGE_LABEL_CHARACTERS, " in a quick message"),
+      });
   }
   if (problems.length > 0) throw new MenuError(problems);
 }

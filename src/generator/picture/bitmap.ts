@@ -1,18 +1,19 @@
 import { PICTURE_ROOM } from "../menu/limits.ts";
 import type { Picture } from "../menu/model.ts";
 import type { Reader } from "../menu/reader.ts";
+import type { Path } from "../menu/problem.ts";
 
 const PICTURE_PLACE_WORDING: Readonly<Record<Picture["place"], string>> = {
-  full: "the screen",
-  text: "a picture on a text page",
-  titled: "the room under the title",
+  full: "on the screen",
+  text: "on a text page",
+  titled: "under the title",
 };
 
 interface PictureOptions {
   source: string[];
   isInverted: boolean;
   place: Picture["place"];
-  where: string;
+  where: Path;
 }
 
 export function readPicture(reader: Reader, options: PictureOptions): number {
@@ -25,8 +26,8 @@ export function readPicture(reader: Reader, options: PictureOptions): number {
   const width = Math.max(...source.map((row) => row.length));
   if (width > room.width || source.length > room.height)
     reportProblem(
-      `${where} picture`,
-      `it is ${width} by ${source.length}; ${PICTURE_PLACE_WORDING[place]} is at most ${room.width} by ${room.height}`,
+      [...where, "pixels"],
+      `The picture is ${width} by ${source.length}, and only ${room.width} by ${room.height} fit ${PICTURE_PLACE_WORDING[place]}. Make it smaller.`,
     );
   pictures.push(options);
   return pictures.length - 1;

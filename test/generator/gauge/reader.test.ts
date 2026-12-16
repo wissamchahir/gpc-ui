@@ -169,17 +169,17 @@ test("gauge: the lowest and highest numbers show only when asked", () => {
 test("gauge: the reader names the wrong keys", () => {
   assert.match(
     readProblemText(buildSpeed({ look: "dial" })),
-    /"look" can be "ticks", "needle" or "filled"/,
+    /Pick one of "ticks", "needle" or "filled"/,
   );
-  assert.match(readProblemText(buildSpeed({ labelPosition: "left" })), /"labelPosition" can be/);
+  assert.match(
+    readProblemText(buildSpeed({ labelPosition: "left" })),
+    /Pick one of "above" or "below"/,
+  );
   assert.match(
     readProblemText({ gauge: "Battery", value: "level", minimum: 0, maximum: 100, step: 5 }),
-    /"step" is for a gauge the player changes/,
+    /The player can't change a gauge that shows/,
   );
-  assert.match(
-    readProblemText({ gauge: "Battery", value: "level" }),
-    /a gauge needs "minimum" and "maximum"/,
-  );
+  assert.match(readProblemText({ gauge: "Battery", value: "level" }), /Use a whole number/);
   assert.equal(readProblemText(buildSpeed()), "");
 });
 
