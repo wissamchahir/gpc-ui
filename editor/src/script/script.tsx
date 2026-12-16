@@ -25,7 +25,7 @@ export function Script({ build, className }: { build: Build; className: string }
         />
       </PanelHead>
       <ScrollArea direction="both">
-        <Code script={build.script} state={build.kind === "failed" ? "stale" : "current"} />
+        <Code script={build.script} freshness={build.kind === "failed" ? "stale" : "current"} />
       </ScrollArea>
     </Panel>
   );

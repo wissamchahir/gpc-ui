@@ -2,7 +2,7 @@
   .problems {
     flex: none;
     max-height: var(--problems-height);
-    overflow-y: auto;
+    overflow-block: auto;
     padding-block: var(--inset-row);
     padding-inline: var(--inset);
     border-block-start: var(--line-width) solid var(--panel-line);

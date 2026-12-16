@@ -59,7 +59,6 @@
   --letter-spacing-minus-10: -0.01em;
   --letter-spacing-minus-35: -0.035em;
 
-  --space-1: 0.0625rem;
   --space-2: 0.125rem;
   --space-3: 0.1875rem;
   --space-4: 0.25rem;
@@ -98,7 +97,6 @@
   --size-272: 17rem;
   --size-360: 22.5rem;
   --size-768: 48rem;
-  --character-1: 1ch;
   --character-2: 2ch;
   --character-5: 5ch;
 
@@ -123,6 +121,5 @@
   --opacity-100: 1;
   --ratio-2: 2;
   --stack-1: 1;
-  --stack-40: 40;
   --stack-50: 50;
 }

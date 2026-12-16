@@ -114,7 +114,6 @@ export function Layer(properties: LayerProperties) {
   const renameField = isRenaming ? (
     <Input
       appearance="bare"
-      className="layer__rename"
       defaultValue={name}
       placeholder={kind?.label ?? title}
       aria-label={`Rename ${title}`}

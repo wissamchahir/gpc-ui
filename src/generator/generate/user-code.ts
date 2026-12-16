@@ -3,7 +3,7 @@ import { parseSourceOrThrow } from "../../gpc/analyze-source.ts";
 import { collectDeclaredNames } from "../../gpc/declared-names.ts";
 import { collectNames } from "../resolve/collect-names.ts";
 
-const USER_CODE_MARKER = "// ==== your code ====";
+export const USER_CODE_MARKER = "// ==== your code ====";
 const MAIN_START = "\nmain {";
 
 export interface UserCode {

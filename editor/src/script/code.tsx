@@ -1,14 +1,14 @@
+import { USER_CODE_MARKER } from "gpc-ui/generator/generate/user-code.ts";
 import { tokenize } from "./highlight.ts";
 import "./code.css";
 
 const LINES_PER_GROUP = 64;
-const USER_CODE_MARKER = "// ==== your code";
 const EMPTY_LINE = " ";
 
-type State = "current" | "stale";
+type Freshness = "current" | "stale";
 
 function Line({ text, number }: { text: string; number: number }) {
-  const isMarker = text.startsWith(USER_CODE_MARKER);
+  const isMarker = text === USER_CODE_MARKER;
   return (
     <span className={isMarker ? "code__line code__line--marker" : "code__line"}>
       <span className="code__number" aria-hidden="true">
@@ -33,9 +33,9 @@ function groupLines(script: string): readonly (readonly string[])[] {
   );
 }
 
-export function Code({ script, state }: { script: string; state: State }) {
+export function Code({ script, freshness }: { script: string; freshness: Freshness }) {
   return (
-    <pre className={`code code--${state}`} aria-label="Generated script" tabIndex={0}>
+    <pre className={`code code--${freshness}`} aria-label="Generated script" tabIndex={0}>
       <code className="code__body">
         {groupLines(script).map((lines, group) => (
           <span key={group} className="code__group">

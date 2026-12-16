@@ -27,20 +27,26 @@ function runRequest<Result>(request: IDBRequest<Result>): Promise<Result> {
 
 export async function readAutosave(): Promise<MenuFile | null> {
   const database = await openDatabase();
-  const stored: unknown = await runRequest(
-    database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(ENTRY_KEY),
-  );
-  database.close();
-  return typeof stored === "string" ? parseMenuFile(stored) : null;
+  try {
+    const stored: unknown = await runRequest(
+      database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(ENTRY_KEY),
+    );
+    return typeof stored === "string" ? parseMenuFile(stored) : null;
+  } finally {
+    database.close();
+  }
 }
 
 export async function writeAutosave(file: MenuFile): Promise<void> {
   const database = await openDatabase();
-  await runRequest(
-    database
-      .transaction(STORE_NAME, "readwrite")
-      .objectStore(STORE_NAME)
-      .put(formatMenuFile(file), ENTRY_KEY),
-  );
-  database.close();
+  try {
+    await runRequest(
+      database
+        .transaction(STORE_NAME, "readwrite")
+        .objectStore(STORE_NAME)
+        .put(formatMenuFile(file), ENTRY_KEY),
+    );
+  } finally {
+    database.close();
+  }
 }

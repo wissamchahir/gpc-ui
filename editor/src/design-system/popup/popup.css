@@ -7,7 +7,7 @@
   .popup {
     min-width: var(--popup-width);
     max-height: var(--available-height);
-    overflow-y: auto;
+    overflow-block: auto;
     padding: var(--inset-small);
     background: var(--surface-popup);
     box-shadow: var(--shadow-popup);
@@ -28,7 +28,8 @@
     display: flex;
     align-items: center;
     gap: var(--gap);
-    padding: var(--inset-end) var(--inset-control);
+    padding-block: var(--inset-end);
+    padding-inline: var(--inset-control);
     outline: 0;
     cursor: default;
     user-select: none;

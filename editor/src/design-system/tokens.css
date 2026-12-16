@@ -5,7 +5,6 @@
   --text-strong: var(--white-930);
   --text-label: var(--white-600);
   --text-faint: var(--white-400);
-  --text-code: var(--white-820);
   --accent: var(--blue-658);
   --accent-hover: color-mix(in oklch, var(--blue-658) var(--percent-88), var(--white));
   --accent-tint: color-mix(in oklch, var(--blue-658) var(--percent-14), transparent);
@@ -31,7 +30,7 @@
   --scrollbar-thumb: var(--white-160);
   --scrollbar-thumb-hover: var(--white-300);
   --shadow-popup:
-    0 0 0 var(--size-1) var(--line-strong), 0 var(--space-12) var(--space-32) var(--black-400),
+    0 0 0 var(--size-1) var(--white-140), 0 var(--space-12) var(--space-32) var(--black-400),
     0 var(--space-2) var(--space-6) var(--black-200);
   --shadow-thumb: 0 var(--size-1) var(--space-3) var(--black-400);
 
@@ -68,11 +67,9 @@
 
   --gap-hairline: var(--space-2);
   --gap-tiny: var(--space-4);
-  --gap-small: var(--space-6);
   --gap: var(--space-8);
   --gap-large: var(--space-12);
   --gap-section: var(--space-16);
-  --gap-fields: var(--space-20);
   --inset-tiny: var(--space-2);
   --inset-small: var(--space-4);
   --inset-end: var(--space-6);
@@ -139,7 +136,6 @@
   --meta-width: var(--percent-45);
   --full: var(--percent-100);
   --stack-raised: var(--stack-1);
-  --stack-backdrop: var(--stack-40);
   --stack-popup: var(--stack-50);
 
   --hover-duration: var(--duration-150);

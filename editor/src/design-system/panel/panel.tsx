@@ -2,10 +2,10 @@ import type { ReactNode, Ref } from "react";
 import { joinClassNames } from "../class-names.ts";
 import "./panel.css";
 
-type Element = "section" | "nav" | "aside" | "header";
+type PanelElement = "section" | "nav" | "aside" | "header";
 
 type PanelProperties = {
-  element: Element;
+  element: PanelElement;
   label: string;
   className?: string;
   ref?: Ref<HTMLElement>;

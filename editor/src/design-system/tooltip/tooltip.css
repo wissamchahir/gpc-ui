@@ -4,7 +4,8 @@
   }
 
   .tooltip {
-    padding: var(--inset-small) var(--gap);
+    padding-block: var(--inset-small);
+    padding-inline: var(--gap);
     background: var(--solid);
     color: var(--accent-ink);
     font-size: var(--text-small);

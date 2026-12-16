@@ -46,7 +46,7 @@ export function Resizer({ height, onChange }: ResizerProperties) {
         if (start !== null)
           onChange(clampHeight(start.height + start.pointer - event.clientY, start.available));
       }}
-      onPointerUp={() => {
+      onLostPointerCapture={() => {
         drag.current = null;
       }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {

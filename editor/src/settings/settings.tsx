@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import type { OptionFocus } from "../app/option-focus.ts";
 import { describe, readDisplayName } from "../catalog/describe.ts";
 import { isSettingKind } from "../catalog/kinds.ts";
 import { listOptions } from "../catalog/options.ts";
@@ -20,10 +21,12 @@ import { countSetOptions, listSections } from "./sections.ts";
 import { SettingName } from "./setting-name.tsx";
 import "./settings.css";
 
+const INITIAL_ACCORDION_KEY = "initial";
+
 type SettingsProperties = {
   editor: Editor;
   removals: Removals;
-  focusedOption: string | null;
+  focusedOption: OptionFocus | null;
   nameInput: RefObject<HTMLInputElement | null>;
   className: string;
   onAdd: () => void;
@@ -56,7 +59,7 @@ type OptionsProperties = {
   editor: Editor;
   path: Path;
   keys: readonly string[];
-  focusedOption: string | null;
+  focusedOption: OptionFocus | null;
 };
 
 function Options({ editor, path, keys, focusedOption }: OptionsProperties) {
@@ -70,7 +73,10 @@ function Options({ editor, path, keys, focusedOption }: OptionsProperties) {
         const property = properties.get(key);
         if (property === undefined) return null;
         return (
-          <OptionRow key={`${formatPath(path)}:${key}`} isFocused={focusedOption === key}>
+          <OptionRow
+            key={`${formatPath(path)}:${key}`}
+            isFocused={focusedOption?.isFlashing === true && focusedOption.key === key}
+          >
             <OptionField
               optionKey={key}
               property={property}
@@ -86,12 +92,16 @@ function Options({ editor, path, keys, focusedOption }: OptionsProperties) {
   );
 }
 
-function openTitles(file: MenuFile, path: Path, focusedOption: string | null): readonly string[] {
+function openTitles(
+  file: MenuFile,
+  path: Path,
+  focusedOption: OptionFocus | null,
+): readonly string[] {
   const sections = listSections(file, path);
-  const opened =
-    focusedOption === null
-      ? sections.slice(0, 1)
-      : sections.filter((section) => section.keys.includes(focusedOption));
+  const focused = sections.filter(
+    (section) => focusedOption !== null && section.keys.includes(focusedOption.key),
+  );
+  const opened = focused.length > 0 ? focused : sections.slice(0, 1);
   return opened.map((section) => section.title);
 }
 
@@ -140,6 +150,7 @@ export function Settings({
             {isSettingKind(kind) && identifier !== null && <SettingName identifier={identifier} />}
           </div>
           <Accordion
+            key={focusedOption?.timestamp ?? INITIAL_ACCORDION_KEY}
             sections={sections}
             openTitles={openTitles(editor.file, path, focusedOption)}
           />

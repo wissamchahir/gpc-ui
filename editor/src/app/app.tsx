@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useBuild } from "../build/use-build.ts";
 import { Components } from "../components/components.tsx";
 import { useRemovals } from "../components/removal.ts";
@@ -13,23 +13,11 @@ import { INITIAL_SCRIPT_HEIGHT, Resizer } from "../script/resizer.tsx";
 import { Script } from "../script/script.tsx";
 import { Settings } from "../settings/settings.tsx";
 import { TopBar } from "../top-bar/top-bar.tsx";
+import { useOptionFocus } from "./option-focus.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 import "./app.css";
 
-const FOCUS_MILLISECONDS = 1400;
 const SCRIPT_HEIGHT_PROPERTY = "--script-height";
-
-type OptionFocus = { readonly key: string; readonly at: number };
-
-function useOptionFocus(): [string | null, (key: string) => void] {
-  const [focus, setFocus] = useState<OptionFocus | null>(null);
-  useEffect(() => {
-    if (focus === null) return;
-    const timer = setTimeout(() => setFocus(null), FOCUS_MILLISECONDS);
-    return () => clearTimeout(timer);
-  }, [focus]);
-  return [focus?.key ?? null, (key) => setFocus({ key, at: Date.now() })];
-}
 
 export function App({ initialFile }: { initialFile: MenuFile }) {
   const editor = useEditor(initialFile);
