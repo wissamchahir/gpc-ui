@@ -41,6 +41,15 @@ export function convertToIdentifier(name: string): string | null {
   return LETTER_START.test(identifier) ? identifier : `${NUMBER_PREFIX}${identifier}`;
 }
 
+export function createNamedIdentifier(
+  name: string | null,
+  fallback: string,
+  taken: ReadonlySet<string>,
+): string {
+  const base = name === null ? null : convertToIdentifier(name);
+  return createUniqueIdentifier(base ?? fallback, taken);
+}
+
 const removeNumberedSuffix = (identifier: string): string =>
   identifier.replace(NUMBERED_SUFFIX, "");
 

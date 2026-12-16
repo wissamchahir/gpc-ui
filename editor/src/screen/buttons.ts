@@ -2,7 +2,7 @@ import type { IconName } from "../design-system/icon/paths.ts";
 
 const BUTTON_PREFIX = "PS5_";
 
-export const OPEN_BUTTONS = ["L2", "R2", "L1", "R1"] as const;
+const OPEN_BUTTONS = ["L2", "R2", "L1", "R1"] as const;
 export const DEFAULT_OPEN_BUTTON = OPEN_BUTTONS[0];
 
 export const toButton = (name: string): string => `${BUTTON_PREFIX}${name}`;

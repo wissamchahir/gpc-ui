@@ -58,7 +58,7 @@ export const SCREEN_KEYS = ["splash", "welcome", "status", "screenSaver"] as con
 
 export type ItemKey = (typeof ITEM_KEYS)[number];
 export type ScreenKey = (typeof SCREEN_KEYS)[number];
-export type KindKey = ItemKey | ScreenKey | "script" | "root" | "page";
+type KindKey = ItemKey | ScreenKey | "script" | "root" | "page";
 export type Group = "Screens" | "Settings" | "Navigation" | "Display";
 
 export const SCREENS_GROUP: Group = "Screens";

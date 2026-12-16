@@ -13,6 +13,8 @@ import type { MenuFile } from "./menu-file.ts";
 import { formatPath, readAt, type Path } from "./path.ts";
 import { rename } from "./rename.ts";
 import { setOption } from "./set-option.ts";
+import { setOptions, type OptionChanges } from "./set-options.ts";
+import { setReference } from "./set-reference.ts";
 
 export type EditorSelection =
   | { readonly kind: "none" }
@@ -41,12 +43,37 @@ export type EditorAction =
       readonly value: Json | undefined;
       readonly timestamp: number;
     }
+  | {
+      readonly kind: "set-options";
+      readonly path: Path;
+      readonly changes: OptionChanges;
+      readonly timestamp: number;
+    }
+  | {
+      readonly kind: "set-reference";
+      readonly path: Path;
+      readonly key: string;
+      readonly target: Path | null;
+      readonly changes: OptionChanges;
+      readonly timestamp: number;
+    }
   | { readonly kind: "replace"; readonly file: MenuFile }
   | { readonly kind: "undo" }
   | { readonly kind: "redo" };
 
+function setReferenceWithChanges(
+  file: MenuFile,
+  action: Extract<EditorAction, { readonly kind: "set-reference" }>,
+): MenuFile | null {
+  const referenced = setReference(file, action.path, action.key, action.target);
+  return referenced === null ? null : setOptions(referenced, action.path, action.changes);
+}
+
 const RENAME_MERGE_PREFIX = "rename";
 const OPTION_MERGE_PREFIX = "option";
+const OPTIONS_MERGE_PREFIX = "options";
+const REFERENCE_MERGE_PREFIX = "reference";
+const MERGE_SEPARATOR = ":";
 const NO_SELECTION: EditorSelection = { kind: "none" };
 
 export const createEditorState = (file: MenuFile): EditorState => ({
@@ -122,6 +149,20 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
           timestamp: action.timestamp,
         },
       );
+    case "set-options":
+      return commit(state, setOptions(file, action.path, action.changes), state.selection, {
+        key: [
+          OPTIONS_MERGE_PREFIX,
+          formatPath(action.path),
+          Object.keys(action.changes).toSorted().join(","),
+        ].join(MERGE_SEPARATOR),
+        timestamp: action.timestamp,
+      });
+    case "set-reference":
+      return commit(state, setReferenceWithChanges(file, action), state.selection, {
+        key: [REFERENCE_MERGE_PREFIX, formatPath(action.path), action.key].join(MERGE_SEPARATOR),
+        timestamp: action.timestamp,
+      });
     case "replace":
       return commit(state, action.file, NO_SELECTION, null);
     case "undo":
