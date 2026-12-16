@@ -1,9 +1,17 @@
 import type { Problem } from "../menu/problem.ts";
 
-const CODE_PATH = ["code"];
+const CODE_KEY = "code";
 const SENTENCE_END = /[.!?]$/;
 
-export const buildCodeProblem = (message: string): Problem => ({ path: CODE_PATH, message });
+const finishSentence = (message: string): string =>
+  SENTENCE_END.test(message) ? message : `${message}.`;
 
-export const describeCodeLine = (line: number, message: string): string =>
-  `Line ${line} of your code: ${message}${SENTENCE_END.test(message) ? "" : "."}`;
+export const buildCodeProblem = (message: string): Problem => ({
+  path: [CODE_KEY],
+  message: finishSentence(message),
+});
+
+export const buildCodeLineProblem = (line: number, message: string, hint = ""): Problem => ({
+  path: [CODE_KEY, line - 1],
+  message: `${finishSentence(message)}${hint}`,
+});

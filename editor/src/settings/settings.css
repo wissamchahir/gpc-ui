@@ -25,6 +25,11 @@
     padding-inline: var(--inset);
   }
 
+  .settings__problems {
+    padding-block: var(--inset-row);
+    padding-inline: var(--inset);
+  }
+
   .settings__identity + .inspector > .section:first-child {
     border-block-start: 0;
   }

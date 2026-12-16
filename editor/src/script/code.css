@@ -33,6 +33,12 @@
   .code__line {
     display: block;
     white-space: pre;
+    transition: background-color var(--flash-duration) var(--ease-out);
+  }
+
+  .code__line--focused {
+    background: var(--danger-tint);
+    transition-duration: var(--instant);
   }
 
   .code__line--marker {

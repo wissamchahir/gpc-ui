@@ -31,6 +31,7 @@ type StageProperties = {
   fileError: string | null;
   className: string;
   onFocusOption: (key: string) => void;
+  onShowProblem: (place: Place) => void;
 };
 
 type LabelSource = {
@@ -54,6 +55,7 @@ export function Stage({
   fileError,
   className,
   onFocusOption,
+  onShowProblem,
 }: StageProperties) {
   const [mode, setMode] = useState<Mode>("select");
   const [scrollbarPath, setScrollbarPath] = useState<Path | null>(null);
@@ -85,10 +87,6 @@ export function Stage({
   });
   useModeShortcuts(setMode);
   const select = (path: Path) => editor.dispatch({ kind: "select", path });
-  const show = (place: Place) => {
-    select(place.path);
-    if (place.field !== null) onFocusOption(place.field.key);
-  };
 
   const pick = (screenPick: ScreenPick): boolean => {
     const path = pickPath(editor.file, selected, screenPick);
@@ -109,7 +107,7 @@ export function Stage({
   return (
     <Panel element="section" label="Zen screen" className={className}>
       <PanelHead title="Screen">
-        {build.kind === "failed" && <Problems problems={build.problems} onShow={show} />}
+        {build.kind === "failed" && <Problems problems={build.problems} onShow={onShowProblem} />}
       </PanelHead>
       <div className="stage-row panel__fill">
         <Sidebar

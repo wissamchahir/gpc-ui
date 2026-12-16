@@ -1,3 +1,4 @@
+import type { FocusRequest } from "../app/focus-request.ts";
 import { readOutput, type Build } from "../build/use-build.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
 import { IconButton } from "../design-system/icon-button/icon-button.tsx";
@@ -16,10 +17,11 @@ type ScriptProperties = {
   build: Build;
   isCopied: boolean;
   onCopy: () => void;
+  focusedLine: FocusRequest<number | null> | null;
   className: string;
 };
 
-export function Script({ build, isCopied, onCopy, className }: ScriptProperties) {
+export function Script({ build, isCopied, onCopy, focusedLine, className }: ScriptProperties) {
   const output = readOutput(build);
   const size = describeScriptSize(output?.bytes ?? NOTHING_BUILT_BYTES);
   return (
@@ -52,6 +54,7 @@ export function Script({ build, isCopied, onCopy, className }: ScriptProperties)
         <Code
           script={output?.script ?? NOTHING_BUILT_SCRIPT}
           freshness={build.kind === "failed" ? "stale" : "current"}
+          focusedLine={focusedLine}
         />
       </ScrollArea>
     </Panel>

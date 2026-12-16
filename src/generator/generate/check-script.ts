@@ -4,7 +4,7 @@ import type { Diagnostic } from "../../simulator/index.ts";
 import type { ResolvedMenu } from "../resolve/model.ts";
 import { MenuError } from "../menu/error.ts";
 import type { Problem } from "../menu/problem.ts";
-import { buildCodeProblem, describeCodeLine } from "./code-problem.ts";
+import { buildCodeLineProblem } from "./code-problem.ts";
 import { LookError } from "./look-error.ts";
 import { StrippingError } from "./stripping-error.ts";
 import type { JoinedScript } from "./user-code.ts";
@@ -14,6 +14,15 @@ const LOOK_ERRORS: readonly string[] = [
   ANALYSIS_CODES.constantValueOutOfRange,
 ];
 const UNDEFINED_NAME = /^'(\w+)' is not defined/;
+const EXAMPLE_IDENTIFIER = "RAPID_FIRE";
+
+const describeSettingHint = (undefinedName: string | undefined, identifiers: string[]): string => {
+  if (undefinedName === undefined) return "";
+  const identifier = identifiers.find((candidate) => candidate === undefinedName.toUpperCase());
+  return identifier === undefined
+    ? ` The menu's values are read as setting[ID], with the id in capitals, like setting[${identifiers[0] ?? EXAMPLE_IDENTIFIER}].`
+    : ` The menu's value for it is setting[${identifier}].`;
+};
 
 function describeCodeError(
   diagnostic: Diagnostic,
@@ -21,12 +30,10 @@ function describeCodeError(
   firstCodeLine: number,
 ): Problem {
   const undefinedName = UNDEFINED_NAME.exec(diagnostic.message)?.[1];
-  const identifier = undefinedName
-    ? identifiers.find((candidate) => candidate === undefinedName.toUpperCase())
-    : undefined;
-  const hint = identifier ? ` The menu's value for it is setting[${identifier}].` : "";
-  return buildCodeProblem(
-    describeCodeLine(diagnostic.line - firstCodeLine + 1, diagnostic.message) + hint,
+  return buildCodeLineProblem(
+    diagnostic.line - firstCodeLine + 1,
+    diagnostic.message,
+    describeSettingHint(undefinedName, identifiers),
   );
 }
 
@@ -43,6 +50,7 @@ export function checkScript(menu: ResolvedMenu, { text, userLines: range }: Join
   }
   const stripping = errors.find((diagnostic) => !LOOK_ERRORS.includes(diagnostic.code ?? ""));
   if (stripping) throw new StrippingError(stripping.line, stripping.message);
-  if (errors.length > 0) throw new LookError();
+  const [firstError] = errors;
+  if (firstError !== undefined) throw new LookError(firstError.message);
   return text;
 }

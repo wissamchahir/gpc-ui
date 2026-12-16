@@ -12,14 +12,20 @@ import { SPECS } from "../settings/spec/specs.ts";
 import { findCodecs } from "../settings/translation/kind-codecs.ts";
 
 const NAME_LABEL = "Name";
+const CODE_KEY = "code";
 
 type Field = { readonly key: string; readonly label: string };
 
-export type Place = {
+export type ComponentPlace = {
+  readonly kind: "component";
   readonly path: Path;
   readonly name: string;
   readonly field: Field | null;
 };
+
+type CodePlace = { readonly kind: "code"; readonly line: number | null };
+
+export type Place = ComponentPlace | CodePlace;
 
 export type Problem = { readonly message: string; readonly place: Place };
 
@@ -71,14 +77,29 @@ function nameMention(kind: Kind, fileKey: string): string {
   return label === null ? `"${fileKey}"` : lowerFirst(label);
 }
 
-export function locateProblem(file: MenuFile, problem: BuildProblem): Problem {
+const writeMessage = (problem: BuildProblem, kind: Kind): string =>
+  upperFirst(replaceMentions(problem.message, (key) => nameMention(kind, key)));
+
+function locateComponent(file: MenuFile, problem: BuildProblem): Problem {
   const { path, kind } = findComponent(file, problem.path);
   return {
-    message: upperFirst(replaceMentions(problem.message, (key) => nameMention(kind, key))),
+    message: writeMessage(problem, kind),
     place: {
+      kind: "component",
       path,
       name: readName(file, path) ?? kind.label,
       field: findPathField(kind, problem.path.slice(path.length)),
     },
   };
 }
+
+function locateCode(problem: BuildProblem): Problem {
+  const [, index] = problem.path;
+  return {
+    message: writeMessage(problem, SCRIPT_KIND),
+    place: { kind: "code", line: typeof index === "number" ? index + 1 : null },
+  };
+}
+
+export const locateProblem = (file: MenuFile, problem: BuildProblem): Problem =>
+  problem.path[0] === CODE_KEY ? locateCode(problem) : locateComponent(file, problem);

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { AppRail } from "../app-rail/app-rail.tsx";
+import type { Place } from "../build/problem.ts";
 import { useBuild } from "../build/use-build.ts";
 import { Components } from "../components/components.tsx";
 import { useRemovals } from "../components/removal.ts";
@@ -16,7 +17,7 @@ import { INITIAL_SCRIPT_HEIGHT } from "../script/initial-height.ts";
 import { Resizer } from "../script/resizer.tsx";
 import { Script } from "../script/script.tsx";
 import { Settings } from "../settings/settings.tsx";
-import { useOptionFocus } from "./option-focus.ts";
+import { useFocusRequest } from "./focus-request.ts";
 import { useShortcuts } from "./use-shortcuts.ts";
 import "./app.css";
 
@@ -29,12 +30,28 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
   const removals = useRemovals(editor);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [focusedOption, focusOption] = useOptionFocus();
+  const [focusedOption, focusOption] = useFocusRequest<string>();
+  const [focusedCodeLine, focusCodeLine] = useFocusRequest<number | null>();
   const [scriptHeight, setScriptHeight] = useState(INITIAL_SCRIPT_HEIGHT);
   const componentsPanel = useRef<HTMLElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const center = useRef<HTMLElement>(null);
   const openPalette = () => setIsPaletteOpen(true);
+  const showProblem = (place: Place) => {
+    switch (place.kind) {
+      case "component":
+        editor.dispatch({ kind: "select", path: place.path });
+        if (place.field !== null) focusOption(place.field.key);
+        return;
+      case "code":
+        focusCodeLine(place.line);
+        return;
+      default: {
+        const unhandled: never = place;
+        return unhandled;
+      }
+    }
+  };
 
   useAutosave(editor.file, reportError);
   usePaletteShortcut(openPalette);
@@ -72,12 +89,14 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
           fileError={files.error}
           className="app__stage"
           onFocusOption={focusOption}
+          onShowProblem={showProblem}
         />
         <Resizer height={scriptHeight} onChange={setScriptHeight} />
         <Script
           build={build}
           isCopied={files.isCopied}
           onCopy={files.copyScript}
+          focusedLine={focusedCodeLine}
           className="app__script"
         />
       </main>
@@ -85,6 +104,7 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
         editor={editor}
         removals={removals}
         focusedOption={focusedOption}
+        problems={build.kind === "failed" ? build.problems : []}
         nameInput={nameInput}
         className="app__settings"
         onAdd={openPalette}

@@ -53,8 +53,8 @@ test("the first added code line is reported as line one after trimming", () => {
       assert.ok(
         error.problems.some(
           (problem) =>
-            problem.path.join() === "code" &&
-            problem.message === "Line 1 of your code: 'missing' is not defined.",
+            problem.path.join() === "code,0" &&
+            problem.message.startsWith("'missing' is not defined."),
         ),
       );
       return true;

@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { OptionFocus } from "../app/option-focus.ts";
+import type { FocusRequest } from "../app/focus-request.ts";
 import { describe } from "../catalog/describe.ts";
 import { isSettingKind } from "../catalog/kinds.ts";
 import { Button } from "../design-system/button/button.tsx";
@@ -14,7 +14,14 @@ import { isJsonObject } from "../document/json.ts";
 import { formatPath, lastIndexOf, readAt, type Path } from "../document/path.ts";
 import { MENU_KEY } from "../document/structure.ts";
 import type { Editor } from "../document/use-editor.ts";
+import type { Problem } from "../build/problem.ts";
+import {
+  filterComponentProblems,
+  readFieldMessages,
+  readOtherMessages,
+} from "./component-problems.ts";
 import { EmptySettings } from "./empty-settings.tsx";
+import { FieldProblems } from "./field-problems.tsx";
 import { Inspector } from "./inspector/inspector.tsx";
 import { NameField } from "./name-field.tsx";
 import { findSpec } from "./spec/find-spec.ts";
@@ -24,7 +31,8 @@ import "./settings.css";
 type SettingsProperties = {
   editor: Editor;
   removals: Removals;
-  focusedOption: OptionFocus | null;
+  focusedOption: FocusRequest<string> | null;
+  problems: readonly Problem[];
   nameInput: RefObject<HTMLInputElement | null>;
   className: string;
   onAdd: () => void;
@@ -37,6 +45,7 @@ export function Settings({
   editor,
   removals,
   focusedOption,
+  problems,
   nameInput,
   className,
   onAdd,
@@ -48,6 +57,10 @@ export function Settings({
   if (path === null || kind === null || spec === null || !isJsonObject(node))
     return <EmptySettings className={className} onAdd={onAdd} />;
   const identifier = readIdentifier(editor.file, path);
+  const here = filterComponentProblems(problems, path);
+  const fieldKeys = spec.sections.flatMap((section) => section.fields.map((field) => field.key));
+  const placedKeys = kind.nameKey === null ? fieldKeys : [...fieldKeys, kind.nameKey];
+  const otherMessages = readOtherMessages(here, placedKeys);
   return (
     <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
       <PanelHead title={spec.label}>
@@ -72,8 +85,10 @@ export function Settings({
               {isSettingKind(kind) && identifier !== null && (
                 <SettingName identifier={identifier} />
               )}
+              <FieldProblems messages={readFieldMessages(here, kind.nameKey)} />
             </div>
           )}
+          <FieldProblems messages={otherMessages} className="settings__problems" />
           <Inspector
             editor={editor}
             path={path}
@@ -81,6 +96,7 @@ export function Settings({
             spec={spec}
             node={node}
             focusedOption={focusedOption}
+            problems={here}
           />
           <InfoPopover />
         </div>

@@ -140,13 +140,16 @@ const readCodeProblems = (code: string) => {
 test("a script that reads an id without setting[] is refused as a problem in your code", () => {
   assert.deepEqual(readCodeProblems("main { if (rapid_fire) set_val(PS5_R2, 100); }"), [
     {
-      path: ["code"],
-      message:
-        "Line 1 of your code: 'rapid_fire' is not defined. The menu's value for it is setting[RAPID_FIRE].",
+      path: ["code", 0],
+      message: "'rapid_fire' is not defined. The menu's value for it is setting[RAPID_FIRE].",
     },
   ]);
   assert.deepEqual(readCodeProblems("main { if (unknown_thing) set_val(PS5_R2, 100); }"), [
-    { path: ["code"], message: "Line 1 of your code: 'unknown_thing' is not defined." },
+    {
+      path: ["code", 0],
+      message:
+        "'unknown_thing' is not defined. The menu's values are read as setting[ID], with the id in capitals, like setting[RAPID_FIRE].",
+    },
   ]);
 });
 
@@ -179,7 +182,7 @@ test("a menu with no init of its own still takes yours", () => {
 
 test("parse errors give the original line for each problem", () => {
   assert.deepEqual(readCodeProblems(["", "main {", " x = ;", " /*"].join("\n")), [
-    { path: ["code"], message: "Line 4 of your code: Unterminated block comment." },
-    { path: ["code"], message: "Line 3 of your code: Expected expression got ';'." },
+    { path: ["code", 3], message: "Unterminated block comment." },
+    { path: ["code", 2], message: "Expected expression got ';'." },
   ]);
 });

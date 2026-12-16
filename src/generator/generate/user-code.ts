@@ -3,7 +3,7 @@ import { parseSourceOrThrow } from "../../gpc/analyze-source.ts";
 import { collectDeclaredNames } from "../../gpc/declared-names.ts";
 import { MenuError } from "../menu/error.ts";
 import type { Problem } from "../menu/problem.ts";
-import { buildCodeProblem, describeCodeLine } from "./code-problem.ts";
+import { buildCodeLineProblem, buildCodeProblem } from "./code-problem.ts";
 import { collectNames } from "../resolve/collect-names.ts";
 
 export const USER_CODE_MARKER = "// ==== your code ====";
@@ -19,11 +19,9 @@ const PARSE_LINE = /^Line (\d+): (.*)$/;
 
 function describeParseLine(line: string): Problem {
   const [, number, message] = PARSE_LINE.exec(line) ?? [];
-  return buildCodeProblem(
-    number === undefined || message === undefined
-      ? line
-      : describeCodeLine(Number(number), message),
-  );
+  return number === undefined || message === undefined
+    ? buildCodeProblem(line)
+    : buildCodeLineProblem(Number(number), message);
 }
 
 function parseUserSource(source: string): TopLevel[] {

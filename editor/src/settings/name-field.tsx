@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import type { OptionFocus } from "../app/option-focus.ts";
+import type { FocusRequest } from "../app/focus-request.ts";
 import { describe } from "../catalog/describe.ts";
 import { Input } from "../design-system/input/input.tsx";
 import { isJsonObject } from "../document/json.ts";
@@ -12,7 +12,7 @@ type NameFieldProperties = {
   placeholder: string;
   isAdded: boolean;
   reference: RefObject<HTMLInputElement | null>;
-  focusedOption: OptionFocus | null;
+  focusedOption: FocusRequest<string> | null;
 };
 
 export function NameField({
@@ -24,7 +24,7 @@ export function NameField({
   focusedOption,
 }: NameFieldProperties) {
   const nameKey = describe(editor.file, path)?.nameKey ?? null;
-  const isFocusRequested = focusedOption?.isFlashing === true && focusedOption.key === nameKey;
+  const isFocusRequested = focusedOption?.isFlashing === true && focusedOption.target === nameKey;
   const focusTimestamp = isFocusRequested ? focusedOption.timestamp : null;
   useEffect(() => {
     if (focusTimestamp !== null) reference.current?.focus();

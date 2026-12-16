@@ -6,6 +6,7 @@ import { VisuallyHidden } from "../design-system/visually-hidden/visually-hidden
 import "./problems.css";
 
 const PLACE_SEPARATOR = " · ";
+const CODE_LABEL = "Your code";
 
 type ProblemsProperties = {
   problems: readonly Problem[];
@@ -14,8 +15,20 @@ type ProblemsProperties = {
 
 const formatCount = (count: number): string => (count === 1 ? "1 problem" : `${count} problems`);
 
-const describePlace = ({ name, field }: Place): string =>
-  field === null ? name : `${name}${PLACE_SEPARATOR}${field.label}`;
+function describePlace(place: Place): string {
+  switch (place.kind) {
+    case "component":
+      return place.field === null
+        ? place.name
+        : `${place.name}${PLACE_SEPARATOR}${place.field.label}`;
+    case "code":
+      return place.line === null ? CODE_LABEL : `${CODE_LABEL}${PLACE_SEPARATOR}Line ${place.line}`;
+    default: {
+      const unhandled: never = place;
+      return unhandled;
+    }
+  }
+}
 
 export function Problems({ problems, onShow }: ProblemsProperties) {
   const [isOpen, setIsOpen] = useState(false);

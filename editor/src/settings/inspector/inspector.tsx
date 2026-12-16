@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Kind } from "../../catalog/kinds.ts";
 import { IsLabelHidden } from "../../design-system/row/is-label-hidden.ts";
 import { Section } from "../../design-system/section/section.tsx";
-import type { OptionFocus } from "../../app/option-focus.ts";
+import type { FocusRequest } from "../../app/focus-request.ts";
 import type { JsonObject } from "../../document/json.ts";
 import type { Path } from "../../document/path.ts";
 import type { Editor } from "../../document/use-editor.ts";
@@ -14,6 +14,8 @@ import { FieldFlash } from "./field-flash.tsx";
 import { isAnySet } from "./is-set.ts";
 import { RenderField } from "./render-field.tsx";
 import { SharedSections } from "./shared-sections.tsx";
+import { readFieldMessages, type ComponentProblem } from "../component-problems.ts";
+import { FieldProblems } from "../field-problems.tsx";
 import { SHARED_FIELDS } from "./shared-fields.ts";
 import { useChanges } from "./use-changes.ts";
 import "./inspector.css";
@@ -28,10 +30,19 @@ type InspectorProperties = {
   kind: Kind;
   spec: KindSpec;
   node: JsonObject;
-  focusedOption: OptionFocus | null;
+  focusedOption: FocusRequest<string> | null;
+  problems: readonly ComponentProblem[];
 };
 
-export function Inspector({ editor, path, kind, spec, node, focusedOption }: InspectorProperties) {
+export function Inspector({
+  editor,
+  path,
+  kind,
+  spec,
+  node,
+  focusedOption,
+  problems,
+}: InspectorProperties) {
   const values = readValues(kind.key, node);
   const { change, clear, reference } = useChanges(editor, path, kind, node);
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
@@ -41,7 +52,7 @@ export function Inspector({ editor, path, kind, spec, node, focusedOption }: Ins
     setOpened((previous) => new Set([...previous].filter((entry) => entry !== title)));
   const fields = spec.sections.flatMap((section) => section.fields);
   const hasShared = kind.properties.has(COMMON_KEY);
-  const focusedKey = focusedOption?.key;
+  const focusedKey = focusedOption?.target;
   const focusedTitle =
     spec.sections.find((section) =>
       section.fields.some((field) => listFieldKeys(field).some((key) => key === focusedKey)),
@@ -70,7 +81,7 @@ export function Inspector({ editor, path, kind, spec, node, focusedOption }: Ins
             {shown.map((field) => (
               <FieldFlash
                 key={field.key}
-                isFocused={focusedOption?.isFlashing === true && focusedOption.key === field.key}
+                isFocused={focusedOption?.isFlashing === true && focusedOption.target === field.key}
               >
                 <RenderField
                   kindKey={kind.key}
@@ -79,6 +90,10 @@ export function Inspector({ editor, path, kind, spec, node, focusedOption }: Ins
                   values={values}
                   onChange={change}
                   onReference={reference}
+                />
+                <FieldProblems
+                  messages={readFieldMessages(problems, field.key)}
+                  className="inspector__problems"
                 />
               </FieldFlash>
             ))}

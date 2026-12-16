@@ -1,0 +1,15 @@
+@layer components {
+  .field-problems {
+    display: grid;
+    gap: var(--gap-tiny);
+  }
+
+  .field-problems__problem {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-tiny);
+    color: var(--danger);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+}

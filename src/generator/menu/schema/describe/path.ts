@@ -1,4 +1,7 @@
-const singularize = (key: string): string => (key.endsWith("s") ? key.slice(0, -1) : key);
+const ITEM_WORDS: Readonly<Record<string, string>> = { code: "code line" };
+
+const singularize = (key: string): string =>
+  ITEM_WORDS[key] ?? (key.endsWith("s") ? key.slice(0, -1) : key);
 
 const joinPart = (where: string, part: string): string => {
   if (where === "") return part;
