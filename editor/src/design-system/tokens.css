@@ -128,7 +128,6 @@
   --app-height: var(--viewport-block-100);
   --stage-height: var(--container-block-100);
   --tags-lift: var(--percent-minus-100);
-  --lines-per-group: var(--count-64);
   --rise-offset: var(--space-6);
   --settle-offset: var(--space-4);
   --resizer-inset: var(--percent-35);

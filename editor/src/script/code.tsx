@@ -1,10 +1,12 @@
 import { USER_CODE_MARKER } from "gpc-ui/generator/generate/user-code.ts";
+import { useLayoutEffect, useRef } from "react";
 import { createSequence } from "../sequence.ts";
 import { tokenize } from "./highlight.ts";
 import "./code.css";
 
 const LINES_PER_GROUP = 64;
 const EMPTY_LINE = " ";
+const LINES_PER_GROUP_PROPERTY = "--lines-per-group";
 
 type Freshness = "current" | "stale";
 
@@ -35,8 +37,17 @@ function groupLines(script: string): readonly (readonly string[])[] {
 }
 
 export function Code({ script, freshness }: { script: string; freshness: Freshness }) {
+  const element = useRef<HTMLPreElement>(null);
+  useLayoutEffect(() => {
+    element.current?.style.setProperty(LINES_PER_GROUP_PROPERTY, `${LINES_PER_GROUP}`);
+  }, []);
   return (
-    <pre className={`code code--${freshness}`} aria-label="Generated script" tabIndex={0}>
+    <pre
+      ref={element}
+      className={`code code--${freshness}`}
+      aria-label="Generated script"
+      tabIndex={0}
+    >
       <code className="code__body">
         {groupLines(script).map((lines, group) => (
           <span key={group} className="code__group">

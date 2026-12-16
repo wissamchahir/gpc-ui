@@ -2,9 +2,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { joinClassNames } from "../design-system/class-names.ts";
 import "./option-row.css";
 
-type OptionRowProperties = { isFocused: boolean; isSeparated: boolean; children: ReactNode };
+type OptionRowProperties = { isFocused: boolean; position: "first" | "rest"; children: ReactNode };
 
-export function OptionRow({ isFocused, isSeparated, children }: OptionRowProperties) {
+export function OptionRow({ isFocused, position, children }: OptionRowProperties) {
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (isFocused) row.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -15,7 +15,7 @@ export function OptionRow({ isFocused, isSeparated, children }: OptionRowPropert
       className={joinClassNames(
         "option-row",
         isFocused ? "option-row--focused" : undefined,
-        isSeparated ? "option-row--separated" : undefined,
+        position === "rest" ? "option-row--rest" : undefined,
       )}
     >
       {children}

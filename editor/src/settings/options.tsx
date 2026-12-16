@@ -19,16 +19,18 @@ export function Options({ editor, path, keys, focusedOption }: OptionsProperties
   if (kind === null) return null;
   const properties = new Map(listOptions(kind));
   const node = readAt(editor.file, path);
+  const shownKeys = keys.flatMap((key) => {
+    const property = properties.get(key);
+    return property === undefined ? [] : [{ key, property }];
+  });
   return (
     <div className="settings__options">
-      {keys.map((key, index) => {
-        const property = properties.get(key);
-        if (property === undefined) return null;
+      {shownKeys.map(({ key, property }, index) => {
         return (
           <OptionRow
             key={`${formatPath(path)}:${key}`}
             isFocused={focusedOption?.isFlashing === true && focusedOption.key === key}
-            isSeparated={index > 0}
+            position={index === 0 ? "first" : "rest"}
           >
             <OptionField
               optionKey={key}
