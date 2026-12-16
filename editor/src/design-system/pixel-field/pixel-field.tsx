@@ -1,14 +1,15 @@
 import { Button } from "@base-ui/react/button";
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   LIT,
   DARK,
-  createDarkPixels,
+  centerPixels,
+  cropPixels,
   hasNoLitPixel,
   invertPixels,
   isLitPixel,
   locatePixel,
-  paintPixel,
+  paintLine,
   type Cell,
   type Pixel,
   type Pixels,
@@ -19,7 +20,7 @@ const DARK_COLOR = "#000";
 const LIT_COLOR = "#f5f5f5";
 const SECONDARY_BUTTON = 2;
 
-type Stroke = { readonly value: Pixel; rows: Pixels };
+type Stroke = { readonly value: Pixel; rows: Pixels; last: Cell };
 
 type PixelFieldProperties = {
   label: string;
@@ -33,7 +34,14 @@ export function PixelField({ label, width, height, rows, onChange }: PixelFieldP
   const canvas = useRef<HTMLCanvasElement>(null);
   const stroke = useRef<Stroke | null>(null);
   const size = { width, height };
-  const current = rows ?? createDarkPixels(size);
+  const [frame, setFrame] = useState(() => centerPixels(rows ?? [], size));
+  const isFrameOfRows = cropPixels(frame).join("\n") === (rows ?? []).join("\n");
+  const current = isFrameOfRows ? frame : centerPixels(rows ?? [], size);
+  const save = (next: Pixels) => {
+    setFrame(next);
+    const cropped = cropPixels(next);
+    onChange(cropped.length === 0 ? null : cropped);
+  };
 
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
@@ -58,17 +66,19 @@ export function PixelField({ label, width, height, rows, onChange }: PixelFieldP
   const paint = (event: PointerEvent<HTMLCanvasElement>) => {
     const active = stroke.current;
     if (active === null) return;
-    const next = paintPixel(active.rows, locate(event), active.value);
+    const cell = locate(event);
+    const next = paintLine(active.rows, active.last, cell, active.value);
+    active.last = cell;
     if (next === active.rows) return;
     active.rows = next;
-    onChange(next);
+    save(next);
   };
 
   const begin = (event: PointerEvent<HTMLCanvasElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
     const isErasing =
       event.button === SECONDARY_BUTTON || event.altKey || isLitPixel(current, locate(event));
-    stroke.current = { value: isErasing ? DARK : LIT, rows: current };
+    stroke.current = { value: isErasing ? DARK : LIT, rows: current, last: locate(event) };
     paint(event);
   };
 
@@ -90,14 +100,14 @@ export function PixelField({ label, width, height, rows, onChange }: PixelFieldP
         onContextMenu={(event) => event.preventDefault()}
       />
       <div className="pixel-field__tools">
-        <Button className="pixel-field__tool" onClick={() => onChange(invertPixels(current))}>
+        <Button className="pixel-field__tool" onClick={() => save(invertPixels(current))}>
           Invert
         </Button>
         <Button
           className="pixel-field__tool"
           disabled={hasNoLitPixel(current)}
           focusableWhenDisabled
-          onClick={() => onChange(null)}
+          onClick={() => save(centerPixels([], size))}
         >
           Clear
         </Button>

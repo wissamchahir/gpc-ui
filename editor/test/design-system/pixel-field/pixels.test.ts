@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  centerPixels,
   createDarkPixels,
+  cropPixels,
   hasNoLitPixel,
   invertPixels,
   isLitPixel,
   locatePixel,
+  paintLine,
   paintPixel,
 } from "../../../src/design-system/pixel-field/pixels.ts";
 
@@ -54,4 +57,29 @@ test("a point inside the box maps to its cell", () => {
 test("a point outside the box maps to the nearest edge cell", () => {
   assert.deepEqual(locatePixel({ x: 0, y: 0 }, BOX, SIZE), { x: 0, y: 0 });
   assert.deepEqual(locatePixel({ x: 500, y: 500 }, BOX, SIZE), { x: 9, y: 4 });
+});
+
+test("a line paints every cell between its ends", () => {
+  assert.deepEqual(paintLine(["....."], { x: 0, y: 0 }, { x: 4, y: 0 }, "#"), ["#####"]);
+});
+
+test("a line of one cell paints that cell", () => {
+  assert.deepEqual(paintLine(["..."], { x: 1, y: 0 }, { x: 1, y: 0 }, "#"), [".#."]);
+});
+
+test("a small picture sits in the middle of the canvas", () => {
+  assert.deepEqual(centerPixels(["#"], { width: 3, height: 3 }), ["...", ".#.", "..."]);
+});
+
+test("cropping keeps only the lit area", () => {
+  assert.deepEqual(cropPixels(["....", ".#..", "..#.", "...."]), ["#.", ".#"]);
+});
+
+test("cropping a dark picture leaves nothing", () => {
+  assert.deepEqual(cropPixels(["...", "..."]), []);
+});
+
+test("a centered picture crops back to itself", () => {
+  const picture = [".##.", "#..#"];
+  assert.deepEqual(cropPixels(centerPixels(picture, { width: 128, height: 64 })), picture);
 });
