@@ -1,36 +1,48 @@
 import { describe, readName } from "../catalog/describe.ts";
-import { selectedPath } from "../document/editor.ts";
-import { startsWith, type Path } from "../document/path.ts";
+import { readSelectedPath } from "../document/editor.ts";
+import { readIdentifier } from "../document/identifiers.ts";
+import type { MenuFile } from "../document/menu-file.ts";
+import { hasPrefix, type Path } from "../document/path.ts";
 import type { Editor } from "../document/use-editor.ts";
+import { createSequence } from "../sequence.ts";
 import { findChildren } from "./children.ts";
 import type { Drag } from "./drag.ts";
-import { Layer, type Note } from "./layer.tsx";
+import { Layer } from "./layer.tsx";
+import type { Note } from "./note.tsx";
 import "./tree.css";
+
+type Nesting = "root" | "nested";
 
 type TreeProperties = {
   editor: Editor;
   path: Path;
   drag: Drag;
-  depth: number;
+  nesting: Nesting;
   onRemove: (path: Path) => void;
 };
 
+const UNKNOWN_TITLE = "Unknown";
+
 function findIndexWithin(selected: Path | null, container: Path): number | null {
-  if (selected === null || selected.length <= container.length || !startsWith(selected, container))
+  if (selected === null || selected.length <= container.length || !hasPrefix(selected, container))
     return null;
   const index = selected[container.length];
   return typeof index === "number" ? index : null;
 }
 
-function TreeRow({ editor, path, drag, onRemove }: Omit<TreeProperties, "depth">) {
+function createItemKey(file: MenuFile, path: Path, index: number): string {
+  const identifier = readIdentifier(file, path);
+  return identifier === null ? `position-${index}` : `identifier-${identifier}`;
+}
+
+function TreeRow({ editor, path, drag, onRemove }: Omit<TreeProperties, "nesting">) {
   const children = findChildren(editor.file, path);
-  const label = describe(editor.file, path)?.label ?? "";
-  const name = readName(editor.file, path);
-  const title = name === "" ? label : name;
+  const label = describe(editor.file, path)?.label ?? null;
+  const title = readName(editor.file, path) ?? label ?? UNKNOWN_TITLE;
   const note: Note =
     children !== null
       ? { kind: "count", count: children.count }
-      : label !== title
+      : label !== null && label !== title
         ? { kind: "text", text: label }
         : { kind: "none" };
   return (
@@ -42,7 +54,7 @@ function TreeRow({ editor, path, drag, onRemove }: Omit<TreeProperties, "depth">
       className="tree__row"
       title={title}
       note={note}
-      isEmphasized={children !== null}
+      emphasis={children !== null ? "emphasized" : "plain"}
       onRemove={onRemove}
     />
   );
@@ -51,24 +63,36 @@ function TreeRow({ editor, path, drag, onRemove }: Omit<TreeProperties, "depth">
 const guideClass = (element: string, isLit: boolean): string =>
   `tree__guide tree__guide--${element}${isLit ? " tree__guide--lit" : ""}`;
 
-export function Tree({ editor, path, drag, depth, onRemove }: TreeProperties) {
+const isReached = (selectedIndex: number | null, index: number): boolean =>
+  selectedIndex !== null && selectedIndex >= index;
+
+const isPassed = (selectedIndex: number | null, index: number): boolean =>
+  selectedIndex !== null && selectedIndex > index;
+
+export function Tree({ editor, path, drag, nesting, onRemove }: TreeProperties) {
   const children = findChildren(editor.file, path);
   if (children === null || children.count === 0) return null;
-  const selectedIndex = findIndexWithin(selectedPath(editor.selection), children.container) ?? -1;
+  const selectedIndex = findIndexWithin(readSelectedPath(editor.selection), children.container);
   return (
-    <ul className={depth === 0 ? undefined : "tree__nested"}>
-      {Array.from({ length: children.count }, (_, index) => {
+    <ul className={nesting === "root" ? undefined : "tree__nested"}>
+      {createSequence(children.count).map((index) => {
         const child = [...children.container, index];
         const isLast = index === children.count - 1;
         return (
-          <li key={index} className="tree__item">
-            <span className={guideClass("upper", selectedIndex >= index)} aria-hidden="true" />
+          <li key={createItemKey(editor.file, child, index)} className="tree__item">
+            <span
+              className={guideClass("upper", isReached(selectedIndex, index))}
+              aria-hidden="true"
+            />
             {!isLast && (
-              <span className={guideClass("lower", selectedIndex > index)} aria-hidden="true" />
+              <span
+                className={guideClass("lower", isPassed(selectedIndex, index))}
+                aria-hidden="true"
+              />
             )}
             <span className={guideClass("tick", selectedIndex === index)} aria-hidden="true" />
             <TreeRow editor={editor} path={child} drag={drag} onRemove={onRemove} />
-            <Tree editor={editor} path={child} drag={drag} depth={depth + 1} onRemove={onRemove} />
+            <Tree editor={editor} path={child} drag={drag} nesting="nested" onRemove={onRemove} />
           </li>
         );
       })}

@@ -3,7 +3,8 @@ import { joinClassNames } from "../design-system/class-names.ts";
 import { Button } from "../design-system/button/button.tsx";
 import { VisuallyHidden } from "../design-system/visually-hidden/visually-hidden.tsx";
 import { Tooltip } from "../design-system/tooltip/tooltip.tsx";
-import { selectedPath } from "../document/editor.ts";
+import { formatShortcutHint } from "../app/shortcuts.ts";
+import { readSelectedPath } from "../document/editor.ts";
 import type { Editor } from "../document/use-editor.ts";
 import type { Files } from "../files/use-files.ts";
 import "./top-bar.css";
@@ -18,7 +19,7 @@ function Divider() {
 
 export function TopBar({ editor, files, isBuilt, className }: TopBarProperties) {
   const name = readName(editor.file, []);
-  const isSelected = selectedPath(editor.selection)?.length === 0;
+  const isSelected = readSelectedPath(editor.selection)?.length === 0;
   return (
     <header className={joinClassNames("top-bar", className)}>
       <button
@@ -26,10 +27,10 @@ export function TopBar({ editor, files, isBuilt, className }: TopBarProperties) 
         className={isSelected ? "top-bar__name top-bar__name--selected" : "top-bar__name"}
         onClick={() => editor.dispatch({ kind: "select", path: [] })}
       >
-        {name === "" ? UNTITLED : name}
+        {name ?? UNTITLED}
       </button>
       <div className="top-bar__actions">
-        <Tooltip label="⌘Z">
+        <Tooltip label={formatShortcutHint("undo")}>
           <Button
             tone="muted"
             disabled={!editor.canUndo}
@@ -38,7 +39,7 @@ export function TopBar({ editor, files, isBuilt, className }: TopBarProperties) 
             Undo
           </Button>
         </Tooltip>
-        <Tooltip label="⇧⌘Z">
+        <Tooltip label={formatShortcutHint("redo")}>
           <Button
             tone="muted"
             disabled={!editor.canRedo}
@@ -51,12 +52,12 @@ export function TopBar({ editor, files, isBuilt, className }: TopBarProperties) 
         <Button tone="muted" onClick={files.createNew}>
           New
         </Button>
-        <Tooltip label="⌘O">
+        <Tooltip label={formatShortcutHint("open")}>
           <Button tone="muted" onClick={files.open}>
             Open
           </Button>
         </Tooltip>
-        <Tooltip label="⌘S">
+        <Tooltip label={formatShortcutHint("save")}>
           <Button tone="muted" onClick={files.save}>
             Save
           </Button>

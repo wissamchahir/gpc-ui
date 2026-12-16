@@ -1,12 +1,19 @@
 import type { JsonObject } from "../document/json.ts";
-import type { ItemKey, ScreenKey } from "./kinds.ts";
+import { SUB_MENU_LABEL, type ItemKey, type ScreenKey } from "./kinds.ts";
 
 type Identify = (base: string) => string;
+
+const createSwitch = (identify: Identify): JsonObject => ({
+  switch: "Switch",
+  id: identify("switch"),
+});
+
+const PROFILES_REQUIREMENT: JsonObject = { profiles: { count: 3 } };
 
 const HEART = ["..##.##..", ".#######.", ".#######.", "..#####..", "...###...", "....#...."];
 
 export const ITEM_TEMPLATES: Readonly<Record<ItemKey, (identify: Identify) => JsonObject>> = {
-  switch: (identify) => ({ switch: "Switch", id: identify("switch") }),
+  switch: createSwitch,
   number: (identify) => ({
     number: "Number",
     id: identify("number"),
@@ -22,12 +29,12 @@ export const ITEM_TEMPLATES: Readonly<Record<ItemKey, (identify: Identify) => Js
     options: ["One", "Two"],
   }),
   action: () => ({ action: "Reset", do: "reset" }),
-  menu: (identify) => ({ menu: "Sub-menu", items: [{ switch: "Switch", id: identify("switch") }] }),
+  menu: (identify) => ({ menu: SUB_MENU_LABEL, items: [createSwitch(identify)] }),
   tabs: (identify) => ({
     tabs: "Tabs",
     pages: [
-      { title: "One", items: [{ switch: "Switch", id: identify("switch") }] },
-      { title: "Two", items: [{ switch: "Switch", id: identify("switch") }] },
+      { title: "One", items: [createSwitch(identify)] },
+      { title: "Two", items: [createSwitch(identify)] },
     ],
   }),
   header: () => ({ header: "Header" }),
@@ -53,7 +60,7 @@ export const ITEM_TEMPLATES: Readonly<Record<ItemKey, (identify: Identify) => Js
 
 export const PAGE_TEMPLATE = (identify: Identify): JsonObject => ({
   title: "Page",
-  items: [{ switch: "Switch", id: identify("switch") }],
+  items: [createSwitch(identify)],
 });
 
 export const SCREEN_TEMPLATES: Readonly<Record<ScreenKey, JsonObject>> = {
@@ -64,6 +71,6 @@ export const SCREEN_TEMPLATES: Readonly<Record<ScreenKey, JsonObject>> = {
 };
 
 export const FILE_REQUIREMENTS: Readonly<Partial<Record<ItemKey, JsonObject>>> = {
-  profiles: { profiles: { count: 3 } },
-  profile: { profiles: { count: 3 } },
+  profiles: PROFILES_REQUIREMENT,
+  profile: PROFILES_REQUIREMENT,
 };

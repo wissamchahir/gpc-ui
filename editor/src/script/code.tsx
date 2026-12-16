@@ -1,4 +1,5 @@
 import { USER_CODE_MARKER } from "gpc-ui/generator/generate/user-code.ts";
+import { createSequence } from "../sequence.ts";
 import { tokenize } from "./highlight.ts";
 import "./code.css";
 
@@ -28,7 +29,7 @@ function Line({ text, number }: { text: string; number: number }) {
 
 function groupLines(script: string): readonly (readonly string[])[] {
   const lines = script.split("\n");
-  return Array.from({ length: Math.ceil(lines.length / LINES_PER_GROUP) }, (_, group) =>
+  return createSequence(Math.ceil(lines.length / LINES_PER_GROUP)).map((group) =>
     lines.slice(group * LINES_PER_GROUP, (group + 1) * LINES_PER_GROUP),
   );
 }

@@ -1,18 +1,25 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
+import type { Option } from "../option.ts";
 import "../popup/popup.css";
 import "./select.css";
 
-export type Option = { readonly value: string; readonly label: string };
+const POPUP_OFFSET = 4;
 
-type SelectProperties = {
+type SelectProperties<Value extends string> = {
   label: string;
-  value: string | null;
-  options: readonly Option[];
+  value: Value | null;
+  options: readonly Option<Value>[];
   placeholder: string;
-  onChange: (value: string | null) => void;
+  onChange: (value: Value | null) => void;
 };
 
-export function Select({ label, value, options, placeholder, onChange }: SelectProperties) {
+export function Select<Value extends string>({
+  label,
+  value,
+  options,
+  placeholder,
+  onChange,
+}: SelectProperties<Value>) {
   return (
     <BaseSelect.Root items={options} value={value} onValueChange={onChange}>
       <BaseSelect.Trigger className="select" aria-label={label}>
@@ -21,7 +28,7 @@ export function Select({ label, value, options, placeholder, onChange }: SelectP
       <BaseSelect.Portal>
         <BaseSelect.Positioner
           className="popup__positioner"
-          sideOffset={4}
+          sideOffset={POPUP_OFFSET}
           alignItemWithTrigger={false}
         >
           <BaseSelect.Popup className="popup">

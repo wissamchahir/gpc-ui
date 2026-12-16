@@ -1,5 +1,5 @@
 import type { Zen } from "gpc-ui/simulator/index.ts";
-import { readVariable } from "./simulator.ts";
+import { CURSOR_VARIABLE, readVariable } from "./simulator.ts";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./size.ts";
 
 export type ScreenPick =
@@ -37,28 +37,27 @@ type ListLayout = Extract<Layout, { kind: "list" }>;
 const BAR_LIT_SHARE = 0.4;
 const SCROLLBAR_REACH = 1;
 const SCROLLBAR_GAP = 2;
-const CURSOR_VARIABLE = "cursor";
 const FIRST_ROW_VARIABLE = "first_visible_row";
 const FULL_SCREEN: Area = { top: 0, height: SCREEN_HEIGHT, left: 0, width: SCREEN_WIDTH };
 
 const isLit = (oled: Uint8Array, x: number, y: number): boolean => oled[y * SCREEN_WIDTH + x] !== 0;
 
 function countLitInRow(oled: Uint8Array, row: number): number {
-  return Array.from({ length: SCREEN_WIDTH }, (_, column) => column).filter((column) =>
-    isLit(oled, column, row),
-  ).length;
+  let count = 0;
+  for (let column = 0; column < SCREEN_WIDTH; column += 1) if (isLit(oled, column, row)) count += 1;
+  return count;
 }
 
 function findLastBand(oled: Uint8Array): Band | null {
   const isBarRow = (row: number) => countLitInRow(oled, row) >= SCREEN_WIDTH * BAR_LIT_SHARE;
   let last: Band | null = null;
-  let start = -1;
+  let start: number | null = null;
   for (let row = 0; row <= SCREEN_HEIGHT; row += 1) {
     const isBar = row < SCREEN_HEIGHT && isBarRow(row);
-    if (isBar && start < 0) start = row;
-    if (!isBar && start >= 0) {
+    if (isBar && start === null) start = row;
+    if (!isBar && start !== null) {
       last = { top: start, height: row - start };
-      start = -1;
+      start = null;
     }
   }
   return last;
@@ -78,11 +77,16 @@ function measureScrollbar(oled: Uint8Array, bar: Bar, listTop: number): Area | n
     for (let y = Math.max(0, listTop); y < SCREEN_HEIGHT; y += 1)
       if (isLit(oled, x, y)) points.push({ x, y });
   if (points.length === 0) return null;
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  const left = Math.min(...xs);
-  const top = Math.min(...ys);
-  return { left, width: Math.max(...xs) - left + 1, top, height: Math.max(...ys) - top + 1 };
+  const columns = points.map((point) => point.x);
+  const rows = points.map((point) => point.y);
+  const left = Math.min(...columns);
+  const top = Math.min(...rows);
+  return {
+    left,
+    width: Math.max(...columns) - left + 1,
+    top,
+    height: Math.max(...rows) - top + 1,
+  };
 }
 
 function isRowFilled(oled: Uint8Array, bar: Bar, top: number): boolean {
@@ -103,7 +107,9 @@ export function measureLayout(zen: Zen): Layout {
   if (band === null || band.top === 0) return { kind: "no-list" };
   const bar = measureBar(zen.oled, band);
   const first = readVariable(zen, FIRST_ROW_VARIABLE);
-  const listTop = bar.top - (readVariable(zen, CURSOR_VARIABLE) - first) * bar.height;
+  const cursor = readVariable(zen, CURSOR_VARIABLE);
+  if (first === null || cursor === null) return { kind: "no-list" };
+  const listTop = bar.top - (cursor - first) * bar.height;
   return {
     kind: "list",
     bar,
@@ -158,7 +164,7 @@ function outlineListPick(layout: ListLayout, pick: ScreenPick): Area {
   }
 }
 
-export function outlineFor(layout: Layout | null, pick: ScreenPick): Area {
+export function findOutline(layout: Layout | null, pick: ScreenPick): Area {
   if (layout === null || layout.kind === "no-list") return FULL_SCREEN;
   return outlineListPick(layout, pick);
 }

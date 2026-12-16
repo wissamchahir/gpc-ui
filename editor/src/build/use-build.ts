@@ -1,38 +1,28 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 import type { MenuFile } from "../document/menu-file.ts";
-import { createBuilder, type Builder } from "./builder.ts";
+import { parseProblem, type Problem } from "./problem.ts";
+import { useBuilder } from "./use-builder.ts";
 
 const BUILD_DELAY_MILLISECONDS = 120;
 
+type Output = { readonly script: string; readonly bytes: number };
+
 export type Build =
-  | { readonly kind: "building"; readonly script: string; readonly bytes: number }
-  | { readonly kind: "built"; readonly script: string; readonly bytes: number }
+  | { readonly kind: "building"; readonly latest: Output | null }
+  | { readonly kind: "built"; readonly output: Output }
   | {
       readonly kind: "failed";
-      readonly script: string;
-      readonly bytes: number;
-      readonly problems: readonly string[];
+      readonly latest: Output | null;
+      readonly problems: readonly Problem[];
     };
 
-const FIRST_BUILD: Build = { kind: "building", script: "", bytes: 0 };
+const FIRST_BUILD: Build = { kind: "building", latest: null };
+
+export const readOutput = (build: Build): Output | null =>
+  build.kind === "built" ? build.output : build.latest;
 
 const markBuilding = (previous: Build): Build =>
-  previous.kind === "failed"
-    ? previous
-    : { kind: "building", script: previous.script, bytes: previous.bytes };
-
-export function useBuilder(): RefObject<Builder | null> {
-  const builder = useRef<Builder | null>(null);
-  useEffect(() => {
-    const created = createBuilder();
-    builder.current = created;
-    return () => {
-      created.stop();
-      builder.current = null;
-    };
-  }, []);
-  return builder;
-}
+  previous.kind === "failed" ? previous : { kind: "building", latest: readOutput(previous) };
 
 export function useBuild(file: MenuFile): Build {
   const builder = useBuilder();
@@ -45,12 +35,11 @@ export function useBuild(file: MenuFile): Build {
         if (!isCurrent) return;
         setBuild((previous) =>
           result.kind === "built"
-            ? { kind: "built", script: result.script, bytes: result.bytes }
+            ? { kind: "built", output: { script: result.script, bytes: result.bytes } }
             : {
                 kind: "failed",
-                script: previous.script,
-                bytes: previous.bytes,
-                problems: result.problems,
+                latest: readOutput(previous),
+                problems: result.problems.map((line) => parseProblem(file, line)),
               },
         );
       });

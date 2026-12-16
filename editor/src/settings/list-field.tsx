@@ -28,7 +28,7 @@ export function ListField({ label, entries, onChange }: ListFieldProperties) {
             <Button
               tone="quiet"
               aria-label={`Remove ${entry === "" ? entryLabel : entry}`}
-              onClick={() => onChange(entries.filter((_, position) => position !== index))}
+              onClick={() => onChange(entries.toSpliced(index, 1))}
             >
               Remove
             </Button>

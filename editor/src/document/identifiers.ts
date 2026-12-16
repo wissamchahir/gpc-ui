@@ -1,7 +1,14 @@
 import { isJsonList, isJsonObject, type Json } from "./json.ts";
+import type { MenuFile } from "./menu-file.ts";
+import { readAt, type Path } from "./path.ts";
 
-const IDENTIFIER_KEY = "id";
+export const IDENTIFIER_KEY = "id";
+
 const NUMBERED_SUFFIX = /_\d+$/;
+const NON_IDENTIFIER_RUNS = /[^a-z0-9]+/g;
+const EDGE_UNDERSCORES = /^_+|_+$/g;
+const LETTER_START = /^[a-z]/;
+const NUMBER_PREFIX = "s_";
 const FIRST_NUMBER = 2;
 
 export function collectIdentifiers(node: Json): ReadonlySet<string> {
@@ -10,6 +17,12 @@ export function collectIdentifiers(node: Json): ReadonlySet<string> {
   const own = node[IDENTIFIER_KEY];
   const nested = Object.values(node).flatMap((child) => [...collectIdentifiers(child)]);
   return new Set(typeof own === "string" ? [own, ...nested] : nested);
+}
+
+export function readIdentifier(file: MenuFile, path: Path): string | null {
+  const node = readAt(file, path);
+  const identifier = isJsonObject(node) ? node[IDENTIFIER_KEY] : undefined;
+  return typeof identifier === "string" ? identifier : null;
 }
 
 export function createUniqueIdentifier(base: string, taken: ReadonlySet<string>): string {
@@ -22,17 +35,14 @@ export function createUniqueIdentifier(base: string, taken: ReadonlySet<string>)
 export function convertToIdentifier(name: string): string | null {
   const identifier = name
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+    .replace(NON_IDENTIFIER_RUNS, "_")
+    .replace(EDGE_UNDERSCORES, "");
   if (identifier === "") return null;
-  return /^[a-z]/.test(identifier) ? identifier : `s_${identifier}`;
+  return LETTER_START.test(identifier) ? identifier : `${NUMBER_PREFIX}${identifier}`;
 }
 
 const removeNumberedSuffix = (identifier: string): string =>
   identifier.replace(NUMBERED_SUFFIX, "");
-
-export const formatSettingName = (identifier: string): string =>
-  `setting[${identifier.toUpperCase()}]`;
 
 export function renameIdentifiers(node: Json, taken: ReadonlySet<string>): Json {
   const used = new Set(taken);

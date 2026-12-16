@@ -9,6 +9,7 @@ import { readBuildRequest, type BuildResponse, type BuildResult } from "./protoc
 
 const SUMMARY_LINE = "The menu has";
 const MISSING_MENU = "The menu needs a title and a list of items.";
+const UNMEASURABLE_SCRIPT = "The script size couldn't be measured.";
 
 loadLibrary();
 
@@ -25,7 +26,9 @@ function build(file: MenuFile): BuildResult {
   if (!isGeneratorMenuFile(file)) return { kind: "failed", problems: [MISSING_MENU] };
   try {
     const script = generatePreview(file);
-    return { kind: "built", script, bytes: estimateBudget(script)?.bytecode ?? 0 };
+    const budget = estimateBudget(script);
+    if (budget === null) return { kind: "failed", problems: [UNMEASURABLE_SCRIPT] };
+    return { kind: "built", script, bytes: budget.bytecode };
   } catch (error) {
     return { kind: "failed", problems: readProblems(error) };
   }

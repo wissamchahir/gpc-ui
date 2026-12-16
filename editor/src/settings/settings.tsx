@@ -2,7 +2,6 @@ import type { RefObject } from "react";
 import type { OptionFocus } from "../app/option-focus.ts";
 import { describe, readDisplayName } from "../catalog/describe.ts";
 import { isSettingKind } from "../catalog/kinds.ts";
-import { listOptions } from "../catalog/options.ts";
 import { Accordion } from "../design-system/accordion/accordion.tsx";
 import { Button } from "../design-system/button/button.tsx";
 import { joinClassNames } from "../design-system/class-names.ts";
@@ -10,14 +9,15 @@ import { Heading } from "../design-system/heading/heading.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
 import type { Removals } from "../components/removal.ts";
-import { selectedPath } from "../document/editor.ts";
-import { isJsonObject } from "../document/json.ts";
+import { readSelectedPath } from "../document/editor.ts";
+import { readIdentifier } from "../document/identifiers.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { formatPath, lastIndexOf, readAt, type Path } from "../document/path.ts";
+import { MENU_KEY } from "../document/structure.ts";
 import type { Editor } from "../document/use-editor.ts";
-import { OptionField } from "./option-field.tsx";
-import { OptionRow } from "./option-row.tsx";
+import { EmptySettings } from "./empty-settings.tsx";
 import { NameField } from "./name-field.tsx";
+import { Options } from "./options.tsx";
 import { countSetOptions, listSections } from "./sections.ts";
 import { SettingName } from "./setting-name.tsx";
 import "./settings.css";
@@ -34,65 +34,7 @@ type SettingsProperties = {
 };
 
 const canRemove = (path: Path): boolean =>
-  path[0] === "menu" ? lastIndexOf(path) !== null : path.length > 0;
-
-function readIdentifier(file: MenuFile, path: Path): string | null {
-  const node = readAt(file, path);
-  const identifier = isJsonObject(node) ? node["id"] : undefined;
-  return typeof identifier === "string" ? identifier : null;
-}
-
-function EmptySettings({ className, onAdd }: { className: string; onAdd: () => void }) {
-  return (
-    <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
-      <div className="settings__empty">
-        <Heading element="h2">Nothing selected</Heading>
-        <p>Pick a component on the left, or add one.</p>
-        <Button tone="primary" className="settings__add" onClick={onAdd}>
-          Add a component
-        </Button>
-      </div>
-    </Panel>
-  );
-}
-
-type OptionsProperties = {
-  editor: Editor;
-  path: Path;
-  keys: readonly string[];
-  focusedOption: OptionFocus | null;
-};
-
-function Options({ editor, path, keys, focusedOption }: OptionsProperties) {
-  const kind = describe(editor.file, path);
-  if (kind === null) return null;
-  const properties = new Map(listOptions(kind));
-  const node = readAt(editor.file, path);
-  return (
-    <div className="settings__options">
-      {keys.map((key, index) => {
-        const property = properties.get(key);
-        if (property === undefined) return null;
-        return (
-          <OptionRow
-            key={`${formatPath(path)}:${key}`}
-            isFocused={focusedOption?.isFlashing === true && focusedOption.key === key}
-            isSeparated={index > 0}
-          >
-            <OptionField
-              optionKey={key}
-              property={property}
-              node={node}
-              onChange={(value) =>
-                editor.dispatch({ kind: "set-option", path, key, value, at: Date.now() })
-              }
-            />
-          </OptionRow>
-        );
-      })}
-    </div>
-  );
-}
+  path[0] === MENU_KEY ? lastIndexOf(path) !== null : path.length > 0;
 
 function openTitles(
   file: MenuFile,
@@ -115,10 +57,10 @@ export function Settings({
   className,
   onAdd,
 }: SettingsProperties) {
-  const path = selectedPath(editor.selection);
-  if (path === null || readAt(editor.file, path) === undefined)
+  const path = readSelectedPath(editor.selection);
+  const kind = path === null ? null : describe(editor.file, path);
+  if (path === null || kind === null || readAt(editor.file, path) === undefined)
     return <EmptySettings className={className} onAdd={onAdd} />;
-  const kind = describe(editor.file, path);
   const identifier = readIdentifier(editor.file, path);
   const sections = listSections(editor.file, path).map((section) => {
     const count = countSetOptions(editor.file, path, section.keys);
@@ -132,7 +74,7 @@ export function Settings({
   });
   return (
     <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
-      <PanelHead title={kind?.label ?? ""}>
+      <PanelHead title={kind.label}>
         {canRemove(path) && (
           <Button tone="danger" onClick={() => removals.remove(path)}>
             Delete
@@ -142,7 +84,7 @@ export function Settings({
       <ScrollArea direction="vertical" className="panel__fill" key={formatPath(path)}>
         <div className="settings__content">
           <div className="settings__identity">
-            <Heading element="p">{readDisplayName(editor.file, path)}</Heading>
+            <Heading element="h3">{readDisplayName(editor.file, path)}</Heading>
             <NameField
               editor={editor}
               path={path}

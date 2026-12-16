@@ -27,6 +27,7 @@ import { tabsSchema } from "gpc-ui/generator/tabs/schema.ts";
 import { textSchema } from "gpc-ui/generator/text/schema.ts";
 import { welcomeSchema } from "gpc-ui/generator/welcome/schema.ts";
 import type { z } from "zod";
+import { ITEMS_KEY, PAGES_KEY } from "../document/structure.ts";
 import { readProperties, type Property } from "./property.ts";
 
 const ITEM_KEYS = [
@@ -59,7 +60,9 @@ export type ItemKey = (typeof ITEM_KEYS)[number];
 export type ScreenKey = (typeof SCREEN_KEYS)[number];
 export type KindKey = ItemKey | ScreenKey | "script" | "root" | "page";
 export type Group = "Screens" | "Settings" | "Navigation" | "Display";
-type ChildrenKey = "items" | "pages";
+
+export const SCREENS_GROUP: Group = "Screens";
+type ChildrenKey = typeof ITEMS_KEY | typeof PAGES_KEY;
 
 export type Kind = {
   readonly key: KindKey;
@@ -80,6 +83,8 @@ type KindSource = {
   readonly childrenKey: ChildrenKey | null;
 };
 
+export const SUB_MENU_LABEL = "Sub-menu";
+
 const ITEM_SOURCES: Readonly<Record<ItemKey, KindSource>> = {
   switch: { label: "Switch", group: "Settings", schema: switchSchema, childrenKey: null },
   number: { label: "Number", group: "Settings", schema: numberSchema, childrenKey: null },
@@ -91,9 +96,9 @@ const ITEM_SOURCES: Readonly<Record<ItemKey, KindSource>> = {
     schema: severalSchema,
     childrenKey: null,
   },
-  menu: { label: "Sub-menu", group: "Navigation", schema: menuSchema, childrenKey: "items" },
-  tabs: { label: "Tabs", group: "Navigation", schema: tabsSchema, childrenKey: "pages" },
-  header: { label: "Header", group: "Navigation", schema: headerSchema, childrenKey: "items" },
+  menu: { label: SUB_MENU_LABEL, group: "Navigation", schema: menuSchema, childrenKey: ITEMS_KEY },
+  tabs: { label: "Tabs", group: "Navigation", schema: tabsSchema, childrenKey: PAGES_KEY },
+  header: { label: "Header", group: "Navigation", schema: headerSchema, childrenKey: ITEMS_KEY },
   action: { label: "Action", group: "Navigation", schema: actionSchema, childrenKey: null },
   profiles: { label: "Profiles", group: "Navigation", schema: profilesSchema, childrenKey: null },
   profile: { label: "Profile", group: "Navigation", schema: profileSchema, childrenKey: null },
@@ -121,9 +126,13 @@ export const ITEM_KINDS: readonly ItemKind[] = ITEM_KEYS.map((key) => {
   };
 });
 
-const SCREEN_SOURCES: Readonly<
-  Record<ScreenKey, { label: string; schema: z.core.$ZodType; nameKey: string | null }>
-> = {
+type ScreenSource = {
+  readonly label: string;
+  readonly schema: z.core.$ZodType;
+  readonly nameKey: string | null;
+};
+
+const SCREEN_SOURCES: Readonly<Record<ScreenKey, ScreenSource>> = {
   splash: { label: "Splash", schema: splashSchema, nameKey: "text" },
   welcome: { label: "Welcome", schema: welcomeSchema, nameKey: "title" },
   status: { label: "Status", schema: statusSchema, nameKey: null },
@@ -135,28 +144,22 @@ const createScreenKind = (key: ScreenKey): ScreenKind => {
   return {
     key,
     label: source.label,
-    group: "Screens",
+    group: SCREENS_GROUP,
     properties: readProperties(source.schema),
     nameKey: source.nameKey,
     childrenKey: null,
   };
 };
 
-export const SCREEN_KIND_BY_KEY: Readonly<Record<ScreenKey, ScreenKind>> = {
-  splash: createScreenKind("splash"),
-  welcome: createScreenKind("welcome"),
-  status: createScreenKind("status"),
-  screenSaver: createScreenKind("screenSaver"),
-};
+export const SCREEN_KINDS: readonly ScreenKind[] = SCREEN_KEYS.map(createScreenKind);
 
-export const SCREEN_KINDS: readonly ScreenKind[] = SCREEN_KEYS.map(
-  (key) => SCREEN_KIND_BY_KEY[key],
-);
+export const findScreenKind = (key: unknown): ScreenKind | null =>
+  SCREEN_KINDS.find((kind) => kind.key === key) ?? null;
 
 export const SCRIPT_KIND: Kind = {
   key: "script",
   label: "Script",
-  group: "Screens",
+  group: SCREENS_GROUP,
   properties: readProperties(menuFileSchema),
   nameKey: "name",
   childrenKey: null,
@@ -168,7 +171,7 @@ export const ROOT_MENU_KIND: Kind = {
   group: "Navigation",
   properties: readProperties(menuScreenSchema),
   nameKey: "title",
-  childrenKey: "items",
+  childrenKey: ITEMS_KEY,
 };
 
 export const PAGE_KIND: Kind = {
@@ -177,21 +180,9 @@ export const PAGE_KIND: Kind = {
   group: "Navigation",
   properties: readProperties(pageSchema),
   nameKey: "title",
-  childrenKey: "items",
+  childrenKey: ITEMS_KEY,
 };
 
 export const ITEM_GROUPS: readonly Group[] = ["Settings", "Navigation", "Display"];
 
-const SETTING_KEYS: ReadonlySet<KindKey> = new Set([
-  "switch",
-  "number",
-  "range",
-  "choice",
-  "multiple",
-]);
-
-export const isSettingKind = (kind: Kind | null): boolean =>
-  kind !== null && SETTING_KEYS.has(kind.key);
-
-export const isScreenKey = (key: unknown): key is ScreenKey =>
-  SCREEN_KEYS.some((screenKey) => screenKey === key);
+export const isSettingKind = (kind: Kind | null): boolean => kind?.group === "Settings";

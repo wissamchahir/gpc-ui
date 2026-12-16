@@ -11,14 +11,15 @@ import {
 import type { Json } from "./json.ts";
 import type { MenuFile } from "./menu-file.ts";
 import { formatPath, readAt, type Path } from "./path.ts";
-import { rename, setOption } from "./rename.ts";
+import { rename } from "./rename.ts";
+import { setOption } from "./set-option.ts";
 
-export type Selection =
+export type EditorSelection =
   | { readonly kind: "none" }
   | { readonly kind: "selected"; readonly path: Path }
   | { readonly kind: "added"; readonly path: Path };
 
-export type EditorState = { readonly history: History; readonly selection: Selection };
+export type EditorState = { readonly history: History; readonly selection: EditorSelection };
 
 export type EditorAction =
   | { readonly kind: "select"; readonly path: Path | null }
@@ -27,84 +28,89 @@ export type EditorAction =
   | { readonly kind: "remove"; readonly path: Path }
   | { readonly kind: "duplicate"; readonly path: Path }
   | { readonly kind: "move"; readonly path: Path; readonly to: number }
-  | { readonly kind: "rename"; readonly path: Path; readonly name: string; readonly at: number }
+  | {
+      readonly kind: "rename";
+      readonly path: Path;
+      readonly name: string;
+      readonly timestamp: number;
+    }
   | {
       readonly kind: "set-option";
       readonly path: Path;
       readonly key: string;
       readonly value: Json | undefined;
-      readonly at: number;
+      readonly timestamp: number;
     }
   | { readonly kind: "replace"; readonly file: MenuFile }
   | { readonly kind: "undo" }
   | { readonly kind: "redo" };
 
-const NO_SELECTION: Selection = { kind: "none" };
+const RENAME_MERGE_PREFIX = "rename";
+const OPTION_MERGE_PREFIX = "option";
+const NO_SELECTION: EditorSelection = { kind: "none" };
 
 export const createEditorState = (file: MenuFile): EditorState => ({
   history: createHistory(file),
   selection: NO_SELECTION,
 });
 
-export const selectedPath = (selection: Selection): Path | null =>
+export const readSelectedPath = (selection: EditorSelection): Path | null =>
   selection.kind === "none" ? null : selection.path;
 
-const select = (path: Path | null): Selection =>
+const select = (path: Path | null): EditorSelection =>
   path === null ? NO_SELECTION : { kind: "selected", path };
 
-function keepValidSelection(selection: Selection, file: MenuFile): Selection {
-  const path = selectedPath(selection);
+function keepValidSelection(selection: EditorSelection, file: MenuFile): EditorSelection {
+  const path = readSelectedPath(selection);
   return path !== null && readAt(file, path) === undefined ? NO_SELECTION : selection;
 }
 
 function commit(
   state: EditorState,
-  file: MenuFile,
-  selection: Selection,
+  file: MenuFile | null,
+  selection: EditorSelection,
   merge: Merge | null,
 ): EditorState {
+  if (file === null) return state;
   const history = record(state.history, file, merge);
   return { history, selection: keepValidSelection(selection, history.present) };
 }
 
-const commitInsertion = (
+function commitInsertion(
   state: EditorState,
-  insertion: Insertion,
-  selection: Selection,
-): EditorState => commit(state, insertion.file, selection, null);
+  insertion: Insertion | null,
+  createSelection: (path: Path) => EditorSelection,
+): EditorState {
+  if (insertion === null) return state;
+  return commit(state, insertion.file, createSelection(insertion.path), null);
+}
 
 const travel = (state: EditorState, history: History): EditorState => ({
   history,
   selection: keepValidSelection(state.selection, history.present),
 });
 
+const markAdded = (path: Path): EditorSelection => ({ kind: "added", path });
+
 export function reduceEditor(state: EditorState, action: EditorAction): EditorState {
   const file = state.history.present;
   switch (action.kind) {
     case "select":
       return { ...state, selection: select(action.path) };
-    case "add-screen": {
-      const insertion = insertScreen(file, action.key);
-      return commitInsertion(state, insertion, { kind: "added", path: insertion.path });
-    }
-    case "add-item": {
-      const insertion = insertItem(file, action.key, action.point);
-      return commitInsertion(state, insertion, { kind: "added", path: insertion.path });
-    }
+    case "add-screen":
+      return commitInsertion(state, insertScreen(file, action.key), markAdded);
+    case "add-item":
+      return commitInsertion(state, insertItem(file, action.key, action.point), markAdded);
     case "remove":
       return commit(state, remove(file, action.path), NO_SELECTION, null);
-    case "duplicate": {
-      const insertion = duplicate(file, action.path);
-      return commitInsertion(state, insertion, select(insertion.path));
-    }
-    case "move": {
-      const insertion = move(file, action.path, action.to);
-      return commitInsertion(state, insertion, select(insertion.path));
-    }
+    case "duplicate":
+      return commitInsertion(state, duplicate(file, action.path), select);
+    case "move":
+      return commitInsertion(state, move(file, action.path, action.to), select);
     case "rename":
       return commit(state, rename(file, action.path, action.name), state.selection, {
-        key: `rename:${formatPath(action.path)}`,
-        at: action.at,
+        key: `${RENAME_MERGE_PREFIX}:${formatPath(action.path)}`,
+        timestamp: action.timestamp,
       });
     case "set-option":
       return commit(
@@ -112,8 +118,8 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
         setOption(file, action.path, action.key, action.value),
         state.selection,
         {
-          key: `option:${formatPath(action.path)}:${action.key}`,
-          at: action.at,
+          key: `${OPTION_MERGE_PREFIX}:${formatPath(action.path)}:${action.key}`,
+          timestamp: action.timestamp,
         },
       );
     case "replace":

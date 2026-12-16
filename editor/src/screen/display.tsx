@@ -1,26 +1,17 @@
-import type { Zen } from "gpc-ui/simulator/index.ts";
-import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from "react";
-import { Button } from "../design-system/button/button.tsx";
+import { useRef, useState, type MouseEvent } from "react";
 import type { MenuFile } from "../document/menu-file.ts";
-import { KEY_BUTTONS, PAD_BUTTONS } from "./buttons.ts";
-import {
-  measureLayout,
-  outlineFor,
-  pickAt,
-  type Area,
-  type Layout,
-  type Point,
-  type ScreenPick,
-} from "./layout.ts";
-import { paintScreen } from "./paint.ts";
-import { openMenu, startZen, type CompileCache, type ZenFocus } from "./simulator.ts";
+import { KEY_BUTTONS } from "./buttons.ts";
+import { findOutline, pickAt, type Area, type Point, type ScreenPick } from "./layout.ts";
+import type { Mode } from "./mode.ts";
+import type { StepDirection } from "./navigation.ts";
+import { PlayControls } from "./play-controls.tsx";
+import type { CompileCache, ZenFocus } from "./simulator.ts";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./size.ts";
+import { useZen } from "./use-zen.ts";
 import "./display.css";
 
-export type Mode = "select" | "play";
-
 type DisplayProperties = {
-  script: string;
+  script: string | null;
   file: MenuFile;
   focus: ZenFocus;
   cursor: readonly number[];
@@ -28,12 +19,9 @@ type DisplayProperties = {
   label: string;
   compileProgram: CompileCache;
   onPick: (pick: ScreenPick) => boolean;
-  onStep: (direction: 1 | -1) => void;
+  onStep: (direction: StepDirection) => void;
 };
 
-type Restart = { readonly viewKey: string; readonly from: ZenFocus; readonly count: number };
-
-const MAXIMUM_FRAME_MILLISECONDS = 100;
 const WHEEL_STEP = 40;
 const SIZE_LABEL = `${SCREEN_WIDTH} × ${SCREEN_HEIGHT}`;
 const PERCENT = 100;
@@ -56,65 +44,22 @@ function readPoint(event: MouseEvent<HTMLCanvasElement>): Point {
   };
 }
 
-function runFrames(zen: Zen, canvas: HTMLCanvasElement, first: Uint8Array): () => void {
-  let shown = first;
-  let last = performance.now();
-  let frame = 0;
-  const tick = (now: number) => {
-    zen.run(Math.min(now - last, MAXIMUM_FRAME_MILLISECONDS));
-    last = now;
-    if (!zen.oled.every((pixel, index) => pixel === shown[index])) {
-      shown = Uint8Array.from(zen.oled);
-      paintScreen(canvas, shown);
-    }
-    frame = requestAnimationFrame(tick);
-  };
-  frame = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(frame);
-}
-
 export function Display(properties: DisplayProperties) {
   const { script, file, focus, cursor, mode, label, compileProgram, onPick, onStep } = properties;
-  const canvas = useRef<HTMLCanvasElement>(null);
   const outline = useRef<HTMLSpanElement>(null);
-  const zen = useRef<Zen | null>(null);
-  const layout = useRef<Layout | null>(null);
   const wheel = useRef(0);
   const [isOutlined, setIsOutlined] = useState(false);
-  const [restart, setRestart] = useState<Restart | null>(null);
   const isSelecting = mode === "select";
-  const cursorKey = cursor.join(".");
-  const viewKey = `${focus}:${cursorKey}:${mode}`;
-  const start = restart?.viewKey === viewKey ? restart.from : focus;
-  const restartCount = restart?.viewKey === viewKey ? restart.count : 0;
-  const readFile = useEffectEvent(() => file);
-  const readCursor = useEffectEvent(() => cursor);
-
-  useEffect(() => {
-    const element = canvas.current;
-    const program = script === "" ? null : compileProgram(script);
-    if (element === null || program === null) return;
-    const started = startZen(program, readFile(), start, readCursor());
-    zen.current = started;
-    const shown = Uint8Array.from(started.oled);
-    paintScreen(element, shown);
-    layout.current = start === "menu" ? measureLayout(started) : null;
-    const resize = new ResizeObserver(() => paintScreen(element, shown));
-    resize.observe(element);
-    const stopFrames = isSelecting ? null : runFrames(started, element, shown);
-    return () => {
-      stopFrames?.();
-      resize.disconnect();
-    };
-  }, [script, compileProgram, start, restartCount, cursorKey, isSelecting]);
+  const view = useZen({ script, file, focus, cursor, mode, compileProgram });
 
   const showOutline = (point: Point) => {
     if (outline.current === null) return;
-    placeOutline(outline.current, outlineFor(layout.current, pickAt(layout.current, point)));
+    placeOutline(
+      outline.current,
+      findOutline(view.layout.current, pickAt(view.layout.current, point)),
+    );
     setIsOutlined(true);
   };
-
-  const restartFrom = (from: ZenFocus) => setRestart({ viewKey, from, count: restartCount + 1 });
 
   return (
     <div className="display">
@@ -132,9 +77,9 @@ export function Display(properties: DisplayProperties) {
           }
           aria-hidden="true"
         />
-        {script === "" && <p className="display__waiting">{BUILDING_TEXT}</p>}
+        {script === null && <p className="display__waiting">{BUILDING_TEXT}</p>}
         <canvas
-          ref={canvas}
+          ref={view.canvas}
           className={`display__screen display__screen--${mode}`}
           tabIndex={isSelecting ? -1 : 0}
           role={isSelecting ? "img" : "application"}
@@ -149,7 +94,7 @@ export function Display(properties: DisplayProperties) {
           onPointerLeave={() => setIsOutlined(false)}
           onClick={(event) => {
             if (!isSelecting) return;
-            if (!onPick(pickAt(layout.current, readPoint(event)))) setIsOutlined(false);
+            if (!onPick(pickAt(view.layout.current, readPoint(event)))) setIsOutlined(false);
           }}
           onWheel={(event) => {
             if (!isSelecting) return;
@@ -163,39 +108,11 @@ export function Display(properties: DisplayProperties) {
             if (isSelecting || button === undefined || event.metaKey || event.ctrlKey) return;
             event.preventDefault();
             event.stopPropagation();
-            zen.current?.tap(button);
+            view.zen.current?.tap(button);
           }}
         />
       </div>
-      {!isSelecting && (
-        <div className="display__controls">
-          <div className="display__pads" role="group" aria-label="Controller buttons">
-            {PAD_BUTTONS.map((pad) => (
-              <Button
-                key={pad.button}
-                tone="raised"
-                className="display__pad"
-                onClick={() => zen.current?.tap(pad.button)}
-              >
-                {pad.label}
-              </Button>
-            ))}
-          </div>
-          <div className="display__actions">
-            <Button
-              tone="quiet"
-              onClick={() => {
-                if (zen.current !== null) openMenu(zen.current, file);
-              }}
-            >
-              Open menu
-            </Button>
-            <Button tone="quiet" onClick={() => restartFrom("boot")}>
-              Restart
-            </Button>
-          </div>
-        </div>
-      )}
+      {!isSelecting && <PlayControls zen={view.zen} file={file} onRestart={view.restart} />}
     </div>
   );
 }

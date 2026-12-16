@@ -1,6 +1,13 @@
 import { compile, Zen } from "gpc-ui/simulator/index.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { readAt } from "../document/path.ts";
+import {
+  CONFIRM_BUTTON,
+  DEFAULT_OPEN_BUTTON,
+  DOWN_BUTTON,
+  MENU_BUTTON,
+  toButton,
+} from "./buttons.ts";
 
 export type ZenFocus = "boot" | "splash" | "welcome" | "home" | "menu";
 export type Program = Zen["program"];
@@ -13,11 +20,10 @@ const SPLASH_MARGIN_MILLISECONDS = 100;
 const WELCOME_SETTLE_STEPS = 3;
 const CURSOR_STEP_LIMIT = 200;
 const MILLISECONDS_PER_SECOND = 1000;
-const DEFAULT_OPEN_BUTTON = "L2";
-const MENU_BUTTON = "PS5_OPTIONS";
-const CONFIRM_BUTTON = "PS5_CROSS";
-const DOWN_BUTTON = "PS5_DOWN";
-const CURSOR_VARIABLE = "cursor";
+const SPLASH_KEY = "splash";
+const SECONDS_KEY = "seconds";
+
+export const CURSOR_VARIABLE = "cursor";
 
 export function createCompileCache(): CompileCache {
   const programs = new Map<string, Program | null>();
@@ -33,14 +39,14 @@ export function createCompileCache(): CompileCache {
   };
 }
 
-export function readVariable(zen: Zen, name: string): number {
+export function readVariable(zen: Zen, name: string): number | null {
   const entry = zen.program.variables.get(name);
-  return entry === undefined ? 0 : (zen.memory[entry.slot] ?? 0);
+  return entry === undefined ? null : (zen.memory[entry.slot] ?? null);
 }
 
 function readOpenButton(file: MenuFile): string {
   const open = file["open"];
-  return `PS5_${typeof open === "string" ? open : DEFAULT_OPEN_BUTTON}`;
+  return toButton(typeof open === "string" ? open : DEFAULT_OPEN_BUTTON);
 }
 
 export function openMenu(zen: Zen, file: MenuFile): void {
@@ -53,8 +59,8 @@ export function openMenu(zen: Zen, file: MenuFile): void {
 }
 
 function waitForSplash(zen: Zen, file: MenuFile): void {
-  if (file["splash"] === undefined) return;
-  const seconds = readAt(file, ["splash", "seconds"]);
+  if (file[SPLASH_KEY] === undefined) return;
+  const seconds = readAt(file, [SPLASH_KEY, SECONDS_KEY]);
   const duration = typeof seconds === "number" ? seconds : DEFAULT_SPLASH_SECONDS;
   zen.run(duration * MILLISECONDS_PER_SECOND + SPLASH_MARGIN_MILLISECONDS);
 }
@@ -70,10 +76,11 @@ function skipToHome(zen: Zen, file: MenuFile): void {
 function stepCursorTo(zen: Zen, target: number): void {
   for (let step = 0; step < CURSOR_STEP_LIMIT; step += 1) {
     const before = readVariable(zen, CURSOR_VARIABLE);
-    if (before >= target) return;
+    if (before === null || before >= target) return;
     zen.tap(DOWN_BUTTON);
     zen.run(SETTLE_MILLISECONDS);
-    if (readVariable(zen, CURSOR_VARIABLE) <= before) return;
+    const after = readVariable(zen, CURSOR_VARIABLE);
+    if (after === null || after <= before) return;
   }
 }
 

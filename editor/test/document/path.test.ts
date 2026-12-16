@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readAt, updateAt } from "../../src/document/path.ts";
-import { SAMPLE_FILE } from "../fixture.ts";
-
-const SWITCH_PATH = ["menu", "items", 0, "items", 0] as const;
+import { SAMPLE_FILE, SWITCH_PATH } from "../fixture.ts";
 
 test("readAt reads a nested item", () => {
   assert.deepEqual(readAt(SAMPLE_FILE, [...SWITCH_PATH, "id"]), "rapid_fire");

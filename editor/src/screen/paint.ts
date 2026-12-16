@@ -1,14 +1,11 @@
+import { fitCanvas } from "./fit-canvas.ts";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./size.ts";
 
 const LIT_COLOR = "--screen-lit";
 const DARK_COLOR = "--screen-dark";
 
 export function paintScreen(canvas: HTMLCanvasElement, pixels: Uint8Array): void {
-  const ratio = devicePixelRatio;
-  const width = Math.round(canvas.clientWidth * ratio);
-  const height = Math.round(canvas.clientHeight * ratio);
-  if (canvas.width !== width) canvas.width = width;
-  if (canvas.height !== height) canvas.height = height;
+  const { width, height } = fitCanvas(canvas);
   const context = canvas.getContext("2d");
   if (context === null) return;
   const style = getComputedStyle(canvas);

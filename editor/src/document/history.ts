@@ -2,7 +2,7 @@ import type { MenuFile } from "./menu-file.ts";
 
 const MERGE_MILLISECONDS = 800;
 
-export type Merge = { readonly key: string; readonly at: number };
+export type Merge = { readonly key: string; readonly timestamp: number };
 
 export type History = {
   readonly past: readonly MenuFile[];
@@ -22,7 +22,7 @@ const canMerge = (previous: Merge | null, next: Merge | null): boolean =>
   previous !== null &&
   next !== null &&
   previous.key === next.key &&
-  next.at - previous.at < MERGE_MILLISECONDS;
+  next.timestamp - previous.timestamp < MERGE_MILLISECONDS;
 
 export function record(history: History, present: MenuFile, merge: Merge | null): History {
   if (present === history.present) return history;

@@ -26,7 +26,9 @@ export function NameField({ editor, path, isAdded, reference }: NameFieldPropert
         value={typeof value === "string" ? value : ""}
         autoFocus={isAdded}
         onFocus={isAdded ? (event) => event.currentTarget.select() : undefined}
-        onValueChange={(name) => editor.dispatch({ kind: "rename", path, name, at: Date.now() })}
+        onValueChange={(name) =>
+          editor.dispatch({ kind: "rename", path, name, timestamp: Date.now() })
+        }
       />
     </Field>
   );

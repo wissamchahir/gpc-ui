@@ -1,5 +1,5 @@
 import { readName } from "../catalog/describe.ts";
-import { SCREEN_KEYS, SCREEN_KIND_BY_KEY, type ScreenKey } from "../catalog/kinds.ts";
+import { SCREEN_KINDS, type ScreenKind } from "../catalog/kinds.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
 import type { Path } from "../document/path.ts";
 import type { Editor } from "../document/use-editor.ts";
@@ -12,13 +12,13 @@ const HIDDEN_NOTE = "Off";
 
 type SlotProperties = {
   editor: Editor;
-  screenKey: ScreenKey;
+  kind: ScreenKind;
   drag: Drag;
   onRemove: (path: Path) => void;
 };
 
-function Slot({ editor, screenKey, drag, onRemove }: SlotProperties) {
-  const label = SCREEN_KIND_BY_KEY[screenKey].label;
+function Slot({ editor, kind, drag, onRemove }: SlotProperties) {
+  const { key: screenKey, label } = kind;
   if (editor.file[screenKey] === undefined)
     return (
       <div className="layer layer--cell layer--off">
@@ -40,21 +40,21 @@ function Slot({ editor, screenKey, drag, onRemove }: SlotProperties) {
       drag={drag}
       layout="cell"
       title={label}
-      note={{ kind: "text", text: name !== "" && name !== label ? name : SHOWN_NOTE }}
-      isEmphasized={false}
+      note={{ kind: "text", text: name !== null && name !== label ? name : SHOWN_NOTE }}
+      emphasis="plain"
       onRemove={onRemove}
     />
   );
 }
 
-type ScreenGridProperties = Omit<SlotProperties, "screenKey"> & { className: string };
+type ScreenGridProperties = Omit<SlotProperties, "kind"> & { className: string };
 
 export function ScreenGrid({ className, ...properties }: ScreenGridProperties) {
   return (
     <ul className={joinClassNames("screen-grid", className)}>
-      {SCREEN_KEYS.map((screenKey) => (
-        <li key={screenKey} className="screen-grid__slot">
-          <Slot {...properties} screenKey={screenKey} />
+      {SCREEN_KINDS.map((kind) => (
+        <li key={kind.key} className="screen-grid__slot">
+          <Slot {...properties} kind={kind} />
         </li>
       ))}
     </ul>

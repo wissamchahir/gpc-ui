@@ -1,20 +1,24 @@
 import type { Property } from "../catalog/property.ts";
-import type { Option } from "../design-system/select/select.tsx";
+import type { Option } from "../design-system/option.ts";
 import { isJsonObject, type Json, type JsonObject } from "../document/json.ts";
+import { OPEN_BUTTONS } from "../screen/buttons.ts";
 import { formatOptionLabel } from "./label.ts";
 
 const SLIDER_SPAN_LIMIT = 10000;
 const TOGGLE_LIMIT = 4;
 const TOGGLE_CHARACTERS = 18;
-const OPEN_BUTTONS: readonly string[] = ["L2", "R2", "L1", "R1"];
 const BOUNDED_BY_NODE: ReadonlySet<string> = new Set(["default", "step", "low", "high"]);
+const DEFAULT_STEP = 1;
 const SECONDS_STEP = 0.1;
+const SECONDS_KEY = "seconds";
+const STEP_KEY = "step";
+const MINIMUM_STEP = 1;
 const OPEN_KEY = "open";
 
 export type Control =
   | { readonly kind: "switch" }
-  | { readonly kind: "toggles"; readonly options: readonly Option[] }
-  | { readonly kind: "select"; readonly options: readonly Option[] }
+  | { readonly kind: "toggles"; readonly options: readonly Option<string>[] }
+  | { readonly kind: "select"; readonly options: readonly Option<string>[] }
   | {
       readonly kind: "slider";
       readonly minimum: number;
@@ -31,7 +35,7 @@ export type Control =
   | { readonly kind: "list" }
   | { readonly kind: "structure" };
 
-const toOptions = (values: readonly string[]): readonly Option[] =>
+const toOptions = (values: readonly string[]): readonly Option<string>[] =>
   values.map((value) => ({ value, label: formatOptionLabel(value) }));
 
 function chooseChoice(options: readonly string[]): Control {
@@ -46,18 +50,18 @@ function readNodeBounds(key: string, node: JsonObject | null, own: Bounds): Boun
   const maximum = node?.["maximum"];
   if (!BOUNDED_BY_NODE.has(key) || typeof minimum !== "number" || typeof maximum !== "number")
     return own;
-  if (key === "step") return { minimum: 1, maximum: Math.max(1, maximum - minimum) };
+  if (key === STEP_KEY)
+    return { minimum: MINIMUM_STEP, maximum: Math.max(MINIMUM_STEP, maximum - minimum) };
   return { minimum, maximum };
 }
 
 function chooseNumber(
   key: string,
-  isInteger: boolean,
-  own: Bounds,
+  property: Extract<Property, { kind: "number" }>,
   node: JsonObject | null,
 ): Control {
-  const step = !isInteger && key === "seconds" ? SECONDS_STEP : 1;
-  const { minimum, maximum } = readNodeBounds(key, node, own);
+  const step = !property.isInteger && key === SECONDS_KEY ? SECONDS_STEP : DEFAULT_STEP;
+  const { minimum, maximum } = readNodeBounds(key, node, property);
   if (minimum !== undefined && maximum !== undefined && maximum - minimum <= SLIDER_SPAN_LIMIT)
     return { kind: "slider", minimum, maximum, step };
   return { kind: "number", minimum, maximum, step };
@@ -75,7 +79,7 @@ export function chooseControl(key: string, property: Property, node: Json | unde
         return { kind: "structure" };
       return chooseChoice(property.options);
     case "number":
-      return chooseNumber(key, property.isInteger, property, isJsonObject(node) ? node : null);
+      return chooseNumber(key, property, isJsonObject(node) ? node : null);
     case "text":
       return { kind: "text" };
     case "list":

@@ -1,5 +1,5 @@
 import { useCopied } from "../clipboard/use-copied.ts";
-import { formatSettingName } from "../document/identifiers.ts";
+import { formatSettingName } from "../document/setting-reference.ts";
 import { VisuallyHidden } from "../design-system/visually-hidden/visually-hidden.tsx";
 import "./setting-name.css";
 

@@ -1,71 +1,58 @@
 import { describe } from "../catalog/describe.ts";
 import { isSettingKind } from "../catalog/kinds.ts";
-import { collectIdentifiers, convertToIdentifier, createUniqueIdentifier } from "./identifiers.ts";
+import {
+  IDENTIFIER_KEY,
+  collectIdentifiers,
+  convertToIdentifier,
+  createUniqueIdentifier,
+  readIdentifier,
+} from "./identifiers.ts";
 import { isJsonList, isJsonObject, type Json } from "./json.ts";
-import { keepMenuFile } from "./insert.ts";
-import type { MenuFile } from "./menu-file.ts";
-import { readAt, updateAt, type Path } from "./path.ts";
+import { updateMenuFile, type MenuFile } from "./menu-file.ts";
+import type { Path } from "./path.ts";
+import { replaceSettingReferences } from "./setting-reference.ts";
 
-const escapeForPattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-function renameInCode(code: Json | undefined, from: string, to: string): Json | undefined {
-  const pattern = new RegExp(
-    `setting\\[(\\s*)${escapeForPattern(from.toUpperCase())}(\\s*)\\]`,
-    "g",
-  );
-  const replacement = `setting[$1${to.toUpperCase()}$2]`;
-  if (typeof code === "string") return code.replace(pattern, replacement);
-  if (isJsonList(code))
-    return code.map((line) =>
-      typeof line === "string" ? line.replace(pattern, replacement) : line,
-    );
-  return code;
-}
+const CODE_KEY = "code";
+const STATUS_KEY = "status";
+const SHOW_KEY = "show";
 
 function renameInStatus(status: Json | undefined, from: string, to: string): Json | undefined {
   if (!isJsonObject(status)) return status;
-  const shown = status["show"];
+  const shown = status[SHOW_KEY];
   if (!isJsonList(shown)) return status;
-  return { ...status, show: shown.map((identifier) => (identifier === from ? to : identifier)) };
+  return {
+    ...status,
+    [SHOW_KEY]: shown.map((identifier) => (identifier === from ? to : identifier)),
+  };
 }
 
-function renameSetting(file: MenuFile, path: Path, from: string, to: string): MenuFile {
-  const withIdentifier = updateAt(file, [...path, "id"], () => to);
-  const withCode = updateAt(withIdentifier, ["code"], (code) => renameInCode(code, from, to));
-  const withStatus = updateAt(withCode, ["status"], (status) => renameInStatus(status, from, to));
-  return keepMenuFile(file, withStatus);
+function renameSetting(file: MenuFile, path: Path, from: string, to: string): MenuFile | null {
+  const withIdentifier = updateMenuFile(file, [...path, IDENTIFIER_KEY], () => to);
+  if (withIdentifier === null) return null;
+  const withCode = updateMenuFile(withIdentifier, [CODE_KEY], (code) =>
+    replaceSettingReferences(code, from, to),
+  );
+  if (withCode === null) return null;
+  return updateMenuFile(withCode, [STATUS_KEY], (status) => renameInStatus(status, from, to));
 }
 
-function readIdentifier(file: MenuFile, path: Path): string | null {
-  const node = readAt(file, path);
-  const identifier = isJsonObject(node) ? node["id"] : undefined;
-  return typeof identifier === "string" ? identifier : null;
+function renameIdentifier(file: MenuFile, path: Path, name: string): MenuFile | null {
+  const current = readIdentifier(file, path);
+  const base = convertToIdentifier(name);
+  if (current === null || base === null) return file;
+  const taken = new Set(collectIdentifiers(file));
+  taken.delete(current);
+  const fresh = createUniqueIdentifier(base, taken);
+  return fresh === current ? file : renameSetting(file, path, current, fresh);
 }
 
-export function rename(file: MenuFile, path: Path, name: string): MenuFile {
+export function rename(file: MenuFile, path: Path, name: string): MenuFile | null {
   const kind = describe(file, path);
   const nameKey = kind?.nameKey ?? null;
   if (kind === null || nameKey === null) return file;
-  const named = keepMenuFile(
-    file,
-    updateAt(file, path, (node) => (isJsonObject(node) ? { ...node, [nameKey]: name } : node)),
+  const named = updateMenuFile(file, path, (node) =>
+    isJsonObject(node) ? { ...node, [nameKey]: name } : node,
   );
-  const current = readIdentifier(named, path);
-  const base = convertToIdentifier(name);
-  if (!isSettingKind(kind) || current === null || base === null) return named;
-  const taken = new Set(collectIdentifiers(named));
-  taken.delete(current);
-  const fresh = createUniqueIdentifier(base, taken);
-  return fresh === current ? named : renameSetting(named, path, current, fresh);
+  if (named === null || !isSettingKind(kind)) return named;
+  return renameIdentifier(named, path, name);
 }
-
-export const setOption = (
-  file: MenuFile,
-  path: Path,
-  key: string,
-  value: Json | undefined,
-): MenuFile =>
-  keepMenuFile(
-    file,
-    updateAt(file, [...path, key], () => value),
-  );

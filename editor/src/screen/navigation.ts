@@ -1,34 +1,39 @@
-import { describe, readName } from "../catalog/describe.ts";
-import { isScreenKey } from "../catalog/kinds.ts";
+import { readName } from "../catalog/describe.ts";
+import { ROOT_MENU_KIND, SUB_MENU_LABEL, findScreenKind } from "../catalog/kinds.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import type { Path } from "../document/path.ts";
+import { ITEMS_KEY, MENU_KEY, ROOT_MENU_PATH } from "../document/structure.ts";
 import type { ScreenPick } from "./layout.ts";
 import { listRows, locate } from "./rows.ts";
 import type { ZenFocus } from "./simulator.ts";
 
-const SCRIPT_PATH: Path = [];
+export type StepDirection = 1 | -1;
 
-export function focusFor(path: Path | null): ZenFocus {
+const SCRIPT_PATH: Path = [];
+const HOME_LABEL = "Home";
+const ROOT_MENU_LENGTH = ROOT_MENU_PATH.length;
+
+export function findFocus(path: Path | null): ZenFocus {
   const [first] = path ?? [];
   if (first === "splash") return "splash";
   if (first === "welcome") return "welcome";
-  if (first === "menu") return "menu";
+  if (first === MENU_KEY) return "menu";
   return "home";
 }
 
-export const cursorFor = (file: MenuFile, path: Path | null): readonly number[] =>
-  locate(file, path).cursor;
-
-export function describeScreen(file: MenuFile, path: Path | null): string {
-  const [first] = path ?? [];
-  if (path === null || first === undefined) return "Home";
-  if (first !== "menu")
-    return isScreenKey(first) ? (describe(file, [first])?.label ?? "Home") : "Home";
+function describeMenu(file: MenuFile, path: Path): string {
   const { container, cursor } = locate(file, path);
   const owner = cursor.length > 0 ? container.slice(0, -1) : path;
-  if (owner.length <= 1) return "Menu";
-  const name = readName(file, owner);
-  return name === "" ? "Sub-menu" : name;
+  if (owner.length <= ROOT_MENU_LENGTH) return ROOT_MENU_KIND.label;
+  return readName(file, owner) ?? SUB_MENU_LABEL;
+}
+
+export function describeScreen(file: MenuFile, path: Path | null): string {
+  if (path === null) return HOME_LABEL;
+  const [first] = path;
+  if (first === undefined) return HOME_LABEL;
+  if (first === MENU_KEY) return describeMenu(file, path);
+  return findScreenKind(first)?.label ?? HOME_LABEL;
 }
 
 function shownContainer(
@@ -36,11 +41,15 @@ function shownContainer(
   path: Path,
 ): { container: Path; cursor: readonly number[] } {
   const { container, cursor } = locate(file, path);
-  return cursor.length > 0 ? { container, cursor } : { container: [...path, "items"], cursor };
+  return cursor.length > 0 ? { container, cursor } : { container: [...path, ITEMS_KEY], cursor };
 }
 
-export function stepPath(file: MenuFile, selected: Path | null, direction: 1 | -1): Path | null {
-  if (selected === null || selected[0] !== "menu") return null;
+export function stepPath(
+  file: MenuFile,
+  selected: Path | null,
+  direction: StepDirection,
+): Path | null {
+  if (selected === null || selected[0] !== MENU_KEY) return null;
   const { container, cursor } = shownContainer(file, selected);
   const current = cursor.at(-1);
   const index = current === undefined ? 0 : current + direction;
@@ -49,7 +58,7 @@ export function stepPath(file: MenuFile, selected: Path | null, direction: 1 | -
 
 export function pickPath(file: MenuFile, selected: Path | null, pick: ScreenPick): Path | null {
   if (pick.kind === "scrollbar") return SCRIPT_PATH;
-  if (selected === null || selected[0] !== "menu")
+  if (selected === null || selected[0] !== MENU_KEY)
     return pick.kind === "screen" ? (selected ?? SCRIPT_PATH) : null;
   const { container } = shownContainer(file, selected);
   if (pick.kind !== "row") return container.slice(0, -1);

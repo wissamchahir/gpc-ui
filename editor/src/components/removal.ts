@@ -6,7 +6,7 @@ import type { Editor } from "../document/use-editor.ts";
 const NOTICE_MILLISECONDS = 6000;
 const FALLBACK_NAME = "Component";
 
-type Removal = { readonly name: string; readonly at: number };
+type Removal = { readonly name: string; readonly timestamp: number };
 
 export type Removals = {
   readonly removal: Removal | null;
@@ -24,9 +24,9 @@ export function useRemovals(editor: Editor): Removals {
   return {
     removal,
     remove: (path) => {
-      const name = readDisplayName(editor.file, path);
+      const name = readDisplayName(editor.file, path) ?? FALLBACK_NAME;
       editor.dispatch({ kind: "remove", path });
-      setRemoval({ name: name === "" ? FALLBACK_NAME : name, at: Date.now() });
+      setRemoval({ name, timestamp: Date.now() });
     },
     restore: () => {
       editor.dispatch({ kind: "undo" });

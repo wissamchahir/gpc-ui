@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Insertion } from "../document/insert.ts";
 import type { BuildResult } from "./protocol.ts";
-import { useBuilder } from "./use-build.ts";
+import { useBuilder } from "./use-builder.ts";
 
 const PREVIEW_DELAY_MILLISECONDS = 60;
 

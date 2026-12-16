@@ -3,6 +3,8 @@ import { Button } from "../design-system/button/button.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
 import { joinClassNames } from "../design-system/class-names.ts";
+import { ROOT_MENU_KIND } from "../catalog/kinds.ts";
+import { ROOT_MENU_PATH } from "../document/structure.ts";
 import type { Editor } from "../document/use-editor.ts";
 import { findChildren } from "./children.ts";
 import { useDrag } from "./drag.ts";
@@ -23,7 +25,7 @@ type ComponentsProperties = {
 
 export function Components({ editor, removals, panel, className, onAdd }: ComponentsProperties) {
   const drag = useDrag();
-  const count = findChildren(editor.file, ["menu"])?.count ?? 0;
+  const count = findChildren(editor.file, ROOT_MENU_PATH)?.count ?? 0;
   return (
     <Panel
       element="nav"
@@ -41,15 +43,21 @@ export function Components({ editor, removals, panel, className, onAdd }: Compon
         <div className="components__menu">
           <Layer
             editor={editor}
-            path={["menu"]}
+            path={ROOT_MENU_PATH}
             drag={drag}
             layout="row"
-            title="Menu"
+            title={ROOT_MENU_KIND.label}
             note={{ kind: "count", count }}
-            isEmphasized
+            emphasis="emphasized"
             onRemove={null}
           />
-          <Tree editor={editor} path={["menu"]} drag={drag} depth={0} onRemove={removals.remove} />
+          <Tree
+            editor={editor}
+            path={ROOT_MENU_PATH}
+            drag={drag}
+            nesting="root"
+            onRemove={removals.remove}
+          />
         </div>
       </ScrollArea>
       <UndoNotice removals={removals} className="panel__fixed" />

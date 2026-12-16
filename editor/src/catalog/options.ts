@@ -1,17 +1,19 @@
+import { IDENTIFIER_KEY } from "../document/identifiers.ts";
+import { ITEMS_KEY, MENU_KEY, PAGES_KEY } from "../document/structure.ts";
 import { SCRIPT_KIND, type Kind } from "./kinds.ts";
 import type { Property } from "./property.ts";
 
 const ITEM_HIDDEN_KEYS: ReadonlySet<string> = new Set([
-  "id",
-  "items",
-  "pages",
+  IDENTIFIER_KEY,
+  ITEMS_KEY,
+  PAGES_KEY,
   "buttons",
   "threshold",
   "flip",
 ]);
 
 const SCRIPT_HIDDEN_KEYS: ReadonlySet<string> = new Set([
-  "menu",
+  MENU_KEY,
   "splash",
   "welcome",
   "status",
@@ -30,15 +32,15 @@ const LAST_KEYS: ReadonlySet<string> = new Set([
   "onlyHelp",
 ]);
 
-export type Option = readonly [key: string, property: Property];
+export type KindOption = readonly [key: string, property: Property];
 
-const rankOf = (key: string): number => (LAST_KEYS.has(key) ? 1 : 0);
+const readRank = (key: string): number => (LAST_KEYS.has(key) ? 1 : 0);
 
-export function listOptions(kind: Kind): readonly Option[] {
+export function listOptions(kind: Kind): readonly KindOption[] {
   const hidden = kind === SCRIPT_KIND ? SCRIPT_HIDDEN_KEYS : ITEM_HIDDEN_KEYS;
   return [...kind.properties]
     .filter(
       ([key, property]) => key !== kind.nameKey && !hidden.has(key) && property.kind !== "hidden",
     )
-    .toSorted((first, second) => rankOf(first[0]) - rankOf(second[0]));
+    .toSorted((first, second) => readRank(first[0]) - readRank(second[0]));
 }

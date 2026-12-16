@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import "./resizer.css";
 
-export const INITIAL_SCRIPT_HEIGHT = 260;
 const MINIMUM_HEIGHT = 120;
 const STAGE_MINIMUM = 240;
 const KEYBOARD_STEP = 24;
@@ -10,7 +9,11 @@ const KEY_STEPS: Readonly<Record<string, number>> = {
   ArrowDown: -KEYBOARD_STEP,
 };
 
-type Drag = { readonly pointer: number; readonly height: number; readonly available: number };
+type ResizeStart = {
+  readonly pointer: number;
+  readonly height: number;
+  readonly available: number;
+};
 
 type ResizerProperties = { height: number; onChange: (height: number) => void };
 
@@ -24,7 +27,7 @@ const measureAvailable = (element: HTMLElement): number =>
   element.parentElement?.getBoundingClientRect().height ?? window.innerHeight;
 
 export function Resizer({ height, onChange }: ResizerProperties) {
-  const drag = useRef<Drag | null>(null);
+  const resize = useRef<ResizeStart | null>(null);
   const [separator, setSeparator] = useState<HTMLDivElement | null>(null);
   const [available, setAvailable] = useState<number | null>(null);
   useEffect(() => {
@@ -47,19 +50,19 @@ export function Resizer({ height, onChange }: ResizerProperties) {
       tabIndex={0}
       onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
         event.currentTarget.setPointerCapture(event.pointerId);
-        drag.current = {
+        resize.current = {
           pointer: event.clientY,
           height,
           available: measureAvailable(event.currentTarget),
         };
       }}
       onPointerMove={(event) => {
-        const start = drag.current;
+        const start = resize.current;
         if (start !== null)
           onChange(clampHeight(start.height + start.pointer - event.clientY, start.available));
       }}
       onLostPointerCapture={() => {
-        drag.current = null;
+        resize.current = null;
       }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         const step = KEY_STEPS[event.key];

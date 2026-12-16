@@ -1,19 +1,18 @@
 import type { Property } from "../catalog/property.ts";
 import { Field } from "../design-system/field/field.tsx";
 import { Input } from "../design-system/input/input.tsx";
-import { NumberField, type NumberBounds } from "../design-system/number-field/number-field.tsx";
 import { Select } from "../design-system/select/select.tsx";
 import { Slider } from "../design-system/slider/slider.tsx";
 import { Switch } from "../design-system/switch/switch.tsx";
 import { ToggleGroup } from "../design-system/toggle-group/toggle-group.tsx";
 import { isJsonList, type Json } from "../document/json.ts";
 import { chooseControl, readShownValue } from "./control.ts";
+import { DEFAULT_PLACEHOLDER } from "./default-placeholder.ts";
 import { formatKeyLabel } from "./label.ts";
 import { ListField } from "./list-field.tsx";
+import { NumberInput } from "./number-input.tsx";
 import { StructureField } from "./structure-field.tsx";
 import "./slider-field.css";
-
-const DEFAULT_PLACEHOLDER = "Default";
 
 type OptionFieldProperties = {
   optionKey: string;
@@ -28,28 +27,6 @@ const readNumber = (value: Json | undefined): number | null =>
   typeof value === "number" ? value : null;
 const readEntries = (value: Json | undefined): readonly string[] =>
   isJsonList(value) ? value.filter((entry) => typeof entry === "string") : [];
-
-function NumberInput({
-  label,
-  value,
-  bounds,
-  onChange,
-}: {
-  label: string;
-  value: number | null;
-  bounds: NumberBounds;
-  onChange: (value: Json | undefined) => void;
-}) {
-  return (
-    <NumberField
-      label={label}
-      value={value}
-      bounds={bounds}
-      placeholder={DEFAULT_PLACEHOLDER}
-      onChange={(next) => onChange(next ?? undefined)}
-    />
-  );
-}
 
 export function OptionField({ optionKey, property, node, onChange }: OptionFieldProperties) {
   const label = formatKeyLabel(optionKey);

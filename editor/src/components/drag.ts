@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from "react";
-import { formatPath, lastIndexOf, samePath, type Path } from "../document/path.ts";
+import { formatPath, isSamePath, lastIndexOf, type Path } from "../document/path.ts";
 
 const MOVE_EFFECT = "move";
 
@@ -26,7 +26,7 @@ export function useDrag(): Drag {
   };
 }
 
-const shareList = (first: Path, second: Path): boolean =>
+const isInSameList = (first: Path, second: Path): boolean =>
   formatPath(first.slice(0, -1)) === formatPath(second.slice(0, -1));
 
 export type DragHandlers = {
@@ -43,7 +43,7 @@ export function createDragHandlers(
   path: Path,
   move: (from: Path, to: number) => void,
 ): DragHandlers {
-  const canDrop = drag.dragged !== null && shareList(drag.dragged, path);
+  const source = drag.dragged !== null && isInSameList(drag.dragged, path) ? drag.dragged : null;
   return {
     draggable: true,
     onDragStart: (event) => {
@@ -52,17 +52,17 @@ export function createDragHandlers(
       drag.start(path);
     },
     onDragOver: (event) => {
-      if (!canDrop) return;
+      if (source === null) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!samePath(drag.target, path)) drag.enter(path);
+      if (!isSamePath(drag.target, path)) drag.enter(path);
     },
     onDragLeave: () => drag.enter(null),
     onDrop: (event) => {
       event.preventDefault();
       event.stopPropagation();
       const index = lastIndexOf(path);
-      if (canDrop && drag.dragged !== null && index !== null) move(drag.dragged, index);
+      if (source !== null && index !== null) move(source, index);
       drag.finish();
     },
     onDragEnd: drag.finish,

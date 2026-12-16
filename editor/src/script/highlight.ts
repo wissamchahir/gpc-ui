@@ -49,20 +49,23 @@ const TOKEN_PATTERN =
 
 const CONSTANT_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 
-function classifyWord(word: string, isCall: boolean): TokenKind {
+function classifyReserved(word: string): TokenKind | null {
   if (CONTROL_WORDS.has(word)) return "keyword";
-  if (TYPE_WORDS.has(word)) return "type";
-  if (isCall) return "function";
-  return CONSTANT_PATTERN.test(word) ? "constant" : "name";
+  return TYPE_WORDS.has(word) ? "type" : null;
 }
+
+const classifyCall = (word: string): TokenKind => classifyReserved(word) ?? "function";
+
+const classifyName = (word: string): TokenKind =>
+  classifyReserved(word) ?? (CONSTANT_PATTERN.test(word) ? "constant" : "name");
 
 function classify(match: RegExpMatchArray): TokenKind {
   const [, comment, text, number, call, word] = match;
   if (comment !== undefined) return "comment";
   if (text !== undefined) return "string";
   if (number !== undefined) return "number";
-  if (call !== undefined) return classifyWord(call, true);
-  if (word !== undefined) return classifyWord(word, false);
+  if (call !== undefined) return classifyCall(call);
+  if (word !== undefined) return classifyName(word);
   return "punctuation";
 }
 

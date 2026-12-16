@@ -1,44 +1,46 @@
 import { isJsonObject, type JsonObject } from "../document/json.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { readAt, type Path } from "../document/path.ts";
+import { MENU_KEY, PAGES_KEY, TABS_KEY } from "../document/structure.ts";
 import {
   ITEM_KINDS,
   PAGE_KIND,
   ROOT_MENU_KIND,
-  SCREEN_KIND_BY_KEY,
   SCRIPT_KIND,
-  isScreenKey,
+  findScreenKind,
   type ItemKind,
   type Kind,
 } from "./kinds.ts";
 
+const TOP_LEVEL_LENGTH = 1;
+
 const findItemKind = (node: JsonObject): ItemKind | null =>
   ITEM_KINDS.find((kind) => kind.key in node) ?? null;
+
+function isPage(file: MenuFile, path: Path): boolean {
+  const pagesPath = path.slice(0, -1);
+  const owner = readAt(file, pagesPath.slice(0, -1));
+  return pagesPath.at(-1) === PAGES_KEY && isJsonObject(owner) && TABS_KEY in owner;
+}
 
 export function describe(file: MenuFile, path: Path): Kind | null {
   const [first] = path;
   if (first === undefined) return SCRIPT_KIND;
-  if (path.length === 1) {
-    if (first === "menu") return ROOT_MENU_KIND;
-    return isScreenKey(first) ? SCREEN_KIND_BY_KEY[first] : null;
-  }
-  const parent = readAt(file, path.slice(0, -2));
-  if (path.at(-2) === "pages" && isJsonObject(parent) && "tabs" in parent) return PAGE_KIND;
+  if (path.length === TOP_LEVEL_LENGTH)
+    return first === MENU_KEY ? ROOT_MENU_KIND : findScreenKind(first);
+  if (isPage(file, path)) return PAGE_KIND;
   const node = readAt(file, path);
   return isJsonObject(node) ? findItemKind(node) : null;
 }
 
-export function readName(file: MenuFile, path: Path): string {
+export function readName(file: MenuFile, path: Path): string | null {
   const kind = describe(file, path);
-  if (kind === null) return "";
+  if (kind === null) return null;
   if (kind.nameKey === null) return kind.label;
   const node = readAt(file, path);
   const name = isJsonObject(node) ? node[kind.nameKey] : undefined;
-  return typeof name === "string" ? name : "";
+  return typeof name === "string" && name !== "" ? name : null;
 }
 
-export function readDisplayName(file: MenuFile, path: Path): string {
-  const name = readName(file, path);
-  if (name !== "") return name;
-  return describe(file, path)?.label ?? "";
-}
+export const readDisplayName = (file: MenuFile, path: Path): string | null =>
+  readName(file, path) ?? describe(file, path)?.label ?? null;

@@ -12,34 +12,52 @@ type StructureFieldProperties = {
   onChange: (value: Json | undefined) => void;
 };
 
+type Editing =
+  | { readonly kind: "idle" }
+  | { readonly kind: "typing"; readonly draft: string }
+  | { readonly kind: "invalid"; readonly draft: string };
+
+const IDLE: Editing = { kind: "idle" };
+
 const formatValue = (value: Json | undefined): string =>
   value === undefined ? "" : JSON.stringify(value);
 
+const readText = (editing: Editing, value: Json | undefined): string =>
+  editing.kind === "idle" ? formatValue(value) : editing.draft;
+
 export function StructureField({ label, value, onChange }: StructureFieldProperties) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Editing>(IDLE);
   const save = () => {
-    if (draft === null) return;
-    if (draft.trim() === "") {
+    if (editing.kind === "idle") return;
+    if (editing.draft.trim() === "") {
       onChange(undefined);
-      setDraft(null);
+      setEditing(IDLE);
       return;
     }
-    const parsed = parseJson(draft);
+    const parsed = parseJson(editing.draft);
     if (parsed === undefined) {
-      setError(INVALID_MESSAGE);
+      setEditing({ kind: "invalid", draft: editing.draft });
       return;
     }
     onChange(parsed);
-    setDraft(null);
-    setError(null);
+    setEditing(IDLE);
   };
   return (
-    <Field label={label} layout="row" labelTarget="control" error={error}>
+    <Field
+      label={label}
+      layout="row"
+      labelTarget="control"
+      error={editing.kind === "invalid" ? INVALID_MESSAGE : null}
+    >
       <Input
         appearance="code"
-        value={draft ?? formatValue(value)}
-        onValueChange={setDraft}
+        value={readText(editing, value)}
+        onValueChange={(draft) =>
+          setEditing((previous) => ({
+            kind: previous.kind === "invalid" ? "invalid" : "typing",
+            draft,
+          }))
+        }
         onBlur={save}
         render={<textarea rows={TEXT_ROWS} />}
       />

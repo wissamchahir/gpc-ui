@@ -7,8 +7,11 @@ export const isJsonObject = (value: Json | undefined): value is JsonObject =>
 
 export const isJsonList = (value: Json | undefined): value is JsonList => Array.isArray(value);
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+export const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+export const isStringList = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) && value.every((entry) => typeof entry === "string");
 
 export function isJson(value: unknown): value is Json {
   if (value === null) return true;

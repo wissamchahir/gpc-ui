@@ -4,20 +4,13 @@ import { useRef, type RefObject } from "react";
 import { joinClassNames } from "../design-system/class-names.ts";
 import { Button } from "../design-system/button/button.tsx";
 import { ScrollArea } from "../design-system/scroll-area/scroll-area.tsx";
-import { selectedPath } from "../document/editor.ts";
-import type { Insertion } from "../document/insert.ts";
+import { readSelectedPath } from "../document/editor.ts";
 import type { Editor } from "../document/use-editor.ts";
-import {
-  describeTarget,
-  listChoiceGroups,
-  matchChoice,
-  previewAction,
-  type Choice,
-  type ChoiceGroup,
-} from "./choices.ts";
+import { listChoiceGroups, type Choice, type ChoiceGroup } from "./choices.ts";
+import { isChoiceMatch } from "./match.ts";
+import { createPreview, type Preview } from "./preview.ts";
+import { describeTarget } from "./target.ts";
 import "./palette.css";
-
-export type Preview = { readonly label: string; readonly insertion: Insertion };
 
 type PaletteProperties = {
   editor: Editor;
@@ -39,7 +32,7 @@ export function Palette({
   className,
 }: PaletteProperties) {
   const hasPicked = useRef(false);
-  const selected = selectedPath(editor.selection);
+  const selected = readSelectedPath(editor.selection);
   const groups = listChoiceGroups(editor.file, selected);
   const changeOpen = (next: boolean) => {
     onPreview(null);
@@ -68,13 +61,9 @@ export function Palette({
             inline
             open
             autoHighlight="always"
-            filter={matchChoice}
+            filter={isChoiceMatch}
             onItemHighlighted={(choice: Choice | undefined) =>
-              onPreview(
-                choice === undefined
-                  ? null
-                  : { label: choice.label, insertion: previewAction(editor.file, choice.action) },
-              )
+              onPreview(choice === undefined ? null : createPreview(editor.file, choice))
             }
           >
             <div className="palette__head">

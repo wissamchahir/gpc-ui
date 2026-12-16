@@ -1,4 +1,7 @@
 import type { MenuFile } from "../src/document/menu-file.ts";
+import type { Path } from "../src/document/path.ts";
+
+export const SWITCH_PATH: Path = ["menu", "items", 0, "items", 0];
 
 export const SAMPLE_FILE: MenuFile = {
   name: "Rapid Pro",

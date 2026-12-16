@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isJson, type Json } from "../document/json.ts";
+import { isJson, isRecord, isStringList, type Json } from "../document/json.ts";
 
 const LARGEST_BOUND = 1e9;
 
@@ -25,16 +25,13 @@ export type Property =
 
 type Schema = Readonly<Record<string, unknown>>;
 
-const isSchema = (value: unknown): value is Schema =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 const readBranches = (schema: Schema): readonly Schema[] => {
   const branches = schema["anyOf"];
-  return Array.isArray(branches) ? branches.filter(isSchema) : [];
+  return Array.isArray(branches) ? branches.filter(isRecord) : [];
 };
 
 const readStrings = (value: unknown): readonly string[] | null =>
-  Array.isArray(value) && value.every((entry) => typeof entry === "string") ? value : null;
+  isStringList(value) ? value : null;
 
 const readBound = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isFinite(value) && Math.abs(value) < LARGEST_BOUND
@@ -50,11 +47,11 @@ function readOptions(schema: Schema): readonly string[] | null {
 
 const isListOfText = (schema: Schema): boolean => {
   const items = schema["items"];
-  return schema["type"] === "array" && isSchema(items) && items["type"] === "string";
+  return schema["type"] === "array" && isRecord(items) && items["type"] === "string";
 };
 
 function readProperty(value: unknown): Property {
-  if (!isSchema(value)) return { kind: "structure", defaultValue: undefined };
+  if (!isRecord(value)) return { kind: "structure", defaultValue: undefined };
   if ("not" in value) return { kind: "hidden" };
   const defaultValue = isJson(value["default"]) ? value["default"] : undefined;
   const type = value["type"];
@@ -78,12 +75,12 @@ function readProperty(value: unknown): Property {
 }
 
 function findPropertySchemas(json: unknown): Schema {
-  if (!isSchema(json)) return {};
+  if (!isRecord(json)) return {};
   const own = json["properties"];
-  if (isSchema(own)) return own;
+  if (isRecord(own)) return own;
   const objectBranch = readBranches(json).find((branch) => branch["type"] === "object");
   const nested = objectBranch?.["properties"];
-  return isSchema(nested) ? nested : {};
+  return isRecord(nested) ? nested : {};
 }
 
 export function readProperties(schema: z.core.$ZodType): ReadonlyMap<string, Property> {

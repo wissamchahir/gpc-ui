@@ -1,0 +1,1 @@
+export const INITIAL_SCRIPT_HEIGHT = 260;

@@ -1,4 +1,4 @@
-import { toPickerType, type FileType } from "./file-type.ts";
+import { toPickerType, type FileType } from "./type.ts";
 
 export type OpenedFile = {
   readonly name: string;

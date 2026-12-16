@@ -1,19 +1,25 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
-import type { Option } from "../select/select.tsx";
+import type { Option } from "../option.ts";
 import "./toggle-group.css";
 
 type Width = "fill" | "fit";
 
-type ToggleGroupProperties = {
+type ToggleGroupProperties<Value extends string> = {
   label: string;
-  value: string | null;
-  options: readonly Option[];
+  value: Value | null;
+  options: readonly Option<Value>[];
   width: Width;
-  onChange: (value: string) => void;
+  onChange: (value: Value) => void;
 };
 
-export function ToggleGroup({ label, value, options, width, onChange }: ToggleGroupProperties) {
+export function ToggleGroup<Value extends string>({
+  label,
+  value,
+  options,
+  width,
+  onChange,
+}: ToggleGroupProperties<Value>) {
   return (
     <BaseToggleGroup
       aria-label={label}
@@ -21,7 +27,7 @@ export function ToggleGroup({ label, value, options, width, onChange }: ToggleGr
       value={value === null ? [] : [value]}
       onValueChange={(next) => {
         const [chosen] = next;
-        if (typeof chosen === "string") onChange(chosen);
+        if (chosen !== undefined) onChange(chosen);
       }}
     >
       {options.map((option) => (
