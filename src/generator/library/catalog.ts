@@ -9,7 +9,6 @@ import { tabsPart } from "../tabs/part.ts";
 import { picturePart } from "../picture/part.ts";
 import { canvasPart } from "../canvas/part.ts";
 import { startPart } from "../start/part.ts";
-import { inputPart } from "../input/part.ts";
 import { statusPart } from "../status/part.ts";
 import { graphPart } from "../graph/part.ts";
 import { gridPart } from "../grid/part.ts";
@@ -41,7 +40,6 @@ export const LIBRARY_PARTS: readonly LibraryPart[] = [
   picturePart,
   canvasPart,
   startPart,
-  inputPart,
   statusPart,
   graphPart,
   gridPart,

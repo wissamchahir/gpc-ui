@@ -50,6 +50,7 @@ export interface ItemModel {
   shouldWrap: boolean;
 }
 export interface SaveModel {
+  hasFreeWord: boolean;
   on: "close" | "change";
   shouldLoad: boolean;
   id: number;

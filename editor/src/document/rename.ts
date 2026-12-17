@@ -1,5 +1,5 @@
 import { describe } from "../catalog/describe.ts";
-import { isSettingKind } from "../catalog/kinds.ts";
+import { isSettingKind, SCREEN_KINDS } from "../catalog/kinds.ts";
 import {
   IDENTIFIER_KEY,
   collectIdentifiers,
@@ -13,17 +13,19 @@ import type { Path } from "./path.ts";
 import { replaceSettingReferences } from "./setting-reference.ts";
 
 const CODE_KEY = "code";
-const STATUS_KEY = "status";
-const SHOW_KEY = "show";
+const PARTS_KEY = "parts";
 
-function renameInStatus(status: Json | undefined, from: string, to: string): Json | undefined {
-  if (!isJsonObject(status)) return status;
-  const shown = status[SHOW_KEY];
-  if (!isJsonList(shown)) return status;
-  return {
-    ...status,
-    [SHOW_KEY]: shown.map((identifier) => (identifier === from ? to : identifier)),
-  };
+function renameInCanvas(parts: Json | undefined, from: string, to: string): Json | undefined {
+  if (!isJsonList(parts)) return parts;
+  return parts.map((part) =>
+    isJsonObject(part) &&
+    part["kind"] === "value" &&
+    part["source"] === "setting" &&
+    typeof part["setting"] === "string" &&
+    part["setting"].toLowerCase() === from.toLowerCase()
+      ? { ...part, setting: to }
+      : part,
+  );
 }
 
 function renameSetting(file: MenuFile, path: Path, from: string, to: string): MenuFile | null {
@@ -32,8 +34,12 @@ function renameSetting(file: MenuFile, path: Path, from: string, to: string): Me
   const withCode = updateMenuFile(withIdentifier, [CODE_KEY], (code) =>
     replaceSettingReferences(code, from, to),
   );
-  if (withCode === null) return null;
-  return updateMenuFile(withCode, [STATUS_KEY], (status) => renameInStatus(status, from, to));
+  return SCREEN_KINDS.reduce<MenuFile | null>(
+    (current, { key }) =>
+      current &&
+      updateMenuFile(current, [key, PARTS_KEY], (parts) => renameInCanvas(parts, from, to)),
+    withCode,
+  );
 }
 
 function renameIdentifier(file: MenuFile, path: Path, name: string): MenuFile | null {

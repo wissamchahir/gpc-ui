@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { generatePreview } from "../../../src/generator/generate/preview.ts";
 import type { MenuFile } from "../../../src/generator/generate/menu-file.ts";
-import type { Zen } from "../../../src/simulator/index.ts";
 import { boot } from "../../simulator/boot.ts";
-import { checkFrames, countLit, FONT_SIZES, GLYPH_WIDTH, playSteps, readFrame } from "../frames.ts";
+import { countLit, FONT_SIZES, playSteps, readFrame } from "../frames.ts";
 import type { Step } from "../frames.ts";
-import { buildMenuFile, RAPID_FIRE, SPLASH_WELCOME, STEPS_PAGE, STATUS_INPUT } from "../layouts.ts";
+import { buildMenuFile, RAPID_FIRE, STEPS_PAGE } from "../layouts.ts";
 
 const SCREEN_WIDTH = 128;
 const SCREEN_HEIGHT = 64;
@@ -27,44 +26,6 @@ const captureTextAfter = (file: MenuFile, steps: readonly Step[]) => {
   playSteps(zen, steps);
   return zen.readScreenText();
 };
-
-const FONTS = [
-  { width: GLYPH_WIDTH, height: 10 },
-  { width: 11, height: 18 },
-  { width: 16, height: 26 },
-] as const;
-
-function findClashes(zen: Zen): string[] {
-  const boxes = zen.display.textCalls.map((call) => {
-    const font = FONTS[call.font];
-    assert.ok(font, `Unknown font ${call.font}`);
-    return {
-      text: call.text,
-      left: call.x,
-      top: call.y,
-      right: call.x + call.text.length * font.width,
-      bottom: call.y + font.height,
-    };
-  });
-  const clashes = boxes
-    .filter(
-      (box) =>
-        box.left < 0 || box.top < 0 || box.right > SCREEN_WIDTH || box.bottom > SCREEN_HEIGHT,
-    )
-    .map((box) => `${box.text} leaves the screen`);
-  boxes.forEach((box, index) => {
-    for (const other of boxes.slice(index + 1)) {
-      if (
-        box.left < other.right &&
-        other.left < box.right &&
-        box.top < other.bottom &&
-        other.top < box.bottom
-      )
-        clashes.push(`${box.text} overlaps ${other.text}`);
-    }
-  });
-  return clashes;
-}
 
 const VALUE_SHOW_FILE = buildMenuFile("Probe", [RAPID_FIRE], {
   listEnds: "stop",
@@ -115,21 +76,6 @@ test("a steps page shows every body line above the pager in every font", () => {
     for (const line of ["Move", "Use the D-pad to", "move between rows.", "Prev", "Next"])
       assert.ok(text.includes(line), `${fontSize}: ${line} in ${JSON.stringify(text)}`);
   }
-});
-
-test("the welcome screen fits its title, lines and footer in every font", () => {
-  for (const fontSize of FONT_SIZES) {
-    const zen = boot(generatePreview(buildSizedFile(SPLASH_WELCOME, fontSize)));
-    zen.run(700);
-    const text = zen.readScreenText();
-    for (const line of ["WELCOME", "Hold L2 and press", "OPTIONS to open.", "CROSS to start"])
-      assert.ok(text.includes(line), `${fontSize}: ${line} in ${JSON.stringify(text)}`);
-    assert.deepEqual(findClashes(zen), [], fontSize);
-  }
-});
-
-test("the input display draws in the large font", () => {
-  checkFrames(buildSizedFile(STATUS_INPUT, "large"), ["PS5_CIRCLE", 20]);
 });
 
 test("boxed values make the rows tall enough that the boxes do not touch", () => {

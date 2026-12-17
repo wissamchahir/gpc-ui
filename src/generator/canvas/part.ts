@@ -1,23 +1,45 @@
+import { GENERATED_CONSTANTS } from "../../gpc/constants.generated.ts";
 import { buildNumberArray, buildStringArray } from "../declarations/arrays.ts";
 import { encodeFlag } from "../declarations/encode-flag.ts";
 import { buildEnumDefines } from "../declarations/enum-defines.ts";
 import { buildImageRecord } from "../declarations/image-record.ts";
 import type { LibraryPart } from "../library/part.ts";
 import { TEXT_SIZES } from "../menu/model.ts";
+import { convertToConstantCase } from "../options/catalog.ts";
+import type { ResolvedMenu } from "../resolve/model.ts";
+import { buildLiveTables, isLive } from "./live.ts";
 import { partSchema, type Part } from "./schema.ts";
 
-const KINDS = partSchema.options.map((option) => option.shape.kind.value);
+const KINDS = partSchema.options.map((option) =>
+  "shape" in option ? option.shape.kind.value : option.options[0].shape.kind.value,
+);
+const SCREENS = ["splash", "welcome", "status", "screenSaver"] as const;
+
+function listStarts(lengths: number[]) {
+  const starts = [0];
+  let total = 0;
+  for (const length of lengths) {
+    total += length;
+    starts.push(total);
+  }
+  return starts;
+}
 
 function listOffsets(parts: readonly Part[]) {
   const counts = new Map<Part["kind"], number>();
-  return parts.map(({ kind }) => {
+  let reading = 0;
+  return parts.map((part) => {
+    if (isLive(part)) return reading++;
+    const { kind } = part;
     const offset = counts.get(kind) ?? 0;
     counts.set(kind, offset + 1);
     return offset;
   });
 }
 
-function buildTables(parts: readonly Part[]) {
+function buildTables(menu: ResolvedMenu) {
+  const canvases = SCREENS.map((screen) => menu.model[screen]?.parts ?? []);
+  const parts = canvases.flat();
   const texts = parts.filter((part) => part.kind === "text");
   const pictures = parts
     .filter((part) => part.kind === "picture")
@@ -26,7 +48,14 @@ function buildTables(parts: readonly Part[]) {
   const lines = parts.filter((part) => part.kind === "line");
   const circles = parts.filter((part) => part.kind === "circle");
   return [
-    `define CANVAS_COUNT = ${parts.length};`,
+    ...buildEnumDefines("CANVAS", SCREENS.map(convertToConstantCase)),
+    `define CANVAS_TOUCH = ${GENERATED_CONSTANTS.PS5_TOUCH};`,
+    buildNumberArray("CANVAS_START", listStarts(canvases.map((canvas) => canvas.length))),
+    buildNumberArray(
+      "READING_FIRST",
+      listStarts(canvases.map((canvas) => canvas.filter(isLive).length)),
+    ),
+    ...buildLiveTables(menu, parts.filter(isLive)),
     ...buildEnumDefines("CANVAS", KINDS),
     ...KINDS.map(
       (kind) =>
@@ -92,7 +121,7 @@ function buildTables(parts: readonly Part[]) {
 export const canvasPart: LibraryPart = {
   name: "canvas",
   file: "canvas/library",
-  isUsed: (menu) => menu.model.splash !== null,
-  buildHeader: (menu) => buildTables(menu.model.splash?.parts ?? []),
-  placeholders: [{ kind: "function", name: "draw_canvas" }],
+  isUsed: (menu) => SCREENS.some((screen) => menu.model[screen] !== null),
+  buildHeader: buildTables,
+  placeholders: [],
 };

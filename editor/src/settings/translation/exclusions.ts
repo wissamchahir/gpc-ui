@@ -1,5 +1,5 @@
 import type { Exclusion } from "./exclusion.ts";
-import { differing, equal, filled, given, missing } from "./occupant.ts";
+import { equal, filled, given, missing } from "./occupant.ts";
 
 const mutual = (kindKey: string, first: string, second: string): Exclusion => ({
   kindKey,
@@ -53,32 +53,8 @@ export const EXCLUSIONS: readonly Exclusion[] = [
   },
   {
     kindKey: "status",
-    first: [filled("dashboard")],
-    second: [
-      filled("show"),
-      filled("layout"),
-      filled("title"),
-      filled("values"),
-      filled("divider"),
-    ],
-    isFirstProtected: false,
-  },
-  {
-    kindKey: "status",
-    first: [filled("show"), filled("dashboard")],
-    second: [filled("hint")],
-    isFirstProtected: true,
-  },
-  {
-    kindKey: "status",
     first: [equal("sleepAfter", 0)],
     second: [filled("wakeOn")],
-    isFirstProtected: true,
-  },
-  {
-    kindKey: "screenSaver",
-    first: [differing("show", "text")],
-    second: [filled("text")],
     isFirstProtected: true,
   },
   {

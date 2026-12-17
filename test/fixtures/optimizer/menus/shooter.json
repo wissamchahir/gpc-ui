@@ -2,7 +2,10 @@
   "name": "Shooter",
   "code": "main { if (event_press(PS5_L3)) value_show(0); }",
   "status": {
-    "show": ["rapid_fire", "anti_recoil"]
+    "parts": [
+      { "kind": "value", "source": "setting", "setting": "rapid_fire" },
+      { "kind": "value", "source": "setting", "setting": "anti_recoil", "y": 12 }
+    ]
   },
   "profiles": {
     "count": 2,

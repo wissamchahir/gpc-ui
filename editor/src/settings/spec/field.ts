@@ -1,4 +1,3 @@
-import type { ItemKey } from "../../catalog/kinds.ts";
 import type { Choice } from "./choice.ts";
 import type { ShowWhen } from "./show-when.ts";
 
@@ -47,7 +46,6 @@ export type Field = Base &
     | { readonly control: "switch" }
     | { readonly control: "option"; readonly listKey: string }
     | { readonly control: "options"; readonly listKey: string }
-    | { readonly control: "settings"; readonly maximum: number; readonly addLabel: string }
     | {
         readonly control: "list";
         readonly itemLabel: string;
@@ -58,7 +56,7 @@ export type Field = Base &
     | { readonly control: "icon" }
     | { readonly control: "anchor"; readonly fallback: string }
     | { readonly control: "button"; readonly fallback: string }
-    | { readonly control: "screen"; readonly placeholder: string; readonly kindKey?: ItemKey }
+    | { readonly control: "screen"; readonly placeholder: string }
     | {
         readonly control: "pair";
         readonly labels: readonly [string, string];

@@ -1,6 +1,6 @@
+import { WELCOME_CODEC } from "./codecs/welcome.ts";
 import type { Codec } from "./codec.ts";
 import { ACTION_TYPE_CODEC } from "./codecs/action-type.ts";
-import { createChoiceSwitchCodec } from "./codecs/choice-switch.ts";
 import { createDefaultOnSwitchCodec } from "./codecs/default-on-switch.ts";
 import { FOLD_CODEC } from "./codecs/fold.ts";
 import { createHomeAliasCodec } from "./codecs/home-alias.ts";
@@ -46,8 +46,7 @@ const KIND_CODECS: Readonly<Record<string, readonly Codec[]>> = {
   info: [INFO_LOOK_CODEC],
   table: [createDefaultOnSwitchCodec("header", false)],
   script: SCRIPT_CODECS,
-  welcome: [createZeroIsOffCodec("seconds")],
-  status: [createChoiceSwitchCodec("divider", "line")],
+  welcome: [WELCOME_CODEC],
 };
 
 export const findCodecs = (kindKey: string): readonly Codec[] => KIND_CODECS[kindKey] ?? [];

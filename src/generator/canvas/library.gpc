@@ -1,9 +1,160 @@
+define CANVAS_HASH_MULTIPLIER = 257;
+define CANVAS_STICK_THRESHOLD = 20;
+
+int active_canvas;
+int previous_canvas_hash;
+int canvas_hash;
+int canvas_index;
+int canvas_reading;
+int canvas_digits;
+int canvas_position;
+int canvas_digit;
+int canvas_count;
+
+function has_canvas_input() {
+  for (scratch_first = 0; scratch_first <= PS5_SQUARE; scratch_first++)
+    if (abs(get_ival(scratch_first)) > CANVAS_STICK_THRESHOLD) return TRUE;
+  return get_ival(CANVAS_TOUCH);
+}
+
+function read_canvas_setting(index, offset) {
+  return clamp(
+    setting[READING_INDEX[index] + offset],
+    READING_MINIMUM[index],
+    READING_MAXIMUM[index]
+  );
+}
+
+function read_canvas_value(index) {
+  if (HAS_READING_SCRIPT && READING_KIND[index] == READING_SCRIPT) return 0;
+  if (HAS_READING_PROFILE && READING_KIND[index] == READING_PROFILE)
+    return clamp(profile, 0, READING_MAXIMUM[index]);
+  if (
+    HAS_READING_INPUT && READING_KIND[index] == READING_INPUT ||
+    HAS_READING_BAR && READING_KIND[index] == READING_BAR
+  ) {
+    canvas_reading = clamp(get_ival(READING_INDEX[index]), READING_MINIMUM[index], MAXIMUM_LEVEL);
+    if (HAS_READING_BAR && READING_KIND[index] == READING_BAR)
+      return (canvas_reading - READING_MINIMUM[index]) *
+        READING_WIDTH[index] /
+        (MAXIMUM_LEVEL - READING_MINIMUM[index]);
+    return canvas_reading;
+  }
+  if (HAS_READING_SEVERAL && READING_KIND[index] == READING_SEVERAL) {
+    canvas_reading = read_canvas_setting(index, 0);
+    canvas_count = 0;
+    while (canvas_reading) {
+      canvas_count += canvas_reading & 1;
+      canvas_reading = canvas_reading >> 1;
+    }
+    return canvas_count;
+  }
+  if (HAS_READING_OPTIONS || HAS_READING_RANGE || HAS_READING_NUMBER)
+    return read_canvas_setting(index, 0);
+  return 0;
+}
+
+function append_canvas_number(number, decimals) {
+  if (number < 0) {
+    printed_length++;
+    putc_oled(printed_length, ASCII_MINUS);
+    number = -number;
+  }
+  canvas_digits = 1;
+  for (canvas_position = number; canvas_position > 9; canvas_position /= 10) canvas_digits++;
+  canvas_digits = max(canvas_digits, decimals + 1);
+  printed_length += canvas_digits + (decimals > 0);
+  canvas_position = printed_length;
+  for (canvas_digit = 0; canvas_digit < canvas_digits; canvas_digit++) {
+    if (canvas_digit && canvas_digit == decimals) {
+      putc_oled(canvas_position, ASCII_PERIOD);
+      canvas_position--;
+    }
+    putc_oled(canvas_position, ASCII_DIGIT0 + number % 10);
+    number /= 10;
+    canvas_position--;
+  }
+}
+
+function draw_canvas_reading(index, x, y) {
+  canvas_reading = read_canvas_value(index);
+  if (HAS_READING_BAR && READING_KIND[index] == READING_BAR) {
+    if (canvas_reading) rect_oled(x, y, canvas_reading, READING_HEIGHT[index], TRUE, OLED_WHITE);
+    return;
+  }
+  if (
+    HAS_READING_SCRIPT && READING_KIND[index] == READING_SCRIPT ||
+    HAS_READING_PROFILE && READING_KIND[index] == READING_PROFILE ||
+    HAS_READING_OPTIONS && READING_KIND[index] == READING_OPTIONS ||
+    HAS_READING_SEVERAL && READING_KIND[index] == READING_SEVERAL
+  ) {
+    print(
+      x,
+      y,
+      READING_FONT[index],
+      READING_INK[index],
+      addr(READING_TEXT[READING_START[index] + canvas_reading])
+    );
+    return;
+  }
+  if (HAS_READING_NUMBER || HAS_READING_RANGE || HAS_READING_INPUT) {
+    printed_length = 0;
+    append_canvas_number(canvas_reading, READING_DECIMALS[index]);
+    if (HAS_READING_RANGE && READING_KIND[index] == READING_RANGE) {
+      printed_length++;
+      putc_oled(printed_length, ASCII_MINUS);
+      append_canvas_number(read_canvas_setting(index, 1), READING_DECIMALS[index]);
+    }
+    for (canvas_position = 0; canvas_position < READING_UNIT_LENGTH[index]; canvas_position++) {
+      printed_length++;
+      putc_oled(printed_length, READING_UNIT[READING_UNIT_START[index] + canvas_position]);
+    }
+    puts_oled(
+      x,
+      y,
+      READING_FONT[index],
+      min(printed_length, READING_LIMIT[index]),
+      READING_INK[index]
+    );
+  }
+}
+
+function show_canvas(index) {
+  active_canvas = index;
+  draw_canvas();
+}
+
 function draw_canvas() {
+  if (HAS_CANVAS_VALUE || HAS_CANVAS_LEVEL) {
+    canvas_hash = 0;
+    for (
+      canvas_index = READING_FIRST[active_canvas];
+      canvas_index < READING_FIRST[active_canvas + 1];
+      canvas_index++
+    ) {
+      canvas_hash = canvas_hash * CANVAS_HASH_MULTIPLIER + read_canvas_value(canvas_index);
+      if (HAS_READING_RANGE && READING_KIND[canvas_index] == READING_RANGE)
+        canvas_hash = canvas_hash * CANVAS_HASH_MULTIPLIER + read_canvas_setting(canvas_index, 1);
+    }
+    if (canvas_hash != previous_canvas_hash) is_dirty = TRUE;
+    previous_canvas_hash = canvas_hash;
+  }
+  if (!is_dirty) return;
+  is_dirty = FALSE;
   cls_oled(OLED_BLACK);
-  for (scratch_first = 0; scratch_first < CANVAS_COUNT; scratch_first++) {
+  for (
+    scratch_first = CANVAS_START[active_canvas];
+    scratch_first < CANVAS_START[active_canvas + 1];
+    scratch_first++
+  ) {
     scratch_second = CANVAS_OFFSET[scratch_first];
     scratch_third = CANVAS_X[scratch_first];
     scratch_fourth = CANVAS_Y[scratch_first];
+    if (
+      HAS_CANVAS_VALUE && CANVAS_KIND[scratch_first] == CANVAS_VALUE ||
+      HAS_CANVAS_LEVEL && CANVAS_KIND[scratch_first] == CANVAS_LEVEL
+    )
+      draw_canvas_reading(scratch_second, scratch_third, scratch_fourth);
     if (HAS_CANVAS_TEXT && CANVAS_KIND[scratch_first] == CANVAS_TEXT)
       print(
         scratch_third,

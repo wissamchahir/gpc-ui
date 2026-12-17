@@ -35,3 +35,10 @@ test("insertScreen keeps a screen that exists", () => {
   const insertion = insertScreen(SAMPLE_FILE, "status");
   assert.equal(insertion?.file, SAMPLE_FILE);
 });
+
+test("every new screen starts with an empty canvas", () => {
+  for (const key of ["splash", "welcome", "status", "screenSaver"] as const) {
+    const insertion = insertScreen({ menu: {} }, key);
+    assert.deepEqual(readAt(insertion?.file, [key, "parts"]), []);
+  }
+});

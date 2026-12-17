@@ -1,3 +1,5 @@
+import { readSeconds } from "gpc-ui/generator/canvas/duration.ts";
+import { SAVER_DURATION } from "gpc-ui/generator/canvas/screens.ts";
 import { readSplashSeconds } from "gpc-ui/generator/canvas/splash.ts";
 import { compile, Zen } from "gpc-ui/simulator/index.ts";
 import type { MenuFile } from "../document/menu-file.ts";
@@ -24,7 +26,6 @@ const SPLASH_KEY = "splash";
 const SECONDS_KEY = "seconds";
 const SCREEN_SAVER_KEY = "screenSaver";
 const AFTER_KEY = "after";
-const DEFAULT_SCREEN_SAVER_SECONDS = 60;
 const SCREEN_SAVER_MARGIN_MILLISECONDS = 100;
 
 export const CURSOR_VARIABLE = "cursor";
@@ -79,7 +80,7 @@ function skipToHome(zen: Zen, file: MenuFile): void {
 
 function waitForScreenSaver(zen: Zen, file: MenuFile): void {
   const seconds = readAt(file, [SCREEN_SAVER_KEY, AFTER_KEY]);
-  const duration = typeof seconds === "number" ? seconds : DEFAULT_SCREEN_SAVER_SECONDS;
+  const duration = readSeconds(seconds, SAVER_DURATION);
   zen.run(duration * MILLISECONDS_PER_SECOND + SCREEN_SAVER_MARGIN_MILLISECONDS);
 }
 

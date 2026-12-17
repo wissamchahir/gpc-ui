@@ -17,7 +17,7 @@ type ScreenRowProperties = {
 };
 
 export function ScreenRow({ field, file, value, onChange }: ScreenRowProperties) {
-  const targets = listScreenReferences(file, field.kindKey);
+  const targets = listScreenReferences(file);
   const stored = readChoice(value);
   const selected = targets.find((target) => stored !== null && target.identifier === stored);
   const isMissing = stored !== null && selected === undefined;

@@ -170,43 +170,9 @@ export const SPLASH_TEXT = buildFileWithStart({
 export const SPLASH_WELCOME = buildFileWithStart({
   splash: { seconds: 0.5, parts: [{ kind: "picture", x: 56, y: 28, pixels: LOGO }] },
   welcome: {
-    title: "WELCOME",
-    lines: ["Hold L2 and press", "OPTIONS to open."],
-    footer: "CROSS to start",
+    parts: [{ kind: "text", text: "WELCOME" }],
   },
 });
-
-export const RESTYLED_START = buildFileWithStart(
-  {
-    splash: {
-      seconds: 1,
-      parts: [{ kind: "text", text: "RAPID FIRE", font: "medium", invert: true, x: 9, y: 23 }],
-    },
-    welcome: { title: "HELLO", lines: ["L2 + OPTIONS", "opens the menu."] },
-  },
-  {
-    welcome: { border: 1, padding: 1, spacing: 4, align: "left" },
-    welcomeTitle: { invert: false, align: "left" },
-  },
-);
-
-export const RESTYLED_INPUT: MenuFile = {
-  ...buildReferenceFile([RAPID_FIRE], {
-    status: { shown: false },
-    sticks: { anchor: "topLeft", style: "numbers", width: 34, height: 24, spacing: 4 },
-    triggers: { anchor: "bottomLeft", style: "both", width: 30 },
-    buttons: { shown: true, anchor: "bottomRight", width: 8, spacing: 3 },
-  }),
-  status: {},
-};
-
-export const STATUS_INPUT: MenuFile = {
-  ...buildReferenceFile([RAPID_FIRE], {
-    triggers: { style: "number", labels: true },
-    buttons: { shown: true },
-  }),
-  status: {},
-};
 
 export const GRAPH_PAGE = buildReferenceFile([
   RAPID_FIRE,

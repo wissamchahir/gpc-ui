@@ -46,11 +46,9 @@ const CAROUSEL_LOOKS = ["icon", "name"] as const;
 export const TAB_LOOKS = ["arrows", "underline", "filled", "boxed", "dots"] as const;
 const TAB_POSITIONS = ["top", "bottom"] as const;
 const BUILD_ONLY: readonly string[] = ["highlight.padding", "tabs.position"];
-const STICK_STYLES = ["dot", "numbers"] as const;
-const TRIGGER_STYLES = ["bar", "number", "both"] as const;
 const PLOT_STYLES = ["line", "bars"] as const;
 export const MORE_ARROWS_POSITIONS = ["right", "bottom", "bottomLeft", "bottomRight"] as const;
-const BUTTONS = [
+export const BUTTONS = [
   "UP",
   "DOWN",
   "LEFT",
@@ -142,13 +140,6 @@ const PARTS = [
   { name: "pager", level: "screen", parent: "screen" },
   { name: "tabs", level: "screen", parent: "title" },
   { name: "picture", level: "screen", parent: "screen" },
-  { name: "welcome", level: "screen", parent: "screen" },
-  { name: "welcomeTitle", level: "screen", parent: "welcome" },
-  { name: "welcomeFooter", level: "screen", parent: "welcome" },
-  { name: "sticks", level: "screen", parent: "screen" },
-  { name: "triggers", level: "screen", parent: "screen" },
-  { name: "buttons", level: "screen", parent: "screen" },
-  { name: "status", level: "screen", parent: "screen" },
   { name: "plot", level: "screen", parent: "screen" },
   { name: "reading", level: "screen", parent: "screen" },
   { name: "cells", level: "screen", parent: "screen" },
@@ -202,13 +193,6 @@ const DEFAULT_PART_OVERRIDES: Record<PartName, Overrides> = {
   pager: { anchor: "bottom", padding: 0 },
   tabs: { anchor: "center", padding: 1 },
   picture: { anchor: "center" },
-  welcome: { anchor: "center", align: "center" },
-  welcomeTitle: { align: "center", invert: true, padding: 1, spacing: 2 },
-  welcomeFooter: { align: "center", invert: true, padding: 1 },
-  sticks: { anchor: "left", width: 24, spacing: 8, border: 1, padding: 1 },
-  triggers: { anchor: "right", width: 40, height: 4, spacing: 2 },
-  buttons: { anchor: "bottom", width: 6, spacing: 2, shown: false },
-  status: { anchor: "top", align: "center", invert: true, padding: 1, spacing: 2 },
   plot: { anchor: "bottom", border: 1, padding: 1 },
   reading: { anchor: "topLeft", spacing: 1 },
   cells: { anchor: "center", padding: 2, spacing: 2 },
@@ -235,13 +219,6 @@ export const NOT_OFFERED: Readonly<Partial<Record<PartName, readonly string[]>>>
   pager: ["align"],
   tabs: ["align", "border", "height", "spacing", "width"],
   picture: ["align", "fontSize", "height", "width"],
-  welcome: [],
-  welcomeTitle: ["anchor", "height", "width", "x"],
-  welcomeFooter: ["anchor", "height", "spacing", "width", "x"],
-  sticks: ["align"],
-  triggers: ["align"],
-  buttons: ["align", "border", "fontSize", "height"],
-  status: [],
   plot: ["align", "fontSize"],
   reading: ["align", "border", "height", "padding", "width"],
   cells: ["align", "fontSize"],
@@ -274,7 +251,6 @@ const INHERIT_ONLY_PARTS: readonly PartName[] = ["screen", "list", "row", "dialo
 
 const FLOW_PROPERTIES = new Set(["border", "padding", "spacing", "fontSize", "width", "height"]);
 const INHERITED_PROPERTIES = new Set(["fontSize", "align"]);
-const PARTS_WITH_OWN_FONT: readonly PartName[] = ["welcomeTitle", "welcomeFooter"];
 
 function listLevels(part: PartName, property: string): Level[] {
   if (part === "controls") return ["menu"];
@@ -290,9 +266,6 @@ function listLevels(part: PartName, property: string): Level[] {
 }
 
 type MakeOption = (property: string, rest: OptionTypeFields) => void;
-
-const isFontOwnedByPart = (part: PartName, property: string) =>
-  property === "fontSize" && PARTS_WITH_OWN_FONT.includes(part);
 
 const isTableOption = (part: PartName, property: string) =>
   part !== "controls" &&
@@ -403,11 +376,6 @@ const MAKE_PART_OPTIONS: Readonly<Partial<Record<PartName, (make: MakeOption) =>
   more: (make) =>
     make("position", { type: "enum", values: MORE_ARROWS_POSITIONS, default: "right" }),
   plot: (make) => make("style", { type: "enum", values: PLOT_STYLES, default: "line" }),
-  sticks: (make) => make("style", { type: "enum", values: STICK_STYLES, default: "dot" }),
-  triggers: (make) => {
-    make("style", { type: "enum", values: TRIGGER_STYLES, default: "bar" });
-    make("labels", { type: "bool", default: true });
-  },
   progress: (make) => {
     make("style", { type: "enum", values: PROGRESS_STYLES, default: "line" });
     make("duration", { type: "int", minimum: 300, maximum: 5000, default: 1000 });
@@ -484,7 +452,7 @@ function buildOptions(): OptionDefinition[] {
         part,
         property,
         levels: listLevels(part, property),
-        isInherited: INHERITED_PROPERTIES.has(property) && !isFontOwnedByPart(part, property),
+        isInherited: INHERITED_PROPERTIES.has(property),
         isTable: isTableOption(part, property),
         ...rest,
       });

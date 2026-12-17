@@ -8,7 +8,6 @@ import { ParagraphField } from "../../design-system/paragraph-field/paragraph-fi
 import { PixelField } from "../../design-system/pixel-field/pixel-field.tsx";
 import { PositionField } from "../../design-system/position-field/position-field.tsx";
 import { RangeField } from "../../design-system/range-field/range-field.tsx";
-import { ReferenceListField } from "../../design-system/reference-list-field/reference-list-field.tsx";
 import { Row } from "../../design-system/row/row.tsx";
 import { Select } from "../../design-system/select/select.tsx";
 import { StepsField, type Page } from "../../design-system/steps-field/steps-field.tsx";
@@ -31,7 +30,6 @@ import { WordingField } from "../fields/wording/wording-field.tsx";
 import type { Words } from "../fields/wording/words.ts";
 import type { Overflow } from "gpc-ui/generator/menu/problem.ts";
 import type { Field } from "../spec/field.ts";
-import { MESSAGES } from "../spec/messages.ts";
 import type { Values } from "../translation/values.ts";
 import { listAvailableOptions } from "./available-options.ts";
 import {
@@ -182,7 +180,7 @@ export function RenderField({
           <ChoiceField
             label={label}
             value={readChoice(value) ?? field.fallback}
-            options={listAvailableOptions(kindKey, field, file, values)}
+            options={listAvailableOptions(kindKey, field, values)}
             onChange={(next) => put(next === field.fallback ? undefined : next)}
           />
         </Row>
@@ -193,7 +191,7 @@ export function RenderField({
           <Select
             label={label}
             value={readChoice(value) ?? field.fallback}
-            options={listAvailableOptions(kindKey, field, file, values)}
+            options={listAvailableOptions(kindKey, field, values)}
             placeholder={
               field.options.find((option) => option.value === field.fallback)?.label ?? ""
             }
@@ -247,31 +245,6 @@ export function RenderField({
             options={options}
             value={readStrings(value)}
             emptyText={EMPTY_OPTIONS_TEXT}
-            onChange={(next) => put(next.length === 0 ? undefined : next)}
-          />
-        </Row>
-      );
-    }
-    case "settings": {
-      const settings = listSettingReferences(file);
-      const entries = readStrings(value);
-      const isMissing = entries.some(
-        (entry) => !settings.some((setting) => setting.value === entry),
-      );
-      return (
-        <Row
-          label={label}
-          description={description}
-          layout="wide"
-          labelTarget="group"
-          error={isMissing ? MESSAGES.missingSetting : null}
-        >
-          <ReferenceListField
-            label={label}
-            value={entries}
-            options={settings}
-            maximum={field.maximum}
-            addLabel={field.addLabel}
             onChange={(next) => put(next.length === 0 ? undefined : next)}
           />
         </Row>

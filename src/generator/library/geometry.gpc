@@ -388,10 +388,7 @@ function get_row_x(item) {
   );
 }
 function get_row_y(item, slot) {
-  return get_content_y() +
-    slot * get_row_pitch() +
-    ITEMS_ROW_Y[item] +
-    (HAS_STATUS_ROWS ? status_row_offset : 0);
+  return get_content_y() + slot * get_row_pitch() + ITEMS_ROW_Y[item];
 }
 function get_row_paper(item) {
   return get_list_paper() ^ ITEMS_ROW_IS_INVERTED[item];

@@ -6,7 +6,7 @@ export const SWITCH_PATH: Path = ["menu", "items", 0, "items", 0];
 export const SAMPLE_FILE: MenuFile = {
   name: "Rapid Pro",
   code: ["if (setting[RAPID_FIRE]) {", "}"],
-  status: { show: ["rapid_fire"] },
+  status: { parts: [{ kind: "value", source: "setting", setting: "rapid_fire" }] },
   menu: {
     title: "MENU",
     items: [

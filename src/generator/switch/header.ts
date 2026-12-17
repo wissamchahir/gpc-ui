@@ -9,7 +9,7 @@ import {
 export function buildSwitchTextLines(menu: ResolvedMenu): string[] {
   const { on, off } = menu.model.words;
   const switchText = readSwitchTexts(
-    menu.items.map((item) => item.source),
+    menu.items.map((item) => item.setting),
     menu.model.words,
   );
   return [

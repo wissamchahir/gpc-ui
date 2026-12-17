@@ -1,4 +1,4 @@
-import type { Picture, TextSize } from "./model.ts";
+import type { Picture } from "./model.ts";
 import { OLED_HEIGHT, OLED_WIDTH } from "../../simulator/display/oled.ts";
 
 export const MILLISECONDS_PER_SECOND = 1000;
@@ -16,7 +16,6 @@ export const GRAPH_SAMPLES = {
 export const GRAPH_SAMPLE_MILLISECONDS = { minimum: 20, maximum: 2000, initial: 100 } as const;
 export const LINE_CHARACTERS = 18;
 export const MAXIMUM_UNIT_LENGTH = 3;
-export const WELCOME_LINES: Readonly<Record<TextSize, number>> = { small: 3, medium: 2, large: 1 };
 export const TEXT_LINES = 5;
 export const DEFAULT_CLOSE_AFTER = 0;
 export const DEFAULT_FAST_STEP = 10;
@@ -26,7 +25,6 @@ export const MAXIMUM_SAVE_ID_CHARACTERS = 64;
 export const MINIMUM_SAVED_MILLISECONDS = 300;
 export const MAXIMUM_SAVED_MILLISECONDS = 10000;
 export const DEFAULT_SAVED_MILLISECONDS = 1200;
-export const MAXIMUM_STATUS_SETTINGS = 3;
 export const MAXIMUM_WELCOME_SECONDS = 60;
 export const DEFAULT_ROLL_MILLISECONDS = 700;
 export const MAXIMUM_STEPS = 8;

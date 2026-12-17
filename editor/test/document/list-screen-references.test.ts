@@ -10,13 +10,6 @@ test("listScreenReferences lists screens with or without an identifier", () => {
   );
 });
 
-test("listScreenReferences keeps only the requested kind", () => {
-  assert.deepEqual(listScreenReferences(REFERENCE_FILE, "dashboard"), [
-    { path: ["menu", "items", 1], label: "Match stats", identifier: null },
-    { path: ["menu", "items", 3], label: "Match stats", identifier: "match_stats" },
-  ]);
-});
-
 test("listScreenReferences leaves out settings, headers and actions", () => {
   const labels = listScreenReferences(REFERENCE_FILE).map((target) => target.label);
   assert.equal(labels.includes("Rapid fire") || labels.includes("Extra"), false);

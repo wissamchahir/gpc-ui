@@ -27,15 +27,10 @@ function buildSaverFile(screenSaver: unknown): MenuFile {
 const countLitPixels = (oled: Uint8Array) =>
   countLit(oled, { left: 0, top: 0, right: SCREEN_WIDTH, bottom: SCREEN_HEIGHT });
 
-test("the stripped script draws the same frames with every screen saver", () => {
-  for (const show of ["blank", "text", "status"])
-    checkFrames(buildSaverFile({ after: 5, show }), [
-      6000,
-      500,
-      "PS5_DOWN",
-      "PS5_DOWN",
-      "PS5_CROSS",
-    ]);
+const SAVER = { after: 5, parts: [{ kind: "text", text: "Hello" }] };
+
+test("the optimized saver draws the same canvas and returns to the same menu row", () => {
+  checkFrames(buildSaverFile(SAVER), [6000, 500, DOWN, DOWN, "PS5_CROSS"]);
 });
 
 test("the screen goes dark after the time and the waking press does nothing else", () => {
@@ -53,23 +48,22 @@ test("the screen goes dark after the time and the waking press does nothing else
   assert.notEqual(findFirstDifference([before], [captureFrame(zen)]), null);
 });
 
-test("moving text moves", () => {
-  const zen = startZen(buildSaverFile({ after: 5, show: "text", text: "Hello" }));
-  zen.run(6000);
-  const first = captureFrame(zen);
-  assert.ok(countLitPixels(first) > 0);
+test("the saver draws on entry and holds its position", () => {
+  const zen = startZen(buildSaverFile(SAVER));
+  zen.run(5000);
+  assert.deepEqual(zen.readScreenText(), ["Hello"]);
+  const first = zen.display.textCalls[0];
   zen.run(800);
-  assert.notEqual(findFirstDifference([first], [captureFrame(zen)]), null);
+  assert.equal(zen.display.textCalls[0], first);
+  assert.deepEqual(zen.warnings, []);
 });
 
-test("wrong screen saver settings are refused", () => {
-  assert.throws(() => readResolvedMenu(buildSaverFile({ after: 2 })), /5 to 3600/);
-  assert.throws(
-    () => readResolvedMenu(buildSaverFile({ show: "logo" })),
-    /"blank", "text" or "status"/,
+test("a short delay uses the minimum and keeps the parts", () => {
+  const { model } = readResolvedMenu(buildSaverFile({ ...SAVER, after: 2 }));
+  assert.equal(model.screenSaver?.afterMilliseconds, 5000);
+  assert.deepEqual(
+    model.screenSaver?.notes.map((note) => note.path),
+    [["screenSaver", "after"]],
   );
-  assert.throws(
-    () => readResolvedMenu(buildSaverFile({ show: "blank", text: "Hi" })),
-    /only shows when the screen saver shows text/,
-  );
+  assert.equal(model.screenSaver?.parts.length, 1);
 });

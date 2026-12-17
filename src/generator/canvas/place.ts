@@ -3,8 +3,12 @@ import { OLED_HEIGHT, OLED_WIDTH } from "../../simulator/display/oled.ts";
 import { countCharactersThatFit, FONT_CELL } from "../menu/measure/geometry.ts";
 import { canDisplayCharacter } from "../menu/measure/text.ts";
 import type { Problem } from "../menu/problem.ts";
+import { isStick } from "./level.ts";
+import { countValueCharacters } from "./value.ts";
 import type { Part } from "./schema.ts";
 
+const STICK_CHARACTERS = 4;
+const BUTTON_CHARACTERS = 3;
 const LAST_COLUMN = OLED_WIDTH - 1;
 const LAST_ROW = OLED_HEIGHT - 1;
 const MAXIMUM_RADIUS = Math.floor(Math.min(LAST_COLUMN, LAST_ROW) / 2);
@@ -25,6 +29,13 @@ interface Placement {
 
 const fit = (value: number, minimum: number, maximum: number) =>
   clampInteger(Math.round(value), minimum, maximum);
+
+type Reading = Extract<Part, { kind: "value" } | { kind: "level"; show: "number" }>;
+
+export function countReadingCharacters(part: Reading) {
+  if (part.kind === "level") return isStick(part) ? STICK_CHARACTERS : BUTTON_CHARACTERS;
+  return Math.min(countValueCharacters(part.value), countCharactersThatFit(part.font));
+}
 
 function fitRectangle(part: Part, width: number, height: number) {
   const x = fit(part.x, 0, OLED_WIDTH - width);
@@ -47,7 +58,13 @@ function fitPart(part: Part): Omit<Placement, "notes"> {
       const width = Math.max(...pixels.map((row) => row.length));
       return fitRectangle({ ...part, pixels }, width, pixels.length);
     }
+    case "value":
+    case "level":
     case "box": {
+      if ("font" in part) {
+        const cell = FONT_CELL[part.font];
+        return fitRectangle(part, countReadingCharacters(part) * cell.width, cell.height);
+      }
       const width = fit(part.width, 1, OLED_WIDTH);
       const height = fit(part.height, 1, OLED_HEIGHT);
       return fitRectangle({ ...part, width, height }, width, height);
@@ -89,6 +106,14 @@ function describeChanges(given: Part, placed: Part): Problem[] {
     if (typeof value === "number" && value !== original[key])
       notes.push({ path: [key], message: `Set ${key} to ${value} to fit the screen.` });
   }
+  if (
+    given.kind === "value" &&
+    countValueCharacters(given.value) > countCharactersThatFit(given.font)
+  )
+    notes.push({
+      path: ["font"],
+      message: `The Zen can show only ${countCharactersThatFit(given.font)} characters in this font.`,
+    });
   if (given.kind === "text" && placed.kind === "text" && given.text !== placed.text)
     notes.push({ path: ["text"], message: `The Zen can show "${placed.text}" in this font.` });
   if (

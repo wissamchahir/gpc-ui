@@ -8,7 +8,6 @@ import { ANCHOR_COLUMN_COUNT } from "../measure/anchor-columns.ts";
 import { DEFAULT_CELL_SPAN } from "../measure/cell-span.ts";
 import { countPanelCharacters } from "../panel/characters.ts";
 import { pickGivenSize } from "../measure/given-size.ts";
-import { readMenuName } from "../lookup/menu-name.ts";
 import { isTabbedScreen } from "../screens/read.ts";
 import { TITLE_POSITIONS, MORE_ARROWS_POSITIONS, SELECTOR_LOOKS } from "../options/catalog.ts";
 import { MORE_ARROW_WIDTH, MORE_ARROW_HEIGHT } from "../more-arrows/part.ts";
@@ -17,11 +16,9 @@ import { wrap } from "../menu/measure/text.ts";
 import { countTextCharacters } from "../measure/text-width.ts";
 import { isTitlePositionVertical } from "../screens/title-position.ts";
 import { SELECTOR_ARROW_ROOM } from "../menu/limits.ts";
-import { readWelcomeFooter } from "../welcome/footer.ts";
 import type { RowOffsets } from "./row.ts";
 import type { readPanelData } from "../panel/data.ts";
 import { hasPoppingValues, listToastItems } from "../toast/capacity.ts";
-import { isFirstScreen } from "./first-screen.ts";
 import { fitScreenRows } from "./rows.ts";
 import { buildScreenLayout } from "./layout.ts";
 import type { ScreenLayout } from "./layout.ts";
@@ -38,7 +35,6 @@ interface ScreenToFit {
   readonly menu: ResolvedMenu;
   readonly screen: ScreenModel;
   readonly index: number;
-  readonly statusItemIndexes: readonly number[];
   readonly messageLengths: readonly number[];
   readonly panels: ReturnType<typeof readPanelData> | null;
   readonly offsets: Map<ItemModel, RowOffsets>;
@@ -91,12 +87,6 @@ function fitHorizontalTitle(screen: ScreenModel, layout: ScreenLayout, area: num
     fit("tabs", 1, area, measureBar("title") - 2 * readOption("tabs", "padding"));
 }
 
-function fitFirstScreen({ menu, index, area, layout }: FitContext) {
-  if (!isFirstScreen(index)) return;
-  const { measureInside, fit } = layout;
-  fit("status", readMenuName(menu).length, measureInside("status", area));
-}
-
 function fitMessage({ menu, layout }: FitContext, messageLengths: readonly number[]) {
   const popupLabels = hasPoppingValues(menu)
     ? listToastItems(menu).map((item) => item.fullLabel.length)
@@ -117,37 +107,6 @@ function fitText({ width, height, layout }: FitContext) {
     measureInside("text", width),
     pickGivenSize(readOption("text", "height"), height - 2 * readOption("text", "spacing")) -
       2 * measureInset("text"),
-  );
-}
-
-function fitWelcome({ menu, index, layout }: FitContext) {
-  const { welcome } = menu.model;
-  if (!isFirstScreen(index) || !welcome) return;
-  const { readOption, measureInset, measureInside, readFontSize, shrink, measureBar } = layout;
-  const { title, lines } = welcome;
-  const footer = readWelcomeFooter(menu);
-  const room = measureInside("welcome", OLED_WIDTH);
-  const roomHeight =
-    pickGivenSize(
-      readOption("welcome", "height"),
-      OLED_HEIGHT - 2 * readOption("welcome", "spacing"),
-    ) -
-    2 * measureInset("welcome");
-  const isShown = (part: string, text: string) => Boolean(readOption(part, "shown") && text);
-  shrink(
-    ["welcomeTitle", "welcome", "welcomeFooter"],
-    () =>
-      title.length * readFontWidth(readFontSize("welcomeTitle")) <=
-        room - 2 * measureInset("welcomeTitle") &&
-      Math.max(0, ...lines.map((line) => line.length)) * readFontWidth(readFontSize("welcome")) <=
-        room &&
-      footer.length * readFontWidth(readFontSize("welcomeFooter")) <=
-        room - 2 * measureInset("welcomeFooter") &&
-      (isShown("welcomeTitle", title) ? measureBar("welcomeTitle") : 0) +
-        readOption("welcomeTitle", "spacing") +
-        lines.length * readFontHeight(readFontSize("welcome")) +
-        (isShown("welcomeFooter", footer) ? measureBar("welcomeFooter") : 0) <=
-        roomHeight,
   );
 }
 
@@ -301,15 +260,7 @@ function fitKind(context: FitContext, panels: ScreenToFit["panels"]) {
   }
 }
 
-export function fitScreen({
-  menu,
-  screen,
-  index,
-  statusItemIndexes,
-  messageLengths,
-  panels,
-  offsets,
-}: ScreenToFit) {
+export function fitScreen({ menu, screen, index, messageLengths, panels, offsets }: ScreenToFit) {
   const layout = buildScreenLayout(screen);
   const { readOption, measureInset, measureInside } = layout;
   const area = measureInside("screen", OLED_WIDTH);
@@ -358,19 +309,15 @@ export function fitScreen({
     height,
     moreSide,
   };
-  fitFirstScreen(context);
   fitMessage(context, messageLengths);
   if (screen.kind === "text") fitText(context);
-  fitWelcome(context);
   fitKind(context, panels);
   fitScreenRows({
     menu,
     screen,
-    index,
-    statusItemIndexes,
     rows,
     offsets,
-    dimensions: { width, height, areaHeight, moreUnder, moreSide },
+    dimensions: { width, height, moreUnder, moreSide },
     layout,
   });
 }

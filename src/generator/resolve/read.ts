@@ -68,6 +68,20 @@ function resolveMenu(original: MenuFile): ResolvedMenu {
     else readScreen(state, walkedScreen, screenIndex, screen);
   });
   const save = readSave(problems, file, model);
+  if (model.welcome?.once && save?.hasFreeWord === false) {
+    model.welcome = {
+      ...model.welcome,
+      once: false,
+      notes: [
+        ...model.welcome.notes,
+        {
+          path: ["welcome", "once"],
+          message:
+            "Welcome will show on every start because saved settings use all the available storage.",
+        },
+      ],
+    };
+  }
   const items = orderItems(state.screens, state.grouped);
   linkRadioOptions(state.radioOf, items);
   resolveConditions(model, items);

@@ -1,68 +1,22 @@
-define SCREEN_SAVER_STICK_THRESHOLD = 20;
-define SCREEN_SAVER_MOVE_INTERVAL = 80;
-define SCREEN_SAVER_BOTTOM_LIMIT = 54;
-
 int screen_saver_idle_time;
 int is_screen_saver_showing;
-int screen_saver_button_index;
-int screen_saver_x;
-int screen_saver_y;
-int is_screen_saver_moving_right;
-int is_screen_saver_moving_down;
-int screen_saver_move_time;
-int screen_saver_return_screen;
-int screen_saver_return_cursor;
-
-function is_any_screen_saver_button_pressed() {
-  for (
-    screen_saver_button_index = 0;
-    screen_saver_button_index <= PS5_SQUARE;
-    screen_saver_button_index++
-  )
-    if (abs(get_ival(screen_saver_button_index)) > SCREEN_SAVER_STICK_THRESHOLD) return TRUE;
-  return FALSE;
-}
-
-function move_screen_saver() {
-  screen_saver_move_time += get_rtime();
-  if (screen_saver_move_time >= SCREEN_SAVER_MOVE_INTERVAL) {
-    screen_saver_move_time = 0;
-    if (screen_saver_x <= 0) is_screen_saver_moving_right = TRUE;
-    if (screen_saver_x >= OLED_WIDTH - SCREEN_SAVER_TEXT_LENGTH * OLED_FONT_SMALL_WIDTH)
-      is_screen_saver_moving_right = FALSE;
-    if (screen_saver_y <= 0) is_screen_saver_moving_down = TRUE;
-    if (screen_saver_y >= SCREEN_SAVER_BOTTOM_LIMIT) is_screen_saver_moving_down = FALSE;
-    screen_saver_x = screen_saver_x + (is_screen_saver_moving_right ? 1 : -1);
-    screen_saver_y = screen_saver_y + (is_screen_saver_moving_down ? 1 : -1);
-    cls_oled(OLED_BLACK);
-    print(screen_saver_x, screen_saver_y, OLED_FONT_SMALL, OLED_WHITE, addr(SCREEN_SAVER_TEXT));
-  }
-}
 
 function run_screen_saver() {
-  if (is_any_screen_saver_button_pressed()) {
+  if (has_canvas_input()) {
     screen_saver_idle_time = 0;
-    if (is_screen_saver_showing) {
-      is_screen_saver_showing = FALSE;
-      is_dirty = TRUE;
-      return TRUE;
-    }
-    return FALSE;
-  }
-  if (!is_screen_saver_showing) {
-    screen_saver_idle_time = min(screen_saver_idle_time + get_rtime(), SCREEN_SAVER_MILLISECONDS);
-    if (screen_saver_idle_time < SCREEN_SAVER_MILLISECONDS) return FALSE;
-    is_screen_saver_showing = TRUE;
+    if (!is_screen_saver_showing) return FALSE;
+    is_screen_saver_showing = FALSE;
     cls_oled(OLED_BLACK);
     is_dirty = TRUE;
+    wake_status();
+    return TRUE;
   }
-  if (SCREEN_SAVER_MODE == SCREEN_SAVER_MODE_TEXT) move_screen_saver();
-  if (SCREEN_SAVER_MODE == SCREEN_SAVER_MODE_STATUS) {
-    screen_saver_return_screen = screen;
-    screen_saver_return_cursor = cursor;
-    run_status();
-    screen = screen_saver_return_screen;
-    cursor = screen_saver_return_cursor;
+  if (!is_screen_saver_showing) {
+    screen_saver_idle_time += get_rtime();
+    if (screen_saver_idle_time < SCREEN_SAVER_MILLISECONDS) return FALSE;
+    is_screen_saver_showing = TRUE;
+    is_dirty = TRUE;
   }
+  show_canvas(CANVAS_SCREEN_SAVER);
   return TRUE;
 }

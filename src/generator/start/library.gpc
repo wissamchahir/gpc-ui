@@ -5,171 +5,23 @@ define START_STAGE_NONE = 0;
 int start_stage;
 int start_milliseconds_left;
 
-function get_start_box_width(given, spacing) {
-  return given ? given : OLED_WIDTH - 2 * spacing;
-}
-function get_start_box_height(given, spacing) {
-  return given ? given : OLED_HEIGHT - 2 * spacing;
-}
-
-function get_welcome_bar_height(is_shown, font_size, border, padding) {
-  return is_shown ? get_font_height(font_size) + 2 * (border + padding) : 0;
-}
-function get_welcome_inset() {
-  return SCREENS_WELCOME_BORDER[0] + SCREENS_WELCOME_PADDING[0];
-}
-
-function get_welcome_line_gap() {
-  return max(
-    SCREENS_WELCOME_TITLE_SPACING[0],
-    (scratch_fifth -
-      2 * get_welcome_inset() -
-      get_welcome_bar_height(
-        SCREENS_WELCOME_TITLE_IS_SHOWN[0],
-        SCREENS_WELCOME_TITLE_FONT_SIZE[0],
-        SCREENS_WELCOME_TITLE_BORDER[0],
-        SCREENS_WELCOME_TITLE_PADDING[0]
-      ) -
-      get_welcome_bar_height(
-        WELCOME_FOOTED && SCREENS_WELCOME_FOOTER_IS_SHOWN[0],
-        SCREENS_WELCOME_FOOTER_FONT_SIZE[0],
-        SCREENS_WELCOME_FOOTER_BORDER[0],
-        SCREENS_WELCOME_FOOTER_PADDING[0]
-      ) -
-      WELCOME_LINES * get_font_height(SCREENS_WELCOME_FONT_SIZE[0]) +
-      1) /
-      2
-  );
-}
-
-function draw_welcome_bar(
-  is_top,
-  is_shown,
-  is_inverted,
-  border,
-  padding,
-  font_size,
-  align,
-  text_length,
-  text
-) {
-  if (is_shown) {
-    draw_box(
-      scratch_second + get_welcome_inset(),
-      is_top,
-      scratch_fourth - 2 * get_welcome_inset(),
-      get_welcome_bar_height(TRUE, font_size, border, padding),
-      is_inverted,
-      border,
-      SCREENS_WELCOME_IS_INVERTED[0] ^ is_inverted
-    );
-    print(
-      place(
-        align,
-        scratch_second + get_welcome_inset() + border + padding,
-        scratch_fourth - 2 * (get_welcome_inset() + border + padding),
-        text_length * get_font_width(font_size)
-      ),
-      is_top + border + padding,
-      font_size,
-      !(SCREENS_WELCOME_IS_INVERTED[0] ^ is_inverted),
-      text
-    );
+function begin_welcome() {
+  if (!HAS_WELCOME) return;
+  if (WELCOME_ONCE) {
+    if (get_pvar(SPVAR_64, 0, INT32_MAX, 0) == WELCOME_MARKER) return;
+    set_pvar(SPVAR_64, WELCOME_MARKER);
   }
-}
-
-function draw_welcome() {
-  if (!SCREENS_WELCOME_IS_SHOWN[0]) return;
-  scratch_fourth = get_start_box_width(SCREENS_WELCOME_WIDTH[0], SCREENS_WELCOME_SPACING[0]);
-  scratch_fifth = get_start_box_height(SCREENS_WELCOME_HEIGHT[0], SCREENS_WELCOME_SPACING[0]);
-  scratch_second =
-    place(
-      SCREENS_WELCOME_ANCHOR[0] % ANCHOR_COLUMNS,
-      SCREENS_WELCOME_SPACING[0],
-      OLED_WIDTH - 2 * SCREENS_WELCOME_SPACING[0],
-      scratch_fourth
-    ) +
-    SCREENS_WELCOME_X[0];
-  scratch_first =
-    place(
-      SCREENS_WELCOME_ANCHOR[0] / ANCHOR_COLUMNS,
-      SCREENS_WELCOME_SPACING[0],
-      OLED_HEIGHT - 2 * SCREENS_WELCOME_SPACING[0],
-      scratch_fifth
-    ) +
-    SCREENS_WELCOME_Y[0];
-  draw_box(
-    scratch_second,
-    scratch_first,
-    scratch_fourth,
-    scratch_fifth,
-    SCREENS_WELCOME_IS_INVERTED[0],
-    SCREENS_WELCOME_BORDER[0],
-    SCREENS_WELCOME_IS_INVERTED[0]
-  );
-  draw_welcome_bar(
-    scratch_first + get_welcome_inset() + SCREENS_WELCOME_TITLE_Y[0],
-    SCREENS_WELCOME_TITLE_IS_SHOWN[0],
-    SCREENS_WELCOME_TITLE_IS_INVERTED[0],
-    SCREENS_WELCOME_TITLE_BORDER[0],
-    SCREENS_WELCOME_TITLE_PADDING[0],
-    SCREENS_WELCOME_TITLE_FONT_SIZE[0],
-    SCREENS_WELCOME_TITLE_ALIGN[0],
-    WELCOME_TITLE_LENGTH,
-    addr(WELCOME_TITLE)
-  );
-  for (scratch_third = 0; scratch_third < WELCOME_LINES; scratch_third++) {
-    print(
-      place(
-        SCREENS_WELCOME_ALIGN[0],
-        scratch_second + get_welcome_inset(),
-        scratch_fourth - 2 * get_welcome_inset(),
-        WELCOME_LINE_LENGTH[scratch_third] * get_font_width(SCREENS_WELCOME_FONT_SIZE[0])
-      ),
-      scratch_first +
-        get_welcome_inset() +
-        get_welcome_bar_height(
-          SCREENS_WELCOME_TITLE_IS_SHOWN[0],
-          SCREENS_WELCOME_TITLE_FONT_SIZE[0],
-          SCREENS_WELCOME_TITLE_BORDER[0],
-          SCREENS_WELCOME_TITLE_PADDING[0]
-        ) +
-        get_welcome_line_gap() +
-        scratch_third * get_font_height(SCREENS_WELCOME_FONT_SIZE[0]),
-      SCREENS_WELCOME_FONT_SIZE[0],
-      !SCREENS_WELCOME_IS_INVERTED[0],
-      addr(WELCOME_LINE[scratch_third])
-    );
-  }
-  if (WELCOME_FOOTED)
-    draw_welcome_bar(
-      scratch_first +
-        scratch_fifth -
-        get_welcome_inset() -
-        get_welcome_bar_height(
-          TRUE,
-          SCREENS_WELCOME_FOOTER_FONT_SIZE[0],
-          SCREENS_WELCOME_FOOTER_BORDER[0],
-          SCREENS_WELCOME_FOOTER_PADDING[0]
-        ) +
-        SCREENS_WELCOME_FOOTER_Y[0],
-      SCREENS_WELCOME_FOOTER_IS_SHOWN[0],
-      SCREENS_WELCOME_FOOTER_IS_INVERTED[0],
-      SCREENS_WELCOME_FOOTER_BORDER[0],
-      SCREENS_WELCOME_FOOTER_PADDING[0],
-      SCREENS_WELCOME_FOOTER_FONT_SIZE[0],
-      SCREENS_WELCOME_FOOTER_ALIGN[0],
-      WELCOME_FOOTER_LENGTH,
-      addr(WELCOME_FOOTER)
-    );
-  draw_frame();
+  start_stage = START_STAGE_WELCOME;
+  start_milliseconds_left = WELCOME_MILLISECONDS;
+  is_dirty = TRUE;
 }
 
 function begin_start() {
-  start_stage = HAS_SPLASH ? START_STAGE_SPLASH : START_STAGE_WELCOME;
-  start_milliseconds_left = HAS_SPLASH ? SPLASH_MILLISECONDS : WELCOME_MILLISECONDS;
-  if (HAS_SPLASH) draw_canvas();
-  else draw_welcome();
+  if (HAS_SPLASH) {
+    start_stage = START_STAGE_SPLASH;
+    start_milliseconds_left = SPLASH_MILLISECONDS;
+    is_dirty = TRUE;
+  } else begin_welcome();
 }
 
 function is_start_showing() {
@@ -180,26 +32,27 @@ function skip_start() {
   start_stage = START_STAGE_NONE;
 }
 
+function finish_start() {
+  skip_start();
+  cls_oled(OLED_BLACK);
+  wake_status();
+}
+
 function run_start() {
   if (start_stage == START_STAGE_SPLASH) {
-    start_milliseconds_left = start_milliseconds_left - get_rtime();
-    if (start_milliseconds_left <= 0) {
-      cls_oled(OLED_BLACK);
-      start_stage = START_STAGE_NONE;
-      wake_status();
-      if (HAS_WELCOME) {
-        start_stage = START_STAGE_WELCOME;
-        start_milliseconds_left = WELCOME_MILLISECONDS;
-        draw_welcome();
-      }
+    start_milliseconds_left -= get_rtime();
+    if (start_milliseconds_left > 0) show_canvas(CANVAS_SPLASH);
+    else {
+      skip_start();
+      begin_welcome();
+      if (start_stage == START_STAGE_WELCOME) show_canvas(CANVAS_WELCOME);
+      else finish_start();
     }
   } else {
-    if (WELCOME_MILLISECONDS) start_milliseconds_left = start_milliseconds_left - get_rtime();
-    if (event_press(BUTTON_SELECT) || WELCOME_MILLISECONDS && start_milliseconds_left <= 0) {
-      start_stage = START_STAGE_NONE;
-      cls_oled(OLED_BLACK);
-      wake_status();
-    }
+    if (WELCOME_MILLISECONDS) start_milliseconds_left -= get_rtime();
+    if (event_press(BUTTON_SELECT) || WELCOME_MILLISECONDS && start_milliseconds_left <= 0)
+      finish_start();
+    else show_canvas(CANVAS_WELCOME);
     block_all_inputs();
   }
 }

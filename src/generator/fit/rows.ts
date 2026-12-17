@@ -9,10 +9,8 @@ import type { RowOffsets } from "./row.ts";
 import { fitRow } from "./row.ts";
 import { countValueCharacters } from "../measure/value-width.ts";
 import { countMeterCells } from "../gauge/meter.ts";
-import { readItem } from "../lookup/item.ts";
 import { LIST_SCREEN_KIND } from "../screens/kinds.ts";
 import { measureStyleBorder } from "../measure/style-border.ts";
-import { isFirstScreen } from "./first-screen.ts";
 import { readItemOption } from "./item-option.ts";
 import type { ScreenLayout } from "./layout.ts";
 import { OLED_HEIGHT, OLED_WIDTH } from "../../simulator/display/oled.ts";
@@ -22,14 +20,11 @@ const ARROW_INSET_PROPERTIES: readonly string[] = ["border", "padding", "spacing
 interface ScreenRows {
   readonly menu: ResolvedMenu;
   readonly screen: ScreenModel;
-  readonly index: number;
-  readonly statusItemIndexes: readonly number[];
   readonly rows: readonly ItemModel[];
   readonly offsets: Map<ItemModel, RowOffsets>;
   readonly dimensions: {
     readonly width: number;
     readonly height: number;
-    readonly areaHeight: number;
     readonly moreUnder: number;
     readonly moreSide: number;
   };
@@ -67,10 +62,10 @@ function measureTallestBox(input: ScreenRows, rowFitted: ReadonlySet<ItemModel>)
   );
 }
 
-function fitBoxedValues({ screen, rows, layout }: ScreenRows) {
+function fitBoxedValues({ rows, layout }: ScreenRows) {
   const { readOption, readFontSize, measureInset } = layout;
   const rowFitted = new Set<ItemModel>();
-  if (screen.kind !== LIST_SCREEN_KIND || readOption("row", "height")) return rowFitted;
+  if (readOption("row", "height")) return rowFitted;
   const natural =
     Math.max(readFontHeight(readFontSize("label")), readFontHeight(readFontSize("value"))) +
     2 * measureInset("row");
@@ -220,22 +215,10 @@ function measureContent(input: ScreenRows, rowFitted: ReadonlySet<ItemModel>) {
   );
 }
 
-function fitStatusRows(input: ScreenRows, content: number) {
-  const { statusItemIndexes, dimensions, layout } = input;
-  const { readOption, measureInset, fit } = layout;
-  const band = measureBand(input, "status");
-  const available =
-    (dimensions.areaHeight - band - 2 * measureInset("list") + readOption("row", "spacing")) /
-      statusItemIndexes.length -
-    readOption("row", "spacing") -
-    2 * measureInset("row");
-  for (const part of ["label", "value"]) fit(part, 1, content, available);
-}
-
-function fitValues(input: ScreenRows, visible: ReadonlySet<ItemModel>, content: number) {
+function fitValues(input: ScreenRows, content: number) {
   const { menu, screen, layout } = input;
   const { readFontSize, fit } = layout;
-  for (const item of visible) {
+  for (const item of input.rows) {
     if (
       !item.look.get(findOption("value", "shown")) ||
       item.span ||
@@ -265,10 +248,10 @@ function fitValues(input: ScreenRows, visible: ReadonlySet<ItemModel>, content: 
   }
 }
 
-function fitLabels(input: ScreenRows, visible: ReadonlySet<ItemModel>, content: number) {
+function fitLabels(input: ScreenRows, content: number) {
   const { menu, screen, layout } = input;
   const { readOption, measureInset, measureInside, fit, shrink } = layout;
-  for (const item of visible) {
+  for (const item of input.rows) {
     if (item.confirm) {
       const dialog = measureInside("dialog", OLED_WIDTH);
       fit("question", item.confirm.length, measureInside("question", dialog));
@@ -290,7 +273,7 @@ function fitLabels(input: ScreenRows, visible: ReadonlySet<ItemModel>, content: 
 function fitRowHeight(input: ScreenRows, rowFitted: ReadonlySet<ItemModel>) {
   const { screen, layout } = input;
   const { readOption, readFontSize, measureInset } = layout;
-  if (screen.kind !== LIST_SCREEN_KIND || readOption("row", "height")) return;
+  if (readOption("row", "height")) return;
   const tallest = measureTallestBox(input, rowFitted);
   if (
     tallest > Math.max(readFontHeight(readFontSize("label")), readFontHeight(readFontSize("value")))
@@ -307,18 +290,11 @@ function fitMeterSteps({ screen, rows, layout }: ScreenRows) {
 }
 
 export function fitScreenRows(input: ScreenRows) {
-  const { menu, screen, index, statusItemIndexes, rows } = input;
-  const hasStatusRows = isFirstScreen(index) && statusItemIndexes.length > 0;
-  if (screen.kind !== LIST_SCREEN_KIND && !hasStatusRows) return;
+  if (input.screen.kind !== LIST_SCREEN_KIND) return;
   const rowFitted = fitBoxedValues(input);
   const content = measureContent(input, rowFitted);
-  if (hasStatusRows) fitStatusRows(input, content);
-  const visible = new Set([
-    ...(screen.kind === LIST_SCREEN_KIND ? rows : []),
-    ...(isFirstScreen(index) ? statusItemIndexes.map((position) => readItem(menu, position)) : []),
-  ]);
-  fitValues(input, visible, content);
-  fitLabels(input, visible, content);
+  fitValues(input, content);
+  fitLabels(input, content);
   fitRowHeight(input, rowFitted);
   fitMeterSteps(input);
 }

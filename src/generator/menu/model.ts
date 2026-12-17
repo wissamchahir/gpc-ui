@@ -1,16 +1,11 @@
+import type { readCanvases } from "../canvas/screens.ts";
 import type { Device } from "./controls/device.ts";
 import type { Path } from "./problem.ts";
 import type { Panel } from "../panel/read.ts";
 import type { Words } from "../words/read.ts";
 import type { ControlRole } from "./schema/controls.ts";
 import type { ListStyle } from "./schema/style.ts";
-import type {
-  ParsedMenuFile,
-  BarPlace,
-  DialogButtons,
-  HoldLook,
-  SpinnerCorner,
-} from "./schema/file.ts";
+import type { BarPlace, DialogButtons, HoldLook, SpinnerCorner } from "./schema/file.ts";
 import type { FullAnchor } from "./schema/full-look.ts";
 import type { SavedShow, SavedThen } from "../saved/schema.ts";
 import type { Then } from "./schema/then.ts";
@@ -215,7 +210,7 @@ export interface PageEntry {
 
 export type OpenPath = { screen: number; cursor: number }[];
 
-export interface Menu {
+export interface Menu extends ReturnType<typeof readCanvases> {
   name: string;
   controller: Controller;
   open: string;
@@ -225,33 +220,9 @@ export interface Menu {
   look: HighlightLook;
   style: ListStyle;
   controls: Record<ControlRole, string>;
-  screenSaver: { afterMilliseconds: number; show: number; text: string } | null;
   closeMilliseconds: number;
   code: string | undefined;
-  status: {
-    show: number[];
-    sleepMilliseconds: number;
-    layout: "rows" | "big";
-    title: "name" | "profile";
-    isBoxed: boolean;
-    isLive: boolean;
-    dashboard: number | null;
-    hint: string | null;
-    divider: "line" | "none" | null;
-    wakeOn: "menu" | "button";
-  } | null;
   words: Words;
-  splash: NonNullable<ParsedMenuFile["splash"]> | null;
-  welcome: {
-    title: string;
-    lines: string[];
-    footer: string | null;
-    once: number;
-    milliseconds: number;
-    look: "card" | "plain";
-    font: TextSize;
-    titleFont: TextSize;
-  } | null;
   openAt: "home" | "last" | { screen: number; path: OpenPath };
   shouldRememberCursor: boolean;
   backAtHome: "close" | "stay";

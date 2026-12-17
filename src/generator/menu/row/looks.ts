@@ -1,3 +1,4 @@
+import type { Setting } from "../model.ts";
 import type { Look } from "../../options/catalog.ts";
 import { FONT_CELL, formatNumber } from "../measure/geometry.ts";
 import { BIG_SLIDER_LOOK } from "../../number/schema.ts";
@@ -102,15 +103,13 @@ export function readRowLook(source: Record<string, unknown>): Look | undefined {
 }
 
 export function readSwitchTexts(
-  sources: Record<string, unknown>[],
+  settings: readonly (Setting | null)[],
   words: { on: string; off: string },
 ): { texts: string[]; starts: number[] } {
   const texts = [words.on, words.off];
-  const startIndexes = sources.map((source) => {
-    const { switch: switchLabel, on: givenOn, off: givenOff } = source;
-    if (typeof switchLabel !== "string") return 0;
-    const on = typeof givenOn === "string" ? givenOn : words.on;
-    const off = typeof givenOff === "string" ? givenOff : words.off;
+  const startIndexes = settings.map((setting) => {
+    if (setting?.style !== "switch") return 0;
+    const [off = words.off, on = words.on] = setting.options;
     if (on === words.on && off === words.off) return 0;
     for (let start = 0; start < texts.length; start += 2)
       if (texts[start] === on && texts[start + 1] === off) return start;

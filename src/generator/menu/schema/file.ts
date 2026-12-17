@@ -1,3 +1,9 @@
+import {
+  welcomeSchema,
+  screenSaverSchema,
+  splashSchema,
+  statusSchema,
+} from "../../canvas/screens.ts";
 import { dialogShape } from "../../dialog/schema.ts";
 import { z } from "zod";
 import {
@@ -16,14 +22,10 @@ import { requireFilledText } from "./require/filled-text.ts";
 import { menuScreenSchema } from "./screen/menu.ts";
 import { profileSettingsSchema } from "../../profiles/settings-schema.ts";
 import { savedSchema } from "../../saved/schema.ts";
-import { screenSaverSchema } from "../../screen-saver/schema.ts";
-import { splashSchema } from "../../canvas/splash.ts";
-import { statusSchema } from "../../status/schema.ts";
 import { buildStrictObject } from "./strict-object.ts";
 import { styleShape } from "./style.ts";
 import { chooseThen } from "./then.ts";
 import { toastSchema } from "../../toast/schema.ts";
-import { welcomeSchema } from "../../welcome/schema.ts";
 import { wordsSchema } from "./words.ts";
 import { requireWholeNumber } from "./require/whole-number.ts";
 import { FLIP_REMOVED_REASON } from "./flip-removed-reason.ts";
@@ -38,7 +40,7 @@ const DEFAULT_SPINNER_CORNER = "bottom-right";
 const DEFAULT_BACK_AT_HOME = "close";
 export const describeUnknownOpenButton = (button: string) =>
   `"${button}" isn't a button the menu can open with. Use L2, R2, L1 or R1.`;
-const DEFAULT_FILE_NAME_MESSAGE = "Add a name for your script. It shows on the status screen.";
+const DEFAULT_FILE_NAME_MESSAGE = "Add a name for your script.";
 const FAST_STEP_MESSAGE = `Choose on or off, or use a number of steps from ${MINIMUM_FAST_STEP} to ${MAXIMUM_FAST_STEP}.`;
 const SAVE_ID_MESSAGE = `Use 1 to ${MAXIMUM_SAVE_ID_CHARACTERS} characters, like "my-script". Keep it the same in every version of the menu.`;
 const CLOSE_AFTER_MESSAGE = `Use a number of seconds from 0 to ${MAXIMUM_CLOSE_AFTER_SECONDS}, or 0 to never close by itself.`;

@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Path, Problem } from "../menu/problem.ts";
 import { findFailures } from "../menu/schema/describe/issues.ts";
 import { placePart } from "./place.ts";
-import { partSchema, type Part } from "./schema.ts";
+import { findValue, type Sources } from "./value.ts";
+import { partSchema, type Part, type ValuePart } from "./schema.ts";
 
 const list = z.array(z.unknown(), { error: "Use a list of canvas parts." }).default([]);
 
@@ -13,7 +14,12 @@ function describeIssues(issues: readonly z.core.$ZodIssue[], path: Path): Proble
   }));
 }
 
-export function readCanvas(input: unknown, path: Path) {
+function resolveValue(part: ValuePart, sources: Sources) {
+  const value = findValue(part, sources);
+  return value ? { ...part, value } : null;
+}
+
+export function readCanvas(input: unknown, path: Path, sources: Sources) {
   const parts: Part[] = [];
   const notes: Problem[] = [];
   const result = list.safeParse(input);
@@ -25,7 +31,19 @@ export function readCanvas(input: unknown, path: Path) {
       for (const note of describeIssues(parsed.error.issues, where)) notes.push(note);
       return;
     }
-    const placed = placePart(parsed.data);
+    const given = parsed.data;
+    const part = given.kind === "value" ? resolveValue(given, sources) : given;
+    if (!part) {
+      notes.push({
+        path: [...where, "setting" in given ? "setting" : "source"],
+        message:
+          "setting" in given
+            ? `There's no setting called "${given.setting}". Choose another setting.`
+            : "Add profiles to show the profile name.",
+      });
+      return;
+    }
+    const placed = placePart(part);
     parts.push(placed.part);
     for (const note of placed.notes) notes.push({ ...note, path: [...where, ...note.path] });
   });

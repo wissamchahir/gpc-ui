@@ -1,5 +1,4 @@
 import { AFTER_PICKS, TEXT_SIZES, VALUE_STYLES } from "./choices.ts";
-import { SECTION_TITLES } from "./section-titles.ts";
 import type { KindSpec } from "./kind-spec.ts";
 
 export const SCREENS: readonly KindSpec[] = [
@@ -483,64 +482,15 @@ export const SCREENS: readonly KindSpec[] = [
     label: "Welcome",
     sections: [
       {
-        title: "Message",
+        title: "Timing",
         isOptional: false,
         fields: [
           {
-            key: "lines",
-            label: "Lines",
-            description: "The message lines shown between the title and the footer.",
-            control: "list",
-            itemLabel: "Line",
-            placeholders: ["Rapid fire ready", "Hold L2 to open"],
-            addLabel: "Add line",
+            key: "wait",
+            label: "Wait for tap",
+            description: "Keeps Welcome open until the player presses Select.",
+            control: "switch",
           },
-          {
-            key: "footer",
-            label: "Footer",
-            description: "The line at the bottom of the welcome message.",
-            control: "text",
-            placeholder: "Press Cross",
-          },
-        ],
-      },
-      {
-        title: SECTION_TITLES.look,
-        isOptional: true,
-        fields: [
-          {
-            key: "look",
-            label: "Style",
-            description: "Draws the message as a card with bars, or as plain text.",
-            control: "segmented",
-            options: [
-              { value: "card", label: "Card" },
-              { value: "plain", label: "Plain" },
-            ],
-            fallback: "card",
-          },
-          {
-            key: "titleFont",
-            label: "Title size",
-            description: "The size of the welcome title.",
-            control: "segmented",
-            options: TEXT_SIZES,
-            fallback: "small",
-          },
-          {
-            key: "font",
-            label: "Text size",
-            description: "The size of the welcome lines.",
-            control: "segmented",
-            options: TEXT_SIZES,
-            fallback: "small",
-          },
-        ],
-      },
-      {
-        title: "Timing",
-        isOptional: true,
-        fields: [
           {
             key: "once",
             label: "Show once",
@@ -550,7 +500,8 @@ export const SCREENS: readonly KindSpec[] = [
           {
             key: "seconds",
             label: "Close after",
-            description: "Closes the message on its own after this many seconds.",
+            description: "Closes Welcome after this many seconds.",
+            showWhen: { key: "wait", is: false },
             control: "duration",
             unit: "seconds",
             placeholder: "5",
@@ -566,85 +517,13 @@ export const SCREENS: readonly KindSpec[] = [
     label: "Status",
     sections: [
       {
-        title: SECTION_TITLES.content,
-        isOptional: false,
-        fields: [
-          {
-            key: "show",
-            label: "Settings",
-            description: "The settings listed on the status screen, up to three.",
-            control: "settings",
-            maximum: 3,
-            addLabel: "Add setting",
-          },
-          {
-            key: "dashboard",
-            label: "Dashboard",
-            description: "Replaces the status screen with one of the menu's dashboards.",
-            control: "screen",
-            placeholder: "None",
-            kindKey: "dashboard",
-          },
-          {
-            key: "hint",
-            label: "Hint",
-            description: "A short line shown when nothing else is on the status screen.",
-            control: "text",
-            placeholder: "Hold L2 for menu",
-          },
-        ],
-      },
-      {
-        title: SECTION_TITLES.look,
-        isOptional: true,
-        fields: [
-          {
-            key: "layout",
-            label: "Layout",
-            description: "Lists settings as rows, or shows one setting in big text.",
-            control: "segmented",
-            options: [
-              { value: "rows", label: "Rows" },
-              { value: "big", label: "Big" },
-            ],
-            fallback: "rows",
-          },
-          {
-            key: "title",
-            label: "Title",
-            description: "What the status screen shows as its title.",
-            control: "segmented",
-            options: [
-              { value: "name", label: "Script name" },
-              { value: "profile", label: "Profile" },
-            ],
-            fallback: "name",
-          },
-          {
-            key: "values",
-            label: "Value style",
-            description: "Shows each value as plain text or inside a box.",
-            control: "segmented",
-            options: VALUE_STYLES,
-            fallback: "plain",
-          },
-          {
-            key: "divider",
-            label: "Divider",
-            description: "Draws a line under the status screen title.",
-            control: "switch",
-          },
-        ],
-      },
-      {
         title: "Sleep",
-        isOptional: true,
+        isOptional: false,
         fields: [
           {
             key: "sleepAfter",
             label: "Sleep after",
-            description:
-              "Turns the screen dark after this many seconds; leave it empty to stay on.",
+            description: "How long the screen stays on in seconds, or 0 to keep it on.",
             control: "duration",
             unit: "seconds",
             placeholder: "60",
@@ -683,18 +562,6 @@ export const SCREENS: readonly KindSpec[] = [
             minimum: 5,
             maximum: 3600,
             step: 1,
-          },
-          {
-            key: "show",
-            label: "Shows",
-            description: "What the screen saver displays on the Zen screen.",
-            control: "segmented",
-            options: [
-              { value: "blank", label: "Blank" },
-              { value: "text", label: "Text" },
-              { value: "status", label: "Status" },
-            ],
-            fallback: "blank",
           },
         ],
       },

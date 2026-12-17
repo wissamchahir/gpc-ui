@@ -1,6 +1,6 @@
+import { readCanvases } from "../canvas/screens.ts";
 import { checkTextLength } from "./validation/text-length.ts";
 import { checkWordsFit, readWords } from "../words/read.ts";
-import { readScreenSaver } from "../screen-saver/reader.ts";
 import { OPTIONS_BUTTON, findButton } from "./controls/buttons.ts";
 import { readClosing } from "./screens/closing.ts";
 import { readCode } from "./screens/code.ts";
@@ -27,10 +27,8 @@ import { readThen } from "./reader.ts";
 import { resolveReferences } from "./references.ts";
 import { addMenuScreen } from "../list/reader.ts";
 import { addTabs } from "../tabs/reader.ts";
-import { readStatus } from "../status/reader.ts";
 import { readStyle } from "./screens/style.ts";
 import { checkText } from "./measure/text.ts";
-import { readWelcome } from "../welcome/reader.ts";
 
 const DEFAULT_MENU_TITLE = "MENU";
 const ROOT_PATH: Path = ["menu"];
@@ -197,20 +195,19 @@ function resolveMenuLinks(reader: Reader) {
   for (const setting of reader.content.settings) setting.name = setting.id.toUpperCase();
 
   const onlyKinds = resolveReferences(reader);
-  const dashboardScreens = readPanels(reader);
+  readPanels(reader);
   const { ids, aliases, onlys } = reader.references;
   const resolvedReader: ResolvedReader = { ...reader, references: { ids, aliases, onlys } };
-  return { reader: resolvedReader, onlyKinds, dashboardScreens };
+  return { reader: resolvedReader, onlyKinds };
 }
 
 function finishMenu(
   { openButton, hasRowOptions, fastStep }: ReturnType<typeof collectMenu>,
-  { reader, onlyKinds, dashboardScreens }: ReturnType<typeof resolveMenuLinks>,
+  { reader, onlyKinds }: ReturnType<typeof resolveMenuLinks>,
   problems: Problem[],
 ): Menu {
   const { file, reportProblem, controller, hasHints, style, profiles, words } = reader;
   checkFit(reader);
-  const status = readStatus(reader, dashboardScreens);
   checkName(reader);
 
   const {
@@ -225,11 +222,9 @@ function finishMenu(
     spinnerCorner,
     holdLook,
   } = readMessages(reader);
-  const welcome = readWelcome(reader);
 
   const controls = readControlRoles(file, openButton ?? "", reportProblem);
 
-  const screenSaver = readScreenSaver(reader);
   const { closeMilliseconds, shouldCloseAfterSaves } = readClosing(reader);
   const openAt = readOpenAt(reader);
   const { shouldRememberCursor, hasPageJump, backAtHome, afterPick, afterDigits, code } =
@@ -252,7 +247,6 @@ function finishMenu(
     look: style.look,
     style,
     controls,
-    screenSaver,
     closeMilliseconds,
     shouldCloseAfterSaves,
     openAt,
@@ -262,9 +256,7 @@ function finishMenu(
     afterPick,
     afterDigits,
     code,
-    status,
-    splash: file.splash ?? null,
-    welcome,
+    ...readCanvases(file, { name: file.name, profiles, settings: reader.content.settings }),
     confirmStart,
     dialog,
     shouldWrapDialog,

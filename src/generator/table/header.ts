@@ -10,7 +10,7 @@ export function buildTableLines(menu: ResolvedMenu): string[] {
   return OPTIONS.filter((candidate) => candidate.isTable).map((definition) => {
     const name = buildTableName(definition);
     if (name.startsWith(SCREEN_TABLE_PREFIX)) {
-      const reads = buildDrawingPartFilter(definition.part, menu);
+      const reads = buildDrawingPartFilter(definition.part);
       return buildNumberArray(
         name,
         fillGapsWithShared(

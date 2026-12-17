@@ -1,7 +1,7 @@
 import type { ValueWords } from "../../words/read.ts";
 import type { ListStyle } from "../schema/style.ts";
 import type { ToastLook } from "../../toast/schema.ts";
-import { PROFILE_NAME_CHARACTERS, WELCOME_LINES } from "../limits.ts";
+import { PROFILE_NAME_CHARACTERS } from "../limits.ts";
 import { FONTS } from "../../../simulator/display/font.ts";
 import { OLED_HEIGHT, OLED_WIDTH } from "../../../simulator/display/oled.ts";
 import type { Icon, Info, HighlightLook, Row, Screen, Setting, TextSize } from "../model.ts";
@@ -27,17 +27,6 @@ export function measureToastRoom(look: ToastLook, hasFrame: boolean): number {
 
 export const countCharactersThatFit = (font: TextSize): number =>
   Math.floor(OLED_WIDTH / FONT_CELL[font].width);
-const measureWelcomeBar = (titleFont: TextSize): number =>
-  titleFont === "small" ? 11 : FONT_CELL[titleFont].height + 2;
-const measureWelcomeFirstLine = (titleFont: TextSize, font: TextSize): number =>
-  titleFont === "small" ? (font === "large" ? 20 : 14) : measureWelcomeBar(titleFont) + 3;
-export const countWelcomeLines = (titleFont: TextSize, font: TextSize): number =>
-  titleFont === "small"
-    ? WELCOME_LINES[font]
-    : Math.max(
-        0,
-        Math.floor((53 - measureWelcomeFirstLine(titleFont, font)) / (FONT_CELL[font].height + 1)),
-      );
 
 export function measureRowHeight(style: ListStyle): number {
   return FONT_CELL[style.text].row + (style.values === "boxed" && style.text === "small" ? 1 : 0);

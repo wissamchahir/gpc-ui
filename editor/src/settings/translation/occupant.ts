@@ -19,11 +19,6 @@ export const equal = (key: string, expected: Json): Occupant => ({
   isOccupied: (value) => value === expected,
 });
 
-export const differing = (key: string, expected: Json): Occupant => ({
-  key,
-  isOccupied: (value) => value !== expected,
-});
-
 export const given = (key: string): Occupant => ({
   key,
   isOccupied: (value) => value !== undefined,

@@ -59,7 +59,7 @@ test("a line can sit below the title, above or below the hints, and under header
     checkFrames(buildMenu(helpRows, drawing), ["PS5_DOWN", "PS5_UP"]);
 });
 
-test("the screen border goes round the status screen as well as the menu", () => {
+test("a menu border leaves the empty status canvas blank", () => {
   const file = buildMenu(ROWS, { screen: { border: 1 } }, { status: {} });
   const zen = boot(generatePreview(file));
   zen.run(20);
@@ -69,7 +69,7 @@ test("the screen border goes round the status screen as well as the menu", () =>
     [0, 63],
     [127, 63],
   ];
-  for (const [x, y] of corners) assert.equal(readPixel(zen.oled, x, y), 1, `${x},${y}`);
+  for (const [x, y] of corners) assert.equal(readPixel(zen.oled, x, y), 0, `${x},${y}`);
   checkFrames(file, ["PS5_DOWN", "PS5_CIRCLE"]);
 });
 

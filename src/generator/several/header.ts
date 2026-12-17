@@ -5,6 +5,9 @@ import { encodeFlag } from "../declarations/encode-flag.ts";
 
 const WIDE_SEVERAL_BITS = 9;
 
+export const listSeveralTexts = (count: number) =>
+  Array.from({ length: count + 1 }, (_, index) => `${index} on`);
+
 export function buildSeveralLines({ items }: ResolvedMenu): string[] {
   const severals = items.filter((item) => item.kind === KIND_NUMBER.SEVERAL);
   const maximumBits = Math.max(
@@ -15,9 +18,6 @@ export function buildSeveralLines({ items }: ResolvedMenu): string[] {
     `define HAS_SEVERAL_ITEMS = ${encodeFlag(severals.length > 0)};`,
     `define SEVERAL_BITS = ${maximumBits};`,
     `define SEVERAL_WIDE = ${encodeFlag(maximumBits > WIDE_SEVERAL_BITS)};`,
-    buildStringArray(
-      "SEVERAL_TEXT",
-      Array.from({ length: severals.length ? maximumBits + 1 : 0 }, (_, count) => `${count} on`),
-    ),
+    buildStringArray("SEVERAL_TEXT", severals.length ? listSeveralTexts(maximumBits) : []),
   ];
 }

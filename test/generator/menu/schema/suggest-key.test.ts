@@ -36,9 +36,9 @@ test("keys: unknown keys are found at every level of the file", () => {
   const file = buildFile(
     {
       nmae: "x",
-      status: { show: ["rapid_fire"], sleepafter: 30 },
+      status: { parts: [], sleepafter: 30 },
       splash: { parts: [], secnds: 2 },
-      welcome: { lines: ["Hi"], foter: "x" },
+      welcome: { parts: [], onc: true },
       profiles: { count: 2, renmae: true },
     },
     [
@@ -65,7 +65,7 @@ test("keys: unknown keys are found at every level of the file", () => {
     ["menu file", "nmae", "name"],
     ["status", "sleepafter", "sleepAfter"],
     ["splash", "secnds", "seconds"],
-    ["welcome", "foter", "footer"],
+    ["welcome", "onc", "once"],
     ["profiles", "renmae", "rename"],
     ["menu item 2", "tittle", "title"],
     ["menu item 2, item 1", "stpe", "step"],

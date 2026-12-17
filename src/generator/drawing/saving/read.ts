@@ -41,6 +41,7 @@ function buildSave(
       message: `The saved settings take ${neededWords} words, and the Zen keeps ${SAVE_WORD_LIMIT}. Use fewer profiles or settings, or numbers with a smaller range.`,
     });
   return {
+    hasFreeWord: neededWords < SAVE_WORD_LIMIT,
     on: configuration.on === "change" ? "change" : "close",
     shouldLoad: configuration.load !== false,
     id: buildSaveId(String(file["saveId"] ?? file["name"])),

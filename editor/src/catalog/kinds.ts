@@ -1,3 +1,9 @@
+import {
+  welcomeSchema,
+  screenSaverSchema,
+  splashSchema,
+  statusSchema,
+} from "gpc-ui/generator/canvas/screens.ts";
 import { actionSchema } from "gpc-ui/generator/action/schema.ts";
 import { choiceSchema } from "gpc-ui/generator/choice/schema.ts";
 import { dashboardSchema } from "gpc-ui/generator/dashboard/schema.ts";
@@ -15,17 +21,13 @@ import { profileSchema } from "gpc-ui/generator/profiles/row/schema.ts";
 import { profilesSchema } from "gpc-ui/generator/profiles/schema.ts";
 import { progressSchema } from "gpc-ui/generator/progress/schema.ts";
 import { rangeSchema } from "gpc-ui/generator/range/schema.ts";
-import { screenSaverSchema } from "gpc-ui/generator/screen-saver/schema.ts";
 import { severalSchema } from "gpc-ui/generator/several/schema.ts";
 import { spinnerSchema } from "gpc-ui/generator/spinner/schema.ts";
-import { splashSchema } from "gpc-ui/generator/canvas/splash.ts";
-import { statusSchema } from "gpc-ui/generator/status/schema.ts";
 import { stepsSchema } from "gpc-ui/generator/steps/schema.ts";
 import { switchSchema } from "gpc-ui/generator/switch/schema.ts";
 import { tableSchema } from "gpc-ui/generator/table/schema.ts";
 import { tabsSchema } from "gpc-ui/generator/tabs/schema.ts";
 import { textSchema } from "gpc-ui/generator/text/schema.ts";
-import { welcomeSchema } from "gpc-ui/generator/welcome/schema.ts";
 import type { z } from "zod";
 import { ITEMS_KEY, PAGES_KEY } from "../document/structure.ts";
 import { readProperties, type Property } from "./property.ts";
@@ -129,14 +131,13 @@ export const ITEM_KINDS: readonly ItemKind[] = ITEM_KEYS.map((key) => {
 type ScreenSource = {
   readonly label: string;
   readonly schema: z.core.$ZodType;
-  readonly nameKey: string | null;
 };
 
 const SCREEN_SOURCES: Readonly<Record<ScreenKey, ScreenSource>> = {
-  splash: { label: "Splash", schema: splashSchema, nameKey: null },
-  welcome: { label: "Welcome", schema: welcomeSchema, nameKey: "title" },
-  status: { label: "Status", schema: statusSchema, nameKey: null },
-  screenSaver: { label: "Screen saver", schema: screenSaverSchema, nameKey: "text" },
+  splash: { label: "Splash", schema: splashSchema },
+  welcome: { label: "Welcome", schema: welcomeSchema },
+  status: { label: "Status", schema: statusSchema },
+  screenSaver: { label: "Screen saver", schema: screenSaverSchema },
 };
 
 const createScreenKind = (key: ScreenKey): ScreenKind => {
@@ -146,7 +147,7 @@ const createScreenKind = (key: ScreenKey): ScreenKind => {
     label: source.label,
     group: SCREENS_GROUP,
     properties: readProperties(source.schema),
-    nameKey: source.nameKey,
+    nameKey: null,
     childrenKey: null,
   };
 };

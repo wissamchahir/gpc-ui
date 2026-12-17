@@ -84,8 +84,6 @@ const CASES: readonly [string, MenuFile, MenuFile][] = [
       {
         profiles: { ...PROFILES, rename: true, popup: true },
         save: { unused: true },
-        welcome: { lines: ["Hi"], once: true, font: "large" },
-        status: { divider: "none", sleepAfter: 5 },
       },
       [{ profile: "Profile" }, FIRE],
     ),
@@ -93,8 +91,6 @@ const CASES: readonly [string, MenuFile, MenuFile][] = [
       {
         profiles: PROFILES,
         save: {},
-        welcome: { lines: ["Hi"] },
-        status: {},
       },
       [{ profile: "Profile" }, FIRE],
     ),

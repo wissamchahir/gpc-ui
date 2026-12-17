@@ -23,6 +23,7 @@ export function readSwitchItem(
       minimum: 0,
       maximum: 1,
       initial: item.default ? 1 : 0,
+      options: [item.off ?? reader.words.off, item.on ?? reader.words.on],
     }),
   );
   screen.rows.push(

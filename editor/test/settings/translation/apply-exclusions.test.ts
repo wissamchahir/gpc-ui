@@ -72,25 +72,6 @@ test("a step on a gauge clears the variable", () => {
   });
 });
 
-test("a dashboard clears the other status options", () => {
-  assert.deepEqual(
-    edit("status", { show: ["a"], layout: "big", divider: "line" }, { dashboard: "stats" }),
-    { dashboard: "stats" },
-  );
-});
-
-test("a setting on the status screen clears the dashboard", () => {
-  assert.deepEqual(edit("status", { dashboard: "stats" }, { layout: "big" }), { layout: "big" });
-});
-
-test("a hint is dropped while the status screen shows a setting", () => {
-  assert.deepEqual(edit("status", { show: ["a"] }, { hint: "Hold L2" }), { show: ["a"] });
-});
-
-test("a setting on the status screen clears the hint", () => {
-  assert.deepEqual(edit("status", { hint: "Hold L2" }, { show: ["a"] }), { show: ["a"] });
-});
-
 test("wakeOn is dropped while the screen never sleeps", () => {
   assert.deepEqual(edit("status", { sleepAfter: 0 }, { wakeOn: "button" }), { sleepAfter: 0 });
 });
@@ -126,12 +107,6 @@ test("invert is dropped on a result text", () => {
     text: "T",
     body: "B",
     look: "result",
-  });
-});
-
-test("a screen saver text goes when the screen saver shows something else", () => {
-  assert.deepEqual(edit("screenSaver", { show: "text", text: "Hi" }, { show: "status" }), {
-    show: "status",
   });
 });
 

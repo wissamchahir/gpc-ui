@@ -39,7 +39,7 @@ function addPanelInfo(reader: Reader, specification: PanelInfoSpecification): nu
   return infos.length - 1;
 }
 
-export function readPanels(reader: Reader): Set<number> {
+export function readPanels(reader: Reader): void {
   const {
     reportProblem,
     say,
@@ -58,15 +58,12 @@ export function readPanels(reader: Reader): Set<number> {
     style,
     words: readValueWords(words),
   };
-  const dashboardScreens = new Set<number>();
   for (const { item, slot, where } of pendingPanels) {
     const isTable = "table" in item;
-    if (!isTable) dashboardScreens.add(slot.index);
     const panel = isTable
       ? readTable(item, where, panelContext)
       : readDashboard(item, where, panelContext);
     slot.screen.argument = panels.length;
     panels.push(panel ?? buildEmptyPanel());
   }
-  return dashboardScreens;
 }

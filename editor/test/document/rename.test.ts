@@ -20,7 +20,7 @@ test("rename updates the setting in the code", () => {
 });
 
 test("rename updates the setting in the status screen", () => {
-  assert.deepEqual(readAt(RENAMED_FILE, ["status", "show"]), ["burst_fire"]);
+  assert.equal(readAt(RENAMED_FILE, ["status", "parts", 0, "setting"]), "burst_fire");
 });
 
 test("rename keeps the identifier of a component that isn't a setting", () => {

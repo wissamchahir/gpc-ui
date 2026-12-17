@@ -27,9 +27,3 @@ test("zero columns means as many as fit", () => {
     grid: true,
   });
 });
-
-test("zero seconds of the welcome removes the key", () => {
-  assert.deepEqual(edit("welcome", { lines: ["a"], seconds: 5 }, { seconds: 0 }), {
-    lines: ["a"],
-  });
-});
