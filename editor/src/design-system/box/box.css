@@ -84,10 +84,6 @@
     color: var(--text-strong);
   }
 
-  .box__icon-button:focus-visible {
-    outline-offset: var(--focus-inset);
-  }
-
   .box__icon-button[data-disabled] {
     color: var(--text-faint);
     cursor: default;

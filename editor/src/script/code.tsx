@@ -73,12 +73,7 @@ export function Code({ script, freshness, focusedLine }: CodeProperties) {
       ?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [focusTimestamp, focusedNumber]);
   return (
-    <pre
-      ref={element}
-      className={`code code--${freshness}`}
-      aria-label="Generated script"
-      tabIndex={0}
-    >
+    <pre ref={element} className={`code code--${freshness}`} aria-label="Generated script">
       <code className="code__body">
         {groupLines(script).map((lines, group) => (
           <span key={group} className="code__group">

@@ -37,8 +37,4 @@
   .setting-name__copy:hover:not(:disabled) {
     background: var(--accent-tint);
   }
-
-  .setting-name__copy:focus-visible {
-    outline-offset: var(--focus-inset);
-  }
 }

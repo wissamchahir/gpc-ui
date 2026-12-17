@@ -8,10 +8,6 @@
     transition: opacity var(--hover-duration) var(--ease-hover);
   }
 
-  .code:focus-visible {
-    outline-offset: var(--focus-inset);
-  }
-
   .code--stale {
     opacity: var(--stale-opacity);
   }

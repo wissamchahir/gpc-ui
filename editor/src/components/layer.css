@@ -39,10 +39,6 @@
     background: var(--surface-raised);
   }
 
-  .layer__button:focus-visible {
-    outline-offset: var(--focus-inset);
-  }
-
   .layer--row .layer__button {
     padding-inline: var(--inset);
   }

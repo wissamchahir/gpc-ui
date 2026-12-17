@@ -11,7 +11,16 @@
   }
 
   .scroll-area__viewport:focus-visible {
-    outline-offset: var(--focus-inset);
+    outline: 0;
+  }
+
+  .scroll-area:has(> .scroll-area__viewport:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--stack-raised);
+    box-shadow: inset 0 0 0 var(--focus-width) var(--focus-ring);
+    pointer-events: none;
   }
 
   .scroll-area__scrollbar {
