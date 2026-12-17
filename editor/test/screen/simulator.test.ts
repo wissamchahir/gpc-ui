@@ -51,3 +51,30 @@ test("selecting a canvas leaves startup timing unchanged in Play", () => {
   zen.run(5000);
   assert.equal(zen.oled.indexOf(1), 3);
 });
+
+test("playing from a selected welcome screen keeps its duration", () => {
+  const file = {
+    ...MENU,
+    welcome: { parts: createParts(0), seconds: 0.1 },
+    status: { parts: createParts(1) },
+  };
+  const program = createCompileCache()(generatePreview(file));
+  assert.ok(program);
+  const zen = startZen(program, file, "welcome", []);
+  zen.run(50);
+  assert.equal(zen.oled.indexOf(1), 0);
+  zen.run(50);
+  zen.step();
+  assert.equal(zen.oled.indexOf(1), 1);
+});
+
+test("playing from a selected status screen keeps its sleep timer", () => {
+  const file = { ...MENU, status: { parts: createParts(2), sleepAfter: 0.1 } };
+  const program = createCompileCache()(generatePreview(file));
+  assert.ok(program);
+  const zen = startZen(program, file, "status", []);
+  zen.run(50);
+  assert.equal(zen.oled.indexOf(1), 2);
+  zen.run(50);
+  assert.ok(zen.oled.every((pixel) => pixel === 0));
+});
