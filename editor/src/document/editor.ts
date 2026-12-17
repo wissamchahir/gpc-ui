@@ -1,4 +1,6 @@
 import { insertPart } from "../canvas/insert.ts";
+import { movePart, type Placement } from "../canvas/move.ts";
+import type { Point } from "../screen/layout.ts";
 import type { PartKind } from "../canvas/templates.ts";
 import { findScreenKind, type ScreenKey } from "../catalog/kinds.ts";
 import { duplicate, move, remove } from "./arrange.ts";
@@ -32,6 +34,13 @@ export type EditorAction =
   | { readonly kind: "add-item"; readonly key: NewItemKey; readonly point: InsertionPoint }
   | { readonly kind: "remove"; readonly path: Path }
   | { readonly kind: "duplicate"; readonly path: Path }
+  | {
+      readonly kind: "move-part";
+      readonly path: Path;
+      readonly placement: Placement;
+      readonly distance: Point;
+      readonly gesture: number | null;
+    }
   | { readonly kind: "move"; readonly path: Path; readonly to: number }
   | {
       readonly kind: "rename";
@@ -143,6 +152,15 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return commit(state, remove(file, action.path), selectParent(action.path), null);
     case "duplicate":
       return commitInsertion(state, duplicate(file, action.path), select);
+    case "move-part": {
+      const { path, placement, distance, gesture } = action;
+      const moved = setOptions(file, path, movePart(placement, distance));
+      const merge =
+        gesture === null
+          ? null
+          : { key: `drag:${formatPath(path)}:${gesture}`, timestamp: gesture };
+      return commit(state, moved, state.selection, merge);
+    }
     case "move":
       return commitInsertion(state, move(file, action.path, action.to), select);
     case "rename":

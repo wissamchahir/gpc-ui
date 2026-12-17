@@ -1,8 +1,8 @@
-import { readSeconds } from "gpc-ui/generator/canvas/duration.ts";
-import { SAVER_DURATION } from "gpc-ui/generator/canvas/screens.ts";
 import { readSplashSeconds } from "gpc-ui/generator/canvas/splash.ts";
 import { compile, Zen } from "gpc-ui/simulator/index.ts";
+import type { ScreenKey } from "../catalog/kinds.ts";
 import type { MenuFile } from "../document/menu-file.ts";
+import { focusCanvas } from "./focus-canvas.ts";
 import { readAt } from "../document/path.ts";
 import {
   CONFIRM_BUTTON,
@@ -12,7 +12,7 @@ import {
   toButton,
 } from "./buttons.ts";
 
-export type ZenFocus = "boot" | "splash" | "welcome" | "home" | "screenSaver" | "menu";
+export type ZenFocus = ScreenKey | "boot" | "home" | "menu";
 export type Program = Zen["program"];
 export type CompileCache = (script: string) => Program | null;
 
@@ -24,9 +24,6 @@ const CURSOR_STEP_LIMIT = 200;
 const MILLISECONDS_PER_SECOND = 1000;
 const SPLASH_KEY = "splash";
 const SECONDS_KEY = "seconds";
-const SCREEN_SAVER_KEY = "screenSaver";
-const AFTER_KEY = "after";
-const SCREEN_SAVER_MARGIN_MILLISECONDS = 100;
 
 export const CURSOR_VARIABLE = "cursor";
 
@@ -78,12 +75,6 @@ function skipToHome(zen: Zen, file: MenuFile): void {
   zen.run(SETTLE_MILLISECONDS * WELCOME_SETTLE_STEPS);
 }
 
-function waitForScreenSaver(zen: Zen, file: MenuFile): void {
-  const seconds = readAt(file, [SCREEN_SAVER_KEY, AFTER_KEY]);
-  const duration = readSeconds(seconds, SAVER_DURATION);
-  zen.run(duration * MILLISECONDS_PER_SECOND + SCREEN_SAVER_MARGIN_MILLISECONDS);
-}
-
 function stepCursorTo(zen: Zen, target: number): void {
   for (let step = 0; step < CURSOR_STEP_LIMIT; step += 1) {
     const before = readVariable(zen, CURSOR_VARIABLE);
@@ -111,22 +102,15 @@ export function startZen(
   focus: ZenFocus,
   cursor: readonly number[],
 ): Zen {
+  if (focus !== "menu" && focus !== "home" && focus !== "boot")
+    return focusCanvas(program, focus, file);
   const zen = new Zen(program);
   zen.run(SETTLE_MILLISECONDS);
   switch (focus) {
     case "boot":
-    case "splash":
-      return zen;
-    case "welcome":
-      waitForSplash(zen, file);
-      zen.run(SETTLE_MILLISECONDS);
       return zen;
     case "home":
       skipToHome(zen, file);
-      return zen;
-    case "screenSaver":
-      skipToHome(zen, file);
-      waitForScreenSaver(zen, file);
       return zen;
     case "menu":
       skipToHome(zen, file);

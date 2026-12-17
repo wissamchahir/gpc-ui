@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readParts } from "../../src/canvas/selection.ts";
 import { createEditorState, readSelectedPath, reduceEditor } from "../../src/document/editor.ts";
 import { readAt } from "../../src/document/path.ts";
 import { SAMPLE_FILE, SWITCH_PATH } from "../fixture.ts";
@@ -153,4 +154,18 @@ test("moving and deleting a part use the same history as the menu", () => {
   assert.deepEqual(readSelectedPath(removed.selection), ["status"]);
   assert.deepEqual(removed.history.present, SAMPLE_FILE);
   assert.deepEqual(reduceEditor(removed, { kind: "undo" }).history.present, moved.history.present);
+});
+
+test("one undo reverses one drag and keeps the previous nudge", () => {
+  const path = ["status", "parts", 0];
+  const state = reduceEditor(createEditorState(SAMPLE_FILE), { kind: "select", path });
+  const placement = readParts(SAMPLE_FILE, "status").entries[0]?.placement;
+  assert.ok(placement);
+  const move = { kind: "move-part", path, placement } as const;
+  const nudged = reduceEditor(state, { ...move, gesture: null, distance: { x: 1, y: 0 } });
+  const first = reduceEditor(nudged, { ...move, gesture: 50, distance: { x: 3, y: 10 } });
+  const last = reduceEditor(first, { ...move, gesture: 50, distance: { x: 40, y: 15 } });
+  const undone = reduceEditor(last, { kind: "undo" });
+  assert.deepEqual(undone.history.present, nudged.history.present);
+  assert.deepEqual(reduceEditor(undone, { kind: "redo" }).history.present, last.history.present);
 });

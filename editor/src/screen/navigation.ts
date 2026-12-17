@@ -15,11 +15,8 @@ const ROOT_MENU_LENGTH = ROOT_MENU_PATH.length;
 
 export function findFocus(path: Path | null): ZenFocus {
   const [first] = path ?? [];
-  if (first === "splash") return "splash";
-  if (first === "welcome") return "welcome";
-  if (first === "screenSaver") return "screenSaver";
   if (first === MENU_KEY) return "menu";
-  return "home";
+  return findScreenKind(first)?.key ?? "home";
 }
 
 function describeMenu(file: MenuFile, path: Path): string {

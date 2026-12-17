@@ -82,6 +82,7 @@ export function Stage({
   const view = useZen({
     script,
     file,
+    selection: editor.selection,
     focus: findFocus(viewPath),
     cursor: locate(file, viewPath).cursor,
     isRunning: shownMode === "play",
@@ -132,6 +133,7 @@ export function Stage({
         )}
         <Display
           view={view}
+          editor={preview === null ? editor : null}
           isWaiting={script === null}
           mode={shownMode}
           label={label}

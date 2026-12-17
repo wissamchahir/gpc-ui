@@ -7,6 +7,7 @@ import {
   useState,
   type RefObject,
 } from "react";
+import type { EditorSelection } from "../document/editor.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { measureLayout, type Layout } from "./layout.ts";
 import { paintScreen } from "./paint.ts";
@@ -15,11 +16,12 @@ import { startZen, type CompileCache, type ZenFocus } from "./simulator.ts";
 const MAXIMUM_FRAME_MILLISECONDS = 100;
 const RESTART_FOCUS: ZenFocus = "boot";
 
-type Restart = { readonly viewKey: string; readonly count: number };
+type Restart = { readonly selection: EditorSelection; readonly count: number };
 
 type ZenOptions = {
   script: string | null;
   file: MenuFile;
+  selection: EditorSelection;
   focus: ZenFocus;
   cursor: readonly number[];
   isRunning: boolean;
@@ -58,15 +60,14 @@ function runFrames({ zen, canvas, first, isRunning }: Frames): () => void {
 }
 
 export function useZen(options: ZenOptions): ZenView {
-  const { script, file, focus, cursor, isRunning, compileProgram } = options;
+  const { script, file, selection, focus, cursor, isRunning, compileProgram } = options;
   const canvas = useRef<HTMLCanvasElement>(null);
   const zen = useRef<Zen | null>(null);
   const layout = useRef<Layout | null>(null);
   const [restart, setRestart] = useState<Restart | null>(null);
   const running = useRef(isRunning);
   const cursorKey = cursor.join(".");
-  const viewKey = `${focus}:${cursorKey}`;
-  const currentRestart = restart?.viewKey === viewKey ? restart : null;
+  const currentRestart = isRunning && restart?.selection === selection ? restart : null;
   const start = currentRestart === null ? focus : RESTART_FOCUS;
   const restartCount = currentRestart?.count ?? 0;
   const readFile = useEffectEvent(() => file);
@@ -96,12 +97,12 @@ export function useZen(options: ZenOptions): ZenView {
       stopFrames();
       resize.disconnect();
     };
-  }, [script, compileProgram, start, restartCount, cursorKey]);
+  }, [script, compileProgram, start, restartCount, cursorKey, selection]);
 
   return {
     canvas,
     zen,
     layout,
-    restart: () => setRestart({ viewKey, count: restartCount + 1 }),
+    restart: () => setRestart({ selection, count: restartCount + 1 }),
   };
 }

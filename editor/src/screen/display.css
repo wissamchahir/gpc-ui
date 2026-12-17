@@ -65,6 +65,17 @@
     background: var(--screen-dark);
   }
 
+  .display__screen--canvas {
+    touch-action: none;
+  }
+
+  .display__selection {
+    position: absolute;
+    z-index: var(--stack-raised);
+    box-shadow: 0 0 0 var(--line-width) var(--accent);
+    pointer-events: none;
+  }
+
   .display__screen--play {
     cursor: pointer;
     transition: box-shadow var(--hover-duration) var(--ease-hover);
