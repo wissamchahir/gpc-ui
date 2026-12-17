@@ -1,0 +1,8 @@
+@layer components {
+  .placement-note {
+    color: var(--text-label);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    text-wrap: pretty;
+  }
+}
