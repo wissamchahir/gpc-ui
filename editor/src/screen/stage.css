@@ -1,8 +1,4 @@
 @layer components {
-  .stage-row {
-    display: flex;
-  }
-
   .stage {
     display: flex;
     flex: 1;

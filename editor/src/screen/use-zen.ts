@@ -1,8 +1,14 @@
 import type { Zen } from "gpc-ui/simulator/index.ts";
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import type { MenuFile } from "../document/menu-file.ts";
 import { measureLayout, type Layout } from "./layout.ts";
-import type { Mode } from "./mode.ts";
 import { paintScreen } from "./paint.ts";
 import { startZen, type CompileCache, type ZenFocus } from "./simulator.ts";
 
@@ -16,7 +22,7 @@ type ZenOptions = {
   file: MenuFile;
   focus: ZenFocus;
   cursor: readonly number[];
-  mode: Mode;
+  isRunning: boolean;
   compileProgram: CompileCache;
 };
 
@@ -27,12 +33,19 @@ export type ZenView = {
   readonly restart: () => void;
 };
 
-function runFrames(zen: Zen, canvas: HTMLCanvasElement, first: Uint8Array): () => void {
+type Frames = {
+  zen: Zen;
+  canvas: HTMLCanvasElement;
+  first: Uint8Array;
+  isRunning: RefObject<boolean>;
+};
+
+function runFrames({ zen, canvas, first, isRunning }: Frames): () => void {
   let shown = first;
   let last = performance.now();
   let frame = 0;
   const tick = (now: number) => {
-    zen.run(Math.min(now - last, MAXIMUM_FRAME_MILLISECONDS));
+    if (isRunning.current) zen.run(Math.min(now - last, MAXIMUM_FRAME_MILLISECONDS));
     last = now;
     if (!zen.oled.every((pixel, index) => pixel === shown[index])) {
       shown = Uint8Array.from(zen.oled);
@@ -45,19 +58,22 @@ function runFrames(zen: Zen, canvas: HTMLCanvasElement, first: Uint8Array): () =
 }
 
 export function useZen(options: ZenOptions): ZenView {
-  const { script, file, focus, cursor, mode, compileProgram } = options;
+  const { script, file, focus, cursor, isRunning, compileProgram } = options;
   const canvas = useRef<HTMLCanvasElement>(null);
   const zen = useRef<Zen | null>(null);
   const layout = useRef<Layout | null>(null);
   const [restart, setRestart] = useState<Restart | null>(null);
-  const isSelecting = mode === "select";
+  const running = useRef(isRunning);
   const cursorKey = cursor.join(".");
-  const viewKey = `${focus}:${cursorKey}:${mode}`;
+  const viewKey = `${focus}:${cursorKey}`;
   const currentRestart = restart?.viewKey === viewKey ? restart : null;
   const start = currentRestart === null ? focus : RESTART_FOCUS;
   const restartCount = currentRestart?.count ?? 0;
   const readFile = useEffectEvent(() => file);
   const readCursor = useEffectEvent(() => cursor);
+  useLayoutEffect(() => {
+    running.current = isRunning;
+  }, [isRunning]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -70,12 +86,17 @@ export function useZen(options: ZenOptions): ZenView {
     layout.current = start === "menu" ? measureLayout(started) : null;
     const resize = new ResizeObserver(() => paintScreen(element, shown));
     resize.observe(element);
-    const stopFrames = isSelecting ? null : runFrames(started, element, shown);
+    const stopFrames = runFrames({
+      zen: started,
+      canvas: element,
+      first: shown,
+      isRunning: running,
+    });
     return () => {
-      stopFrames?.();
+      stopFrames();
       resize.disconnect();
     };
-  }, [script, compileProgram, start, restartCount, cursorKey, isSelecting]);
+  }, [script, compileProgram, start, restartCount, cursorKey]);
 
   return {
     canvas,

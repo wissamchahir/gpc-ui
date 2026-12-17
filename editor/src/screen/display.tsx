@@ -14,12 +14,15 @@ type DisplayProperties = {
   label: string;
   onPick: (pick: ScreenPick) => boolean;
   onStep: (direction: StepDirection) => void;
+  onPlay: () => void;
 };
 
 const WHEEL_STEP = 40;
 const SIZE_LABEL = `${SCREEN_WIDTH} × ${SCREEN_HEIGHT}`;
 const PERCENT = 100;
 const BUILDING_TEXT = "Building…";
+const DESCRIPTION =
+  "Zen screen. Click a row to select it. Use a controller, or the arrow keys, Enter and Escape, to play.";
 
 const toPercent = (value: number, total: number): string => `${(value / total) * PERCENT}%`;
 
@@ -39,7 +42,7 @@ function readPoint(event: MouseEvent<HTMLCanvasElement>): Point {
 }
 
 export function Display(properties: DisplayProperties) {
-  const { view, isWaiting, mode, label, onPick, onStep } = properties;
+  const { view, isWaiting, mode, label, onPick, onStep, onPlay } = properties;
   const outline = useRef<HTMLSpanElement>(null);
   const wheel = useRef(0);
   const [isOutlined, setIsOutlined] = useState(false);
@@ -74,13 +77,9 @@ export function Display(properties: DisplayProperties) {
         <canvas
           ref={view.canvas}
           className={`display__screen display__screen--${mode}`}
-          tabIndex={isSelecting ? -1 : 0}
-          role={isSelecting ? "img" : "application"}
-          aria-label={
-            isSelecting
-              ? "Zen screen. Click a row to select it."
-              : "Zen screen. Use the arrow keys, Enter and Escape."
-          }
+          tabIndex={0}
+          role="application"
+          aria-label={DESCRIPTION}
           onPointerMove={(event) => {
             if (isSelecting) showOutline(readPoint(event));
           }}
@@ -98,10 +97,11 @@ export function Display(properties: DisplayProperties) {
           }}
           onKeyDown={(event) => {
             const button = KEY_BUTTONS[event.key];
-            if (isSelecting || button === undefined || event.metaKey || event.ctrlKey) return;
+            if (button === undefined || event.metaKey || event.ctrlKey) return;
             event.preventDefault();
             event.stopPropagation();
             view.zen.current?.tap(button);
+            onPlay();
           }}
         />
       </div>

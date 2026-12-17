@@ -1,0 +1,30 @@
+@layer components {
+  .controller-status {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--gap);
+    min-inline-size: 0;
+    color: var(--text-faint);
+    font-size: var(--text-small);
+  }
+
+  .controller-status__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .controller-status--supported {
+    color: var(--text-strong);
+  }
+
+  .controller-status--supported > .icon {
+    color: var(--accent);
+  }
+
+  .controller-status--unsupported {
+    color: var(--danger);
+  }
+}

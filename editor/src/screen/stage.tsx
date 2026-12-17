@@ -2,20 +2,21 @@ import { useState } from "react";
 import type { Place } from "../build/problem.ts";
 import { readOutput, type Build } from "../build/use-build.ts";
 import { usePreview } from "../build/use-preview.ts";
+import { IconButton } from "../design-system/icon-button/icon-button.tsx";
 import { Panel, PanelHead } from "../design-system/panel/panel.tsx";
 import { readSelectedPath } from "../document/editor.ts";
 import type { Path } from "../document/path.ts";
 import { ROOT_MENU_PATH } from "../document/structure.ts";
 import type { Editor } from "../document/use-editor.ts";
 import type { Preview } from "../palette/preview.ts";
+import { ControllerStatus } from "./controller/status.tsx";
+import { useController } from "./controller/use-controller.ts";
 import { Display } from "./display.tsx";
 import type { Mode } from "./mode.ts";
 import { describeScreen, findFocus, pickPath, stepPath, type StepDirection } from "./navigation.ts";
 import { Problems } from "./problems.tsx";
-import { Sidebar } from "./sidebar.tsx";
 import { locate } from "./rows.ts";
 import { createCompileCache } from "./simulator.ts";
-import { useModeShortcuts } from "./use-mode-shortcuts.ts";
 import { useZen } from "./use-zen.ts";
 import type { ScreenPick } from "./layout.ts";
 import "./stage.css";
@@ -83,10 +84,15 @@ export function Stage({
     file,
     focus: findFocus(viewPath),
     cursor: locate(file, viewPath).cursor,
-    mode: shownMode,
+    isRunning: shownMode === "play",
     compileProgram,
   });
-  useModeShortcuts(setMode);
+  const play = () => setMode("play");
+  const controller = useController(view.zen, play);
+  const restart = () => {
+    play();
+    view.restart();
+  };
   const select = (path: Path) => editor.dispatch({ kind: "select", path });
 
   const pick = (screenPick: ScreenPick): boolean => {
@@ -108,31 +114,31 @@ export function Stage({
   return (
     <Panel element="section" label="Zen screen" className={className}>
       <PanelHead title="Screen">
+        <ControllerStatus controller={controller} />
         {build.kind === "failed" && <Problems problems={build.problems} onShow={onShowProblem} />}
-      </PanelHead>
-      <div className="stage-row panel__fill">
-        <Sidebar
-          mode={shownMode}
-          zen={view.zen}
-          file={file}
-          onModeChange={setMode}
-          onRestart={view.restart}
+        <IconButton
+          shape="edge"
+          side="bottom"
+          icon="restart"
+          label="Restart Zen"
+          onClick={restart}
         />
-        <div className="stage">
-          {fileError !== null && (
-            <p className="stage__error" role="alert">
-              {fileError}
-            </p>
-          )}
-          <Display
-            view={view}
-            isWaiting={script === null}
-            mode={shownMode}
-            label={label}
-            onPick={pick}
-            onStep={step}
-          />
-        </div>
+      </PanelHead>
+      <div className="stage panel__fill">
+        {fileError !== null && (
+          <p className="stage__error" role="alert">
+            {fileError}
+          </p>
+        )}
+        <Display
+          view={view}
+          isWaiting={script === null}
+          mode={shownMode}
+          label={label}
+          onPick={pick}
+          onStep={step}
+          onPlay={play}
+        />
       </div>
     </Panel>
   );

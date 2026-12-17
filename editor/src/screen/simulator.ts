@@ -53,7 +53,7 @@ function readOpenButton(file: MenuFile): string {
   return toButton(typeof open === "string" ? open : DEFAULT_OPEN_BUTTON);
 }
 
-export function openMenu(zen: Zen, file: MenuFile): void {
+function openMenu(zen: Zen, file: MenuFile): void {
   const button = readOpenButton(file);
   zen.press(button);
   zen.run(SETTLE_MILLISECONDS);

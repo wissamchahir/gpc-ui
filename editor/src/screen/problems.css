@@ -16,6 +16,10 @@
     transition: background-color var(--hover-duration) var(--ease-hover);
   }
 
+  .problems:not(:last-child) {
+    margin-inline-end: 0;
+  }
+
   .problems:hover,
   .problems[data-popup-open] {
     background: var(--danger-tint-strong);
