@@ -22,3 +22,19 @@ test("locate finds the cursor of an item inside a sub-menu", () => {
 test("locate starts at the root menu without a selection", () => {
   assert.deepEqual(locate(SAMPLE_FILE, null), { container: ["menu", "items"], cursor: [] });
 });
+
+test("locate finds the cursor of an item on the first page of tabs", () => {
+  const file = {
+    name: "Tabs",
+    menu: {
+      items: [
+        { switch: "First", id: "first" },
+        { tabs: "Tabs", pages: [{ title: "One", items: [{ switch: "Second", id: "second" }] }] },
+      ],
+    },
+  };
+  assert.deepEqual(locate(file, ["menu", "items", 1, "pages", 0, "items", 0]), {
+    container: ["menu", "items", 1, "pages", 0, "items"],
+    cursor: [1, 0],
+  });
+});

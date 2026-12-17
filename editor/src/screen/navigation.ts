@@ -17,6 +17,7 @@ export function findFocus(path: Path | null): ZenFocus {
   const [first] = path ?? [];
   if (first === "splash") return "splash";
   if (first === "welcome") return "welcome";
+  if (first === "screenSaver") return "screenSaver";
   if (first === MENU_KEY) return "menu";
   return "home";
 }

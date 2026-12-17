@@ -60,15 +60,16 @@ export function Stage({
   const [mode, setMode] = useState<Mode>("select");
   const [scrollbarPath, setScrollbarPath] = useState<Path | null>(null);
   const [compileProgram] = useState(createCompileCache);
-  const previewBuild = usePreview(preview?.insertion ?? null);
-  const shownPreview =
-    preview !== null && previewBuild?.kind === "built"
-      ? { preview, script: previewBuild.script }
-      : null;
+  const [shownSelection, setShownSelection] = useState(editor.selection);
+  if (editor.selection !== shownSelection) {
+    setShownSelection(editor.selection);
+    setMode("select");
+  }
+  const shownPreview = usePreview(preview);
   const selected = readSelectedPath(editor.selection);
   const shownScrollbarPath = selected?.length === 0 ? scrollbarPath : null;
-  const file = shownPreview?.preview.insertion.file ?? editor.file;
-  const viewPath = shownPreview?.preview.insertion.path ?? shownScrollbarPath ?? selected;
+  const file = shownPreview?.preview.file ?? editor.file;
+  const viewPath = shownPreview?.preview.path ?? shownScrollbarPath ?? selected;
   const label = readLabel({
     previewLabel: shownPreview?.preview.label ?? null,
     mode,

@@ -61,6 +61,7 @@ export function Palette({
             inline
             open
             autoHighlight="always"
+            keepHighlight
             filter={isChoiceMatch}
             onItemHighlighted={(choice: Choice | undefined) =>
               onPreview(choice === undefined ? null : createPreview(editor.file, choice))

@@ -37,7 +37,7 @@ export const ITEM_TEMPLATES: Readonly<Record<ItemKey, (identify: Identify) => Js
       { title: "Two", items: [createSwitch(identify)] },
     ],
   }),
-  header: () => ({ header: "Header" }),
+  header: (identify) => ({ header: "Header", items: [createSwitch(identify)] }),
   text: () => ({ text: "Text", body: "Hello" }),
   picture: () => ({ picture: "Picture", pixels: HEART }),
   info: () => ({ info: "Info", value: "info_value" }),

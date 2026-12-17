@@ -9,7 +9,7 @@ import {
   toButton,
 } from "./buttons.ts";
 
-export type ZenFocus = "boot" | "splash" | "welcome" | "home" | "menu";
+export type ZenFocus = "boot" | "splash" | "welcome" | "home" | "screenSaver" | "menu";
 export type Program = Zen["program"];
 export type CompileCache = (script: string) => Program | null;
 
@@ -22,6 +22,10 @@ const CURSOR_STEP_LIMIT = 200;
 const MILLISECONDS_PER_SECOND = 1000;
 const SPLASH_KEY = "splash";
 const SECONDS_KEY = "seconds";
+const SCREEN_SAVER_KEY = "screenSaver";
+const AFTER_KEY = "after";
+const DEFAULT_SCREEN_SAVER_SECONDS = 60;
+const SCREEN_SAVER_MARGIN_MILLISECONDS = 100;
 
 export const CURSOR_VARIABLE = "cursor";
 
@@ -73,6 +77,12 @@ function skipToHome(zen: Zen, file: MenuFile): void {
   zen.run(SETTLE_MILLISECONDS * WELCOME_SETTLE_STEPS);
 }
 
+function waitForScreenSaver(zen: Zen, file: MenuFile): void {
+  const seconds = readAt(file, [SCREEN_SAVER_KEY, AFTER_KEY]);
+  const duration = typeof seconds === "number" ? seconds : DEFAULT_SCREEN_SAVER_SECONDS;
+  zen.run(duration * MILLISECONDS_PER_SECOND + SCREEN_SAVER_MARGIN_MILLISECONDS);
+}
+
 function stepCursorTo(zen: Zen, target: number): void {
   for (let step = 0; step < CURSOR_STEP_LIMIT; step += 1) {
     const before = readVariable(zen, CURSOR_VARIABLE);
@@ -112,6 +122,10 @@ export function startZen(
       return zen;
     case "home":
       skipToHome(zen, file);
+      return zen;
+    case "screenSaver":
+      skipToHome(zen, file);
+      waitForScreenSaver(zen, file);
       return zen;
     case "menu":
       skipToHome(zen, file);
