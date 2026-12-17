@@ -44,12 +44,7 @@
   }
 
   .palette__list {
-    padding-block-end: var(--gap);
     outline: 0;
-  }
-
-  .palette__group {
-    padding-block-end: var(--inset-end);
   }
 
   .palette__group--separated {
