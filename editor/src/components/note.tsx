@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 export type Note =
   | { readonly kind: "none" }
   | { readonly kind: "text"; readonly text: string }
@@ -22,8 +20,8 @@ const formatNote = (note: Note): string | null => {
   }
 };
 
-export function NoteText({ note, children }: { note: Note; children: ReactNode }) {
-  const content = children ?? formatNote(note);
+export function NoteText({ note }: { note: Note }) {
+  const content = formatNote(note);
   if (content === null) return null;
   return <span className={`layer__note layer__note--${note.kind}`}>{content}</span>;
 }

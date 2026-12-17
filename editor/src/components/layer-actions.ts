@@ -3,7 +3,6 @@ import type { MenuFile } from "../document/menu-file.ts";
 import { countAt, lastIndexOf, type Path } from "../document/path.ts";
 
 export type LayerCommands = {
-  readonly rename: (() => void) | null;
   readonly duplicate: () => void;
   readonly move: (to: number) => void;
   readonly remove: (() => void) | null;
@@ -41,13 +40,9 @@ export function listLayerActions(
   path: Path,
   commands: LayerCommands,
 ): readonly MenuAction[] {
-  const rename =
-    commands.rename === null
-      ? []
-      : [createAction({ label: "Rename", run: commands.rename, isDisabled: false })];
   const remove: readonly MenuAction[] =
     commands.remove === null
       ? []
       : [{ label: "Delete", run: commands.remove, isDisabled: false, tone: "danger" }];
-  return [...rename, ...listArrangeActions(file, path, commands), ...remove];
+  return [...listArrangeActions(file, path, commands), ...remove];
 }
