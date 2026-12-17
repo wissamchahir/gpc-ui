@@ -8,6 +8,7 @@ import {
   ZEN_LIMITS,
 } from "../../src/simulator/budget.ts";
 import { compile } from "../../src/simulator/index.ts";
+import { runCycles } from "./boot.ts";
 
 const PROGRAM_DECLARATIONS =
   'int a, b, c;\nint arr[10];\nconst int8 k8[] = { 1, 2, 3 };\nconst int16 k16[] = { 1000, 2000, 3000 };\nconst string ss[] = { "AB", "CDE" };\n';
@@ -165,4 +166,64 @@ test("budget: a real script with too much bytecode is too big, and a small one f
   assert.ok(reason);
   assert.match(reason, /^Too big for the Zen: the bytecode is at about 1\d\d%/);
   assert.equal(findOverBudgetReason(measureBudget("int a;\nmain { a = 1; }\n")), null);
+});
+
+test("addressing a shared image by index draws the right record for less than a direct lookup", () => {
+  const draw = (image: string) => `
+    const image pictures[] = {{2, 1, 128}, {3, 2, 84}};
+    int index;
+    main {
+      for (index = 0; index < 2; index++)
+        image_oled(index * 2, 0, OLED_WHITE, TRUE, ${image});
+    }
+  `;
+  const addressed = draw("addr(pictures[index])");
+  const direct = draw("pictures[index]");
+  const zen = runCycles(addressed);
+  assert.deepEqual(zen.warnings, []);
+  assert.deepEqual(
+    zen.display
+      .readAscii()
+      .split("\n")
+      .slice(0, 2)
+      .map((row) => row.slice(0, 5)),
+    ["#..#.", "..#.#"],
+  );
+  assert.deepEqual(zen.oled, runCycles(direct).oled);
+  assert.ok(measureBytecode(addressed) < measureBytecode(direct));
+});
+
+test("printing indexed strings costs less than copying the same characters into the OLED buffer", () => {
+  const strings = `
+    const string words[] = {"AB", "CDE"};
+    int index;
+    main {
+      for (index = 0; index < 2; index++)
+        print(0, index * OLED_FONT_SMALL_HEIGHT, OLED_FONT_SMALL, OLED_WHITE, addr(words[index]));
+    }
+  `;
+  const characters = `
+    const uint8 letters[] = {65, 66, 0, 67, 68, 69, 0};
+    int index, offset, length;
+    main {
+      offset = 0;
+      for (index = 0; index < 2; index++) {
+        length = 0;
+        while (letters[offset]) {
+          length++;
+          putc_oled(length, letters[offset]);
+          offset++;
+        }
+        offset++;
+        puts_oled(0, index * OLED_FONT_SMALL_HEIGHT, OLED_FONT_SMALL, length, OLED_WHITE);
+      }
+    }
+  `;
+  const printed = runCycles(strings);
+  const copied = runCycles(characters);
+  assert.deepEqual(printed.warnings, []);
+  assert.deepEqual(copied.warnings, []);
+  assert.deepEqual(printed.display.readSortedText(), ["AB", "CDE"]);
+  assert.deepEqual(printed.oled, copied.oled);
+  assert.ok(measureBytecode(strings) < measureBytecode(characters));
 });
