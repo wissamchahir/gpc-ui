@@ -20,18 +20,18 @@ const ROW_PATTERN = /^(.*?)\s*=>\s*(.+)$/;
 type TextAlign = "left" | "center";
 export const PREVIEW_CHARACTERS = 20;
 
+export const canDisplayCharacter = (character: string) =>
+  character.charCodeAt(0) >= FIRST_GLYPH_CODE &&
+  character.charCodeAt(0) <= LAST_GLYPH_CODE &&
+  character !== '"' &&
+  character !== "\\";
+
 export function checkText(text: string, where: Path, reportProblem: ReportProblem): void {
   if (text.length === 0) {
     reportProblem(where, NEEDS_TEXT);
     return;
   }
-  const invalidCharacter = [...text].find(
-    (character) =>
-      character.charCodeAt(0) < FIRST_GLYPH_CODE ||
-      character.charCodeAt(0) > LAST_GLYPH_CODE ||
-      character === '"' ||
-      character === "\\",
-  );
+  const invalidCharacter = [...text].find((character) => !canDisplayCharacter(character));
   if (invalidCharacter !== undefined)
     reportProblem(
       where,
