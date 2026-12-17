@@ -1,27 +1,14 @@
 import { describe } from "../catalog/describe.ts";
 import type { Insertion } from "../document/insert.ts";
-import { insertItem, insertScreen } from "../document/insert.ts";
+import { insertItem } from "../document/insert.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import type { Path } from "../document/path.ts";
 import { ITEMS_KEY, PAGES_KEY } from "../document/structure.ts";
-import type { AddAction, Choice } from "./choices.ts";
+import type { Choice } from "./choices.ts";
 
 export type Preview = { readonly label: string; readonly file: MenuFile; readonly path: Path };
 
 const FIRST = 0;
-
-function insertAction(file: MenuFile, action: AddAction): Insertion | null {
-  switch (action.kind) {
-    case "add-screen":
-      return insertScreen(file, action.key);
-    case "add-item":
-      return insertItem(file, action.key, action.point);
-    default: {
-      const unhandled: never = action;
-      return unhandled;
-    }
-  }
-}
 
 function findFirstChild({ file, path }: Insertion): Path {
   const childrenKey = describe(file, path)?.childrenKey;
@@ -41,7 +28,7 @@ function findFirstChild({ file, path }: Insertion): Path {
 }
 
 export function createPreview(file: MenuFile, choice: Choice): Preview | null {
-  const insertion = insertAction(file, choice.action);
+  const insertion = insertItem(file, choice.action.key, choice.action.point);
   if (insertion === null) return null;
   return { label: choice.label, file: insertion.file, path: findFirstChild(insertion) };
 }

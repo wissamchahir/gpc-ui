@@ -61,7 +61,7 @@ export type ScreenKey = (typeof SCREEN_KEYS)[number];
 type KindKey = ItemKey | ScreenKey | "script" | "root" | "page";
 export type Group = "Screens" | "Settings" | "Navigation" | "Display";
 
-export const SCREENS_GROUP: Group = "Screens";
+const SCREENS_GROUP: Group = "Screens";
 type ChildrenKey = typeof ITEMS_KEY | typeof PAGES_KEY;
 
 export type Kind = {

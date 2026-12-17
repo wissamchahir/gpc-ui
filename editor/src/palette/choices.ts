@@ -1,12 +1,12 @@
 import { describe } from "../catalog/describe.ts";
-import { ITEM_GROUPS, ITEM_KINDS, SCREENS_GROUP, SCREEN_KINDS } from "../catalog/kinds.ts";
+import { ITEM_GROUPS, ITEM_KINDS } from "../catalog/kinds.ts";
 import type { EditorAction } from "../document/editor.ts";
 import { findInsertionPoint, type InsertionPoint } from "../document/insert.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import type { Path } from "../document/path.ts";
 import { TABS_KEY } from "../document/structure.ts";
 
-export type AddAction = Extract<EditorAction, { kind: "add-screen" } | { kind: "add-item" }>;
+type AddAction = Extract<EditorAction, { kind: "add-item" }>;
 
 export type Choice = {
   readonly value: string;
@@ -44,21 +44,9 @@ const listItemGroups = (point: InsertionPoint): readonly ChoiceGroup[] =>
     })),
   }));
 
-const listScreenChoices = (file: MenuFile): readonly Choice[] =>
-  SCREEN_KINDS.filter((kind) => file[kind.key] === undefined).map((kind) => ({
-    value: kind.key,
-    label: kind.label,
-    group: SCREENS_GROUP,
-    action: { kind: "add-screen", key: kind.key } satisfies AddAction,
-  }));
-
 export function listChoiceGroups(file: MenuFile, selected: Path | null): readonly ChoiceGroup[] {
   const point = findInsertionPoint(file, selected);
   const ownerKind = describe(file, point.container.slice(0, -1));
   if (ownerKind?.key === TABS_KEY) return listPageGroups(point);
-  const screens = listScreenChoices(file);
-  const itemGroups = listItemGroups(point);
-  return screens.length === 0
-    ? itemGroups
-    : [...itemGroups, { value: SCREENS_GROUP, items: screens }];
+  return listItemGroups(point);
 }
