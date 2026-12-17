@@ -2,10 +2,13 @@ import { formatShortcutHint, type ShortcutName } from "../app/shortcuts.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
 import { Divider } from "../design-system/divider/divider.tsx";
 import { IconButton } from "../design-system/icon-button/icon-button.tsx";
+import { IconLink } from "../design-system/icon-link/icon-link.tsx";
 import type { IconName } from "../design-system/icon/paths.ts";
 import type { Editor } from "../document/use-editor.ts";
 import type { Files } from "../files/use-files.ts";
 import "./app-rail.css";
+
+const REPOSITORY_URL = "https://github.com/wissamchahir/gpc-ui";
 
 type RailButtonProperties = {
   icon: IconName;
@@ -59,6 +62,7 @@ export function AppRail({ editor, files, isBuilt, className }: AppRailProperties
           disabled={!isBuilt}
           onClick={files.downloadScript}
         />
+        <IconLink label="GitHub" icon="github" href={REPOSITORY_URL} side="right" />
       </div>
     </nav>
   );

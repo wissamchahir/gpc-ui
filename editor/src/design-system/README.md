@@ -43,6 +43,7 @@ Components read only tokens.
 | Icon                 | Draws a symbol.                             | `icon/icon.tsx`                                 |
 | Icon button          | Runs an action with an icon.                | `icon-button/icon-button.tsx`                   |
 | Icon field           | Picks or draws a bitmap icon.               | `icon-field/icon-field.tsx`                     |
+| Icon link            | Opens a page with an icon.                  | `icon-link/icon-link.tsx`                       |
 | Identifier field     | Takes a name made of identifier characters. | `identifier-field/identifier-field.tsx`         |
 | Info                 | Explains a label on hover.                  | `info/info.tsx`                                 |
 | Input                | Takes text.                                 | `input/input.tsx`                               |
