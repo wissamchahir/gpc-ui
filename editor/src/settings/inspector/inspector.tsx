@@ -10,6 +10,7 @@ import type { Editor } from "../../document/use-editor.ts";
 import { isFieldShown } from "../spec/is-field-shown.ts";
 import { listFieldKeys } from "../spec/list-field-keys.ts";
 import type { KindSpec } from "../spec/kind-spec.ts";
+import { showFallbackTitle } from "../spec/title-field.ts";
 import { readValues } from "../translation/read-values.ts";
 import { FieldFlash } from "./field-flash.tsx";
 import { isAnySet } from "./is-set.ts";
@@ -48,6 +49,7 @@ export function Inspector({
 }: InspectorProperties) {
   const identifier = useId();
   const values = readValues(kind.key, node);
+  const name = kind.nameKey === null ? "" : readText(node[kind.nameKey]);
   const { change, clear, reference } = useChanges(editor, path, kind, node);
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [handledSections, setHandledSections] = useState<readonly string[]>([]);
@@ -109,7 +111,7 @@ export function Inspector({
                 >
                   <RenderField
                     kindKey={kind.key}
-                    field={field}
+                    field={showFallbackTitle(field, name)}
                     file={editor.file}
                     values={values}
                     overflow={overflow}
