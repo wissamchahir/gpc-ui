@@ -20,7 +20,7 @@ type SlotProperties = {
 
 function Slot({ editor, kind, drag, onRemove }: SlotProperties) {
   const { key: screenKey, label } = kind;
-  if (editor.file[screenKey] === undefined)
+  if (editor.file[screenKey] === undefined || editor.file[screenKey] === false)
     return (
       <div className="layer layer--cell layer--off">
         <BaseButton

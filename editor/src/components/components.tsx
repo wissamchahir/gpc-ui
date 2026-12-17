@@ -8,6 +8,7 @@ import { ROOT_MENU_PATH } from "../document/structure.ts";
 import type { Editor } from "../document/use-editor.ts";
 import { findChildren } from "./children.ts";
 import { useDrag } from "./drag.ts";
+import { Parts } from "./parts.tsx";
 import { Layer } from "./layer.tsx";
 import type { Removals } from "./removal.ts";
 import { ScreenGrid } from "./screen-grid.tsx";
@@ -39,6 +40,9 @@ export function Components({ editor, removals, panel, className, onAdd }: Compon
       </PanelHead>
       <ScreenGrid editor={editor} drag={drag} className="panel__fixed" onRemove={removals.remove} />
       <ScrollArea direction="vertical" className="panel__fill">
+        {editor.canvas && (
+          <Parts editor={editor} canvas={editor.canvas} drag={drag} onRemove={removals.remove} />
+        )}
         <div className="components__menu">
           <Layer
             editor={editor}

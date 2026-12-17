@@ -12,7 +12,7 @@ const createSwitch = (identify: Identify): JsonObject => ({
 
 const PROFILES_REQUIREMENT: JsonObject = { profiles: { count: 3 } };
 
-const HEART = ["..##.##..", ".#######.", ".#######.", "..#####..", "...###...", "....#...."];
+export const HEART = ["..##.##..", ".#######.", ".#######.", "..#####..", "...###...", "....#...."];
 
 export const ITEM_TEMPLATES: Readonly<Record<ItemKey, (identify: Identify) => JsonObject>> = {
   switch: createSwitch,

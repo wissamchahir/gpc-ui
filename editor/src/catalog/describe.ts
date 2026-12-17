@@ -28,6 +28,7 @@ export function describe(file: MenuFile, path: Path): Kind | null {
   if (first === undefined) return SCRIPT_KIND;
   if (path.length === TOP_LEVEL_LENGTH)
     return first === MENU_KEY ? ROOT_MENU_KIND : findScreenKind(first);
+  if (first !== MENU_KEY) return null;
   if (isPage(file, path)) return PAGE_KIND;
   const node = readAt(file, path);
   return isJsonObject(node) ? findItemKind(node) : null;

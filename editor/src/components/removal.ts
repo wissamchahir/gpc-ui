@@ -1,6 +1,7 @@
+import { readTitle } from "../canvas/title.ts";
 import { useEffect, useState } from "react";
 import { readDisplayName } from "../catalog/describe.ts";
-import type { Path } from "../document/path.ts";
+import { isSamePath, type Path } from "../document/path.ts";
 import type { Editor } from "../document/use-editor.ts";
 
 const NOTICE_MILLISECONDS = 6000;
@@ -24,7 +25,8 @@ export function useRemovals(editor: Editor): Removals {
   return {
     removal,
     remove: (path) => {
-      const name = readDisplayName(editor.file, path) ?? FALLBACK_NAME;
+      const entry = editor.canvas?.entries.find((part) => isSamePath(part.path, path));
+      const name = entry ? readTitle(entry) : (readDisplayName(editor.file, path) ?? FALLBACK_NAME);
       editor.dispatch({ kind: "remove", path });
       setRemoval({ name, timestamp: Date.now() });
     },

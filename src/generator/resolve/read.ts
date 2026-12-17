@@ -1,11 +1,10 @@
 import { readControls, applyPlayStationNames } from "../controls/read.ts";
-import { parseMenuFile } from "../menu/parse.ts";
+import { parseOptions } from "./parse-options.ts";
 import { readMenuFile } from "../menu/read.ts";
 import { validateLook } from "../options/catalog.ts";
 import type { MenuFile } from "../generate/menu-file.ts";
 import type { ResolvedMenu, ItemModel } from "./model.ts";
 import { KIND_NUMBER, SETTING_KINDS } from "../items/kinds.ts";
-import { removeDrawing } from "./remove/drawing.ts";
 import { removeIgnoredOptions } from "./remove/ignored-options.ts";
 import { walkScreens } from "./walk-screens.ts";
 import { findUndrawableScreens } from "../drawing/screens/kinds.ts";
@@ -29,11 +28,6 @@ import { findItemSlot } from "../items/slots.ts";
 const SCREEN_DISAGREEMENT_MESSAGE =
   "the menu reader and the drawing reader disagree on the screens";
 
-function omitSave(value: object): Record<string, unknown> {
-  const entries: [string, unknown][] = Object.entries(value);
-  return Object.fromEntries(entries.filter(([key]) => key !== "save"));
-}
-
 export const readResolvedMenu = (original: MenuFile): ResolvedMenu =>
   recoverProblems(original, resolveMenu);
 
@@ -41,7 +35,7 @@ function resolveMenu(original: MenuFile): ResolvedMenu {
   const problems: Problem[] = [];
   const given = removeIgnoredOptions(original);
   const file = prepareFile(given);
-  const parsed = parseMenuFile(omitSave(removeDrawing(file)));
+  const parsed = parseOptions(file);
   const menuDefaults = readMenuDefaults(parsed);
   const model = readMenuFile(parsed, true);
   const walked = walkScreens(file, model.editorScreens.digits, menuDefaults);

@@ -28,8 +28,9 @@ type LayerProperties = {
 export function Layer(properties: LayerProperties) {
   const { editor, path, drag, layout, title, note, emphasis, onRemove, className } = properties;
   const selected = readSelectedPath(editor.selection);
-  const isSelected = isSamePath(selected, path);
-  const isAdded = isSelected && editor.selection.kind === "added";
+  const isSelected =
+    isSamePath(selected, path) || (layout === "cell" && editor.canvas?.screen === path[0]);
+  const isAdded = isSamePath(selected, path) && editor.selection.kind === "added";
   const index = lastIndexOf(path);
   const move = (to: number) => editor.dispatch({ kind: "move", path, to });
   const remove = onRemove === null ? null : () => onRemove(path);

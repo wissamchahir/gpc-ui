@@ -10,10 +10,10 @@ import {
 import { isJsonList, isJsonObject, type Json } from "./json.ts";
 import { updateMenuFile, type MenuFile } from "./menu-file.ts";
 import type { Path } from "./path.ts";
+import { PARTS_KEY } from "./structure.ts";
 import { replaceSettingReferences } from "./setting-reference.ts";
 
 const CODE_KEY = "code";
-const PARTS_KEY = "parts";
 
 function renameInCanvas(parts: Json | undefined, from: string, to: string): Json | undefined {
   if (!isJsonList(parts)) return parts;

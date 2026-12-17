@@ -126,3 +126,31 @@ test("set-reference applies the changes in the same history entry", () => {
   assert.equal(state.history.past.length, 1);
   assert.equal(readAt(state.history.present, ["menu", "title"]), undefined);
 });
+
+test("undoing a new part keeps its screen selected and redo restores the part", () => {
+  const added = reduceEditor(createEditorState(SAMPLE_FILE), {
+    kind: "add-part",
+    screen: "status",
+    key: "circle",
+  });
+  const undone = reduceEditor(added, { kind: "undo" });
+  assert.deepEqual(readSelectedPath(undone.selection), ["status"]);
+  assert.deepEqual(undone.history.present, SAMPLE_FILE);
+  assert.deepEqual(reduceEditor(undone, { kind: "redo" }).history.present, added.history.present);
+});
+
+test("moving and deleting a part use the same history as the menu", () => {
+  const added = reduceEditor(createEditorState(SAMPLE_FILE), {
+    kind: "add-part",
+    screen: "status",
+    key: "circle",
+  });
+  const path = ["status", "parts", 0];
+  const moved = reduceEditor(added, { kind: "move", path: ["status", "parts", 1], to: 0 });
+  assert.deepEqual(readSelectedPath(moved.selection), path);
+  assert.equal(readAt(moved.history.present, [...path, "kind"]), "circle");
+  const removed = reduceEditor(moved, { kind: "remove", path });
+  assert.deepEqual(readSelectedPath(removed.selection), ["status"]);
+  assert.deepEqual(removed.history.present, SAMPLE_FILE);
+  assert.deepEqual(reduceEditor(removed, { kind: "undo" }).history.present, moved.history.present);
+});

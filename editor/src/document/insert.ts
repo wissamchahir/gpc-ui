@@ -18,7 +18,7 @@ export type InsertionPoint = { readonly container: Path; readonly index: number 
 
 export function insertScreen(file: MenuFile, key: ScreenKey): Insertion | null {
   const path = [key];
-  if (file[key] !== undefined) return { file, path };
+  if (file[key] !== undefined && file[key] !== false) return { file, path };
   const next = updateMenuFile(file, path, () => SCREEN_TEMPLATES[key]);
   return next === null ? null : { file: next, path };
 }

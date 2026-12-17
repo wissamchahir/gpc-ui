@@ -3,7 +3,7 @@ import { TEXT_SIZES } from "../menu/model.ts";
 import { chooseFrom } from "../menu/schema/choose.ts";
 import { requireFlag } from "../menu/schema/flag.ts";
 import { requireSettingId } from "../menu/schema/require/setting-id.ts";
-import { NEEDS_TEXT, requireText } from "../menu/schema/require/text.ts";
+import { requireText } from "../menu/schema/require/text.ts";
 import { buildStrictObject } from "../menu/schema/strict-object.ts";
 import { BUTTONS } from "../options/catalog.ts";
 import { requirePicture } from "../picture/pixels.ts";
@@ -17,10 +17,11 @@ const lettering = {
   invert: requireFlag().default(false),
 };
 const value = { kind: z.literal("value"), ...position, ...lettering };
+export const LEVEL_INPUTS = [...BUTTONS, "LX", "LY", "RX", "RY"] as const;
 const level = {
   kind: z.literal("level"),
   ...position,
-  input: chooseFrom([...BUTTONS, "LX", "LY", "RX", "RY"]),
+  input: chooseFrom(LEVEL_INPUTS),
 };
 
 export const partSchema = z.discriminatedUnion(
@@ -29,7 +30,7 @@ export const partSchema = z.discriminatedUnion(
     buildStrictObject({
       kind: z.literal("text"),
       ...position,
-      text: requireText().min(1, { error: NEEDS_TEXT }),
+      text: requireText(),
       ...lettering,
     }),
     buildStrictObject({ kind: z.literal("picture"), ...position, pixels: requirePicture() }),
@@ -63,6 +64,6 @@ export const partSchema = z.discriminatedUnion(
   { error: "Choose a canvas part." },
 );
 
-type Given = z.output<typeof partSchema>;
+export type Given = z.output<typeof partSchema>;
 export type ValuePart = Extract<Given, { kind: "value" }>;
 export type Part = Exclude<Given, ValuePart> | (ValuePart & { value: Value });

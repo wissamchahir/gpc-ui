@@ -1,4 +1,6 @@
-import type { ScreenKey } from "../catalog/kinds.ts";
+import { insertPart } from "../canvas/insert.ts";
+import type { PartKind } from "../canvas/templates.ts";
+import { findScreenKind, type ScreenKey } from "../catalog/kinds.ts";
 import { duplicate, move, remove } from "./arrange.ts";
 import { createHistory, record, redo, undo, type History, type Merge } from "./history.ts";
 import {
@@ -26,6 +28,7 @@ export type EditorState = { readonly history: History; readonly selection: Edito
 export type EditorAction =
   | { readonly kind: "select"; readonly path: Path | null }
   | { readonly kind: "add-screen"; readonly key: ScreenKey }
+  | { readonly kind: "add-part"; readonly screen: ScreenKey; readonly key: PartKind }
   | { readonly kind: "add-item"; readonly key: NewItemKey; readonly point: InsertionPoint }
   | { readonly kind: "remove"; readonly path: Path }
   | { readonly kind: "duplicate"; readonly path: Path }
@@ -87,9 +90,15 @@ export const readSelectedPath = (selection: EditorSelection): Path | null =>
 const select = (path: Path | null): EditorSelection =>
   path === null ? NO_SELECTION : { kind: "selected", path };
 
+function selectParent(path: Path): EditorSelection {
+  const screen = findScreenKind(path[0]);
+  return screen && path.length > 1 ? select([screen.key]) : NO_SELECTION;
+}
+
 function keepValidSelection(selection: EditorSelection, file: MenuFile): EditorSelection {
   const path = readSelectedPath(selection);
-  return path !== null && readAt(file, path) === undefined ? NO_SELECTION : selection;
+  if (path === null || readAt(file, path) !== undefined) return selection;
+  return readAt(file, path.slice(0, 1)) === undefined ? NO_SELECTION : selectParent(path);
 }
 
 function commit(
@@ -126,10 +135,12 @@ export function reduceEditor(state: EditorState, action: EditorAction): EditorSt
       return { ...state, selection: select(action.path) };
     case "add-screen":
       return commitInsertion(state, insertScreen(file, action.key), markAdded);
+    case "add-part":
+      return commitInsertion(state, insertPart(file, action.screen, action.key), markAdded);
     case "add-item":
       return commitInsertion(state, insertItem(file, action.key, action.point), markAdded);
     case "remove":
-      return commit(state, remove(file, action.path), NO_SELECTION, null);
+      return commit(state, remove(file, action.path), selectParent(action.path), null);
     case "duplicate":
       return commitInsertion(state, duplicate(file, action.path), select);
     case "move":

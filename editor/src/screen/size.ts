@@ -1,2 +1,4 @@
-export const SCREEN_WIDTH = 128;
-export const SCREEN_HEIGHT = 64;
+export {
+  OLED_WIDTH as SCREEN_WIDTH,
+  OLED_HEIGHT as SCREEN_HEIGHT,
+} from "gpc-ui/simulator/display/oled.ts";

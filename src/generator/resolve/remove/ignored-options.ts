@@ -1,6 +1,5 @@
 import { isPlainObject } from "../../menu/validation/plain-object.ts";
 import { SCREEN_OPENERS } from "../../screens/kinds.ts";
-import type { MenuFile } from "../../generate/menu-file.ts";
 
 type Source = Record<string, unknown>;
 
@@ -125,7 +124,7 @@ function cleanFile(file: Source): void {
   cleanRootMenu(file["menu"]);
 }
 
-export function removeIgnoredOptions(file: MenuFile): MenuFile {
+export function removeIgnoredOptions<File extends object>(file: File): File {
   const copy = structuredClone(file);
   if (isPlainObject(copy)) cleanFile(copy);
   return copy;
