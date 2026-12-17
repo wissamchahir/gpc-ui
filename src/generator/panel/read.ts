@@ -1,4 +1,9 @@
-import { FONT_CELL, formatNumber, measureListTop } from "../menu/measure/geometry.ts";
+import {
+  countWidestNumberCharacters,
+  FONT_CELL,
+  formatNumber,
+  measureListTop,
+} from "../menu/measure/geometry.ts";
 import { readRoll } from "../menu/values/roll.ts";
 import type { ListStyle } from "../menu/schema/style.ts";
 import type { Setting, TextSize } from "../menu/model.ts";
@@ -146,12 +151,7 @@ function countSettingCharacters(setting: Setting, words: ValueWords): number {
       return PROFILE_NAME_CHARACTERS;
     case "bar":
     case "number":
-      return (
-        Math.max(
-          formatNumber(setting.minimum, setting.decimals).length,
-          formatNumber(setting.maximum, setting.decimals).length,
-        ) + setting.unit.length
-      );
+      return countWidestNumberCharacters(setting) + setting.unit.length;
     default: {
       const unreachable: never = setting.style;
       return unreachable;

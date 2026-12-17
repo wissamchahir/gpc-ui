@@ -1,5 +1,6 @@
+import type { Placement } from "gpc-ui/generator/canvas/place.ts";
 import { insertPart } from "../canvas/insert.ts";
-import { movePart, type Placement } from "../canvas/move.ts";
+import { movePart } from "../canvas/move.ts";
 import type { Point } from "../screen/layout.ts";
 import type { PartKind } from "../canvas/templates.ts";
 import { findScreenKind, type ScreenKey } from "../catalog/kinds.ts";

@@ -1,5 +1,5 @@
 import { LOW_SUFFIX } from "../declarations/range-suffixes.ts";
-import { formatNumber } from "../menu/measure/geometry.ts";
+import { countWidestNumberCharacters } from "../menu/measure/geometry.ts";
 import type { Profiles, Setting } from "../menu/model.ts";
 import { listSeveralTexts } from "../several/header.ts";
 import type { ValuePart } from "./schema.ts";
@@ -65,10 +65,7 @@ const RANGE_SEPARATOR = "-";
 
 export function countValueCharacters(value: Value) {
   if ("texts" in value) return Math.max(...value.texts.map((text) => text.length));
-  const { minimum, maximum, decimals, unit } = value.setting;
-  const widest = Math.max(
-    formatNumber(minimum, decimals).length,
-    formatNumber(maximum, decimals).length,
-  );
-  return (value.kind === "range" ? widest * 2 + RANGE_SEPARATOR.length : widest) + unit.length;
+  const widest = countWidestNumberCharacters(value.setting);
+  const characters = value.kind === "range" ? widest * 2 + RANGE_SEPARATOR.length : widest;
+  return characters + value.setting.unit.length;
 }

@@ -85,6 +85,14 @@ export function formatNumber(value: number, decimals: number): string {
   return `${value < 0 ? "-" : ""}${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
 }
 
+export function countWidestNumberCharacters({
+  minimum,
+  maximum,
+  decimals,
+}: Pick<Setting, "minimum" | "maximum" | "decimals">) {
+  return Math.max(formatNumber(minimum, decimals).length, formatNumber(maximum, decimals).length);
+}
+
 function measureValuePixels(
   setting: Setting,
   cellWidth: number,
@@ -112,14 +120,7 @@ function measureValuePixels(
     case "profile":
       return PROFILE_NAME_CHARACTERS * cellWidth;
     case "number":
-      return (
-        (Math.max(
-          formatNumber(setting.minimum, setting.decimals).length,
-          formatNumber(setting.maximum, setting.decimals).length,
-        ) +
-          setting.unit.length) *
-        cellWidth
-      );
+      return (countWidestNumberCharacters(setting) + setting.unit.length) * cellWidth;
     default: {
       const unhandledStyle: never = setting.style;
       return unhandledStyle;

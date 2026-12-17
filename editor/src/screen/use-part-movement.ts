@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent } from "react";
 import { isTyping } from "../app/is-typing.ts";
-import type { Placement } from "../canvas/move.ts";
+import type { Placement } from "gpc-ui/generator/canvas/place.ts";
 import { findNudge } from "../canvas/nudge.ts";
 import { pickPart } from "../canvas/pick.ts";
 import type { Path } from "../document/path.ts";

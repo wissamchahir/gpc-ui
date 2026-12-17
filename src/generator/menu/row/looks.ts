@@ -1,6 +1,6 @@
 import type { Setting } from "../model.ts";
 import type { Look } from "../../options/catalog.ts";
-import { FONT_CELL, formatNumber } from "../measure/geometry.ts";
+import { countWidestNumberCharacters, FONT_CELL } from "../measure/geometry.ts";
 import { BIG_SLIDER_LOOK } from "../../number/schema.ts";
 import { mention } from "../mention.ts";
 import type { Path } from "../problem.ts";
@@ -50,11 +50,7 @@ export function measureBigSliderSpan(
   reader: Reader,
   setting: { minimum: number; maximum: number; decimals: number; unit: string },
 ): number {
-  const characters =
-    Math.max(
-      formatNumber(setting.minimum, setting.decimals).length,
-      formatNumber(setting.maximum, setting.decimals).length,
-    ) + setting.unit.length;
+  const characters = countWidestNumberCharacters(setting) + setting.unit.length;
   const font = chooseBigFont(characters);
   return Math.ceil((FONT_CELL.small.height + FONT_CELL[font].height + BIG_BAR) / reader.rowStep);
 }

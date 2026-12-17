@@ -4,7 +4,7 @@ import { placePart } from "../../../src/generator/canvas/place.ts";
 import { GENERATED_CONSTANTS } from "../../../src/gpc/constants.generated.ts";
 import { readResolvedMenu } from "../../../src/generator/resolve/read.ts";
 import type { Zen } from "../../../src/simulator/index.ts";
-import type { Given, Part, ValuePart } from "../../../src/generator/canvas/schema.ts";
+import type { PartInput, Part, ValuePart } from "../../../src/generator/canvas/schema.ts";
 import { generatePreview } from "../../../src/generator/generate/preview.ts";
 import { TEXT_SIZES } from "../../../src/generator/menu/model.ts";
 import { estimateBudget, findOverBudgetReason } from "../../../src/simulator/budget.ts";
@@ -53,7 +53,7 @@ function createPicture(random: Random) {
   );
 }
 
-function createPart(random: Random): Given {
+function createPart(random: Random): PartInput {
   const pickColumn = () => random.pickInteger(-OUTSIDE_MARGIN, OLED_WIDTH + OUTSIDE_MARGIN);
   const pickRow = () => random.pickInteger(-OUTSIDE_MARGIN, OLED_HEIGHT + OUTSIDE_MARGIN);
   const x = pickColumn();

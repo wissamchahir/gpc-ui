@@ -14,14 +14,14 @@ const LAST_ROW = OLED_HEIGHT - 1;
 const MAXIMUM_RADIUS = Math.floor(Math.min(LAST_COLUMN, LAST_ROW) / 2);
 const REPLACEMENT_CHARACTER = "?";
 
-interface Bounds {
+export interface Bounds {
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
 }
 
-interface Placement {
+export interface Placement {
   readonly part: Part;
   readonly bounds: Bounds;
   readonly notes: readonly Problem[];

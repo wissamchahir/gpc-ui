@@ -64,6 +64,7 @@ export const partSchema = z.discriminatedUnion(
   { error: "Choose a canvas part." },
 );
 
-export type Given = z.output<typeof partSchema>;
-export type ValuePart = Extract<Given, { kind: "value" }>;
-export type Part = Exclude<Given, ValuePart> | (ValuePart & { value: Value });
+export type PartInput = z.output<typeof partSchema>;
+export type LevelPart = Extract<PartInput, { kind: "level" }>;
+export type ValuePart = Extract<PartInput, { kind: "value" }>;
+export type Part = Exclude<PartInput, ValuePart> | (ValuePart & { value: Value });

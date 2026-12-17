@@ -1,6 +1,5 @@
 import type { Controls } from "../controls/read.ts";
-import type { Setting } from "../menu/model.ts";
-import type { readMenu } from "../menu/read.ts";
+import type { Menu, Setting } from "../menu/model.ts";
 import type { DrawingItem, MenuFile } from "../generate/menu-file.ts";
 
 export interface ScreenModel {
@@ -60,7 +59,7 @@ export interface SaveModel {
 }
 
 export interface ResolvedMenu {
-  model: ReturnType<typeof readMenu>;
+  model: Menu;
   screens: ScreenModel[];
   items: ItemModel[];
   options: string[];

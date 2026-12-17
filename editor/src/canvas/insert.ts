@@ -1,3 +1,4 @@
+import type { Bounds } from "gpc-ui/generator/canvas/place.ts";
 import { readPart } from "gpc-ui/generator/canvas/reader.ts";
 import type { ScreenKey } from "../catalog/kinds.ts";
 import type { Insertion } from "../document/insert.ts";
@@ -5,11 +6,10 @@ import { isJsonList } from "../document/json.ts";
 import { updateMenuFile, type MenuFile } from "../document/menu-file.ts";
 import { PARTS_KEY } from "../document/structure.ts";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../screen/size.ts";
-import { movePart, type Placement } from "./move.ts";
+import { movePart } from "./move.ts";
 import { readParts } from "./selection.ts";
 import { TEMPLATES, type PartKind } from "./templates.ts";
 
-type Bounds = Placement["bounds"];
 const PART_GAP = 2;
 
 function findSpace({ width, height }: Bounds, occupied: Bounds[]) {

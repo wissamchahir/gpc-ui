@@ -1,4 +1,4 @@
-import { LEVEL_INPUTS, type Given } from "gpc-ui/generator/canvas/schema.ts";
+import { LEVEL_INPUTS, type LevelPart } from "gpc-ui/generator/canvas/schema.ts";
 import { BAR_SIZE, LETTERING } from "../../canvas/templates.ts";
 import { ChoiceField } from "../../design-system/choice-field/choice-field.tsx";
 import { Row } from "../../design-system/row/row.tsx";
@@ -7,7 +7,7 @@ import type { OptionChanges } from "../../document/set-options.ts";
 import { nameButton } from "../fields/button-map/name-button.ts";
 import type { Controller } from "../fields/controller-button/controller.ts";
 
-const STICKS: Partial<Record<Level["input"], string>> = {
+const STICKS: Partial<Record<LevelPart["input"], string>> = {
   LX: "Left stick X",
   LY: "Left stick Y",
   RX: "Right stick X",
@@ -18,9 +18,8 @@ const DISPLAYS = [
   { value: "bar", label: "Bar" },
 ] as const;
 
-type Level = Extract<Given, { kind: "level" }>;
 type LevelProperties = {
-  part: Level;
+  part: LevelPart;
   controller: Controller;
   onChange: (changes: OptionChanges) => void;
 };
@@ -30,7 +29,7 @@ export function LevelFields({ part, controller, onChange }: LevelProperties) {
     value,
     label: STICKS[value] ?? nameButton(value, controller),
   }));
-  const changeDisplay = (show: Level["show"]) => {
+  const changeDisplay = (show: LevelPart["show"]) => {
     if (show === part.show) return;
     onChange(
       show === "bar"

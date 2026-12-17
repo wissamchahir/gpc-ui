@@ -488,7 +488,7 @@ export const SCREENS: readonly KindSpec[] = [
         fields: [
           {
             key: "wait",
-            label: "Wait for Select",
+            label: "Wait for tap",
             description: "Keeps Welcome open until the player presses Select.",
             control: "switch",
           },
