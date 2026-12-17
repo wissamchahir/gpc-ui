@@ -6,7 +6,7 @@ import {
   SIGNED_WORD_MINIMUM,
   UNSIGNED_BYTE_MAXIMUM,
 } from "../gpc/integer/limits.ts";
-import { MAXIMUM_VARIABLES } from "../gpc/analysis/analyze.ts";
+import { MAXIMUM_VARIABLES, type Analysis } from "../gpc/analysis/analyze.ts";
 import { collectReachable } from "../gpc/analysis/collect-reachable.ts";
 import {
   forEachChildExpression,
@@ -30,7 +30,7 @@ const BYTECODE_BASE = -86;
 const BYTECODE_SCALE = 1.0304;
 const STACK_FRAME = 2;
 const COMBO_SLOTS = 3;
-const PERCENT = 100;
+const NUMBER_LOCALE = "en-US";
 const INDEXED_INCREMENT_PLACE_COUNT = 2;
 const INDEXED_INCREMENT_BASE = 7;
 const MAXIMUM_LOOKUP_ENTRIES = 4;
@@ -575,8 +575,12 @@ export function measureSourceBytecode(source: string): number | null {
 
 export function estimateBudget(source: string): Budget | null {
   const analyzed = analyzeSource(source);
-  if (analyzed.kind === "failed") return null;
-  const { topLevels, analysis } = analyzed;
+  return analyzed.kind === "failed"
+    ? null
+    : estimateProgramBudget(analyzed.topLevels, analyzed.analysis);
+}
+
+export function estimateProgramBudget(topLevels: readonly TopLevel[], analysis: Analysis): Budget {
   const reached = findReachableNames(topLevels);
   const variables =
     analysis.memorySize +
@@ -715,6 +719,7 @@ interface BudgetLine {
   readonly part: BudgetPart;
   readonly used: number;
   readonly maximum: number;
+  readonly remaining: number;
   readonly share: number;
   readonly isWarning: boolean;
 }
@@ -724,20 +729,44 @@ export function createBudgetLines(budget: Budget): BudgetLine[] {
     const used = budget[part];
     const maximum = ZEN_LIMITS[part];
     const share = used / maximum;
-    return { part, used, maximum, share, isWarning: share > BUDGET_WARNING_SHARE };
+    return {
+      part,
+      used,
+      maximum,
+      remaining: maximum - used,
+      share,
+      isWarning: share >= BUDGET_WARNING_SHARE,
+    };
   });
 }
 
+const UNITS = {
+  bytecode: "byte",
+  variables: "variable slot",
+  stack: "stack slot",
+} satisfies Record<BudgetPart, string>;
+
+export function describeCapacity(part: BudgetPart, amount: number): string {
+  const count = amount.toLocaleString(NUMBER_LOCALE);
+  return `${count} ${UNITS[part]}${amount === 1 ? "" : "s"}`;
+}
+
+function describeExcess({ part, maximum, remaining }: BudgetLine): string {
+  const excess = describeCapacity(part, -remaining);
+  const limit = maximum.toLocaleString(NUMBER_LOCALE);
+  switch (part) {
+    case "bytecode":
+      return `The estimated bytecode exceeds the Zen's ${limit}-byte limit by ${excess}. Remove pictures, other canvas parts or unused code.`;
+    case "variables":
+      return `The script needs ${excess} beyond the Zen's limit of ${limit}. Remove unused variables or shorten arrays.`;
+    case "stack":
+      return `The script needs ${excess} beyond the Zen's limit of ${limit}. Remove variables or reduce nested function calls.`;
+    default:
+      return part satisfies never;
+  }
+}
+
 export function findOverBudgetReason(budget: Budget): string | null {
-  const over = createBudgetLines(budget).filter((line) => line.share > 1);
-  if (over.length === 0) return null;
-  const parts = over.map(
-    (line) =>
-      `the ${line.part} is at about ${Math.round(PERCENT * line.share)}% (${line.used.toLocaleString("en-US")} of ${line.maximum.toLocaleString("en-US")})`,
-  );
-  const list =
-    parts.length === 1
-      ? parts[0]
-      : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-  return `Too big for the Zen: ${list}. The Zen would refuse it, so take out rows, screens or pieces first.`;
+  const over = createBudgetLines(budget).filter((line) => line.remaining < 0);
+  return over.length ? over.map(describeExcess).join(" ") : null;
 }

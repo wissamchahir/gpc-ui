@@ -1,9 +1,10 @@
+import type { CheckedScript } from "gpc-ui/generator/generate/check-script.ts";
 import type { Problem } from "gpc-ui/generator/menu/problem.ts";
 import { isMenuFile, type MenuFile } from "../document/menu-file.ts";
 import { isJson, isRecord } from "../document/json.ts";
 
 export type BuildResult =
-  | { readonly kind: "built"; readonly script: string; readonly bytes: number }
+  | { readonly kind: "built"; readonly output: CheckedScript }
   | { readonly kind: "failed"; readonly problems: readonly Problem[] };
 
 export type BuildRequest = { readonly identifier: number; readonly file: MenuFile };
@@ -34,13 +35,22 @@ const isProblem = (value: unknown): value is Problem =>
 const isProblemList = (value: unknown): value is readonly Problem[] =>
   Array.isArray(value) && value.every(isProblem);
 
+function isCheckedScript(value: unknown): value is CheckedScript {
+  if (!isRecord(value) || typeof value["script"] !== "string") return false;
+  const budget = value["budget"];
+  return (
+    isRecord(budget) &&
+    typeof budget["bytecode"] === "number" &&
+    typeof budget["variables"] === "number" &&
+    typeof budget["stack"] === "number"
+  );
+}
+
 function readResult(value: unknown): BuildResult | null {
   if (!isRecord(value)) return null;
-  const script = value["script"];
-  const bytes = value["bytes"];
+  const output = value["output"];
   const problems = value["problems"];
-  if (value["kind"] === "built" && typeof script === "string" && typeof bytes === "number")
-    return { kind: "built", script, bytes };
+  if (value["kind"] === "built" && isCheckedScript(output)) return { kind: "built", output };
   if (value["kind"] === "failed" && isProblemList(problems)) return { kind: "failed", problems };
   return null;
 }

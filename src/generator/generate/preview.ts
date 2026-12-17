@@ -1,4 +1,4 @@
-import { checkScript } from "./check-script.ts";
+import { checkScript, type CheckedScript } from "./check-script.ts";
 import { LookError } from "./look-error.ts";
 import { StrippingError } from "./stripping-error.ts";
 import type { MenuFile } from "./menu-file.ts";
@@ -9,7 +9,7 @@ import { rememberResult } from "./remember-result.ts";
 import { searchVariants } from "./search-variants.ts";
 import { readUserCode } from "./user-code.ts";
 
-function buildSearchedPreview(source: PreviewSource): string {
+function buildSearchedPreview(source: PreviewSource): CheckedScript {
   const scripts = searchVariants(source.menu.items.length).map((variant) =>
     makeSearchedVariant(source, variant),
   );
@@ -19,8 +19,8 @@ function buildSearchedPreview(source: PreviewSource): string {
 const isLookFailure = (error: unknown) =>
   error instanceof LookError || error instanceof StrippingError;
 
-export function generatePreview(file: MenuFile): string {
-  return rememberResult(`preview ${JSON.stringify(file)}`, () => {
+export function generateMeasuredPreview(file: MenuFile): CheckedScript {
+  return rememberResult(JSON.stringify(file), () => {
     const user = readUserCode(file.code);
     const menu = readResolvedMenu(file);
     const source = { menu, user };
@@ -32,3 +32,5 @@ export function generatePreview(file: MenuFile): string {
     }
   });
 }
+
+export const generatePreview = (file: MenuFile): string => generateMeasuredPreview(file).script;

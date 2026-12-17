@@ -1,10 +1,14 @@
+import type { CheckedScript } from "./check-script.ts";
+
 const MAXIMUM_REMEMBERED_RESULTS = 8;
-const rememberedResults = new Map<string, string>();
+const rememberedResults = new Map<string, CheckedScript>();
+
 function forgetOldestResult(): void {
   const oldest = rememberedResults.keys().next();
   if (!oldest.done) rememberedResults.delete(oldest.value);
 }
-export function rememberResult(key: string, make: () => string): string {
+
+export function rememberResult(key: string, make: () => CheckedScript): CheckedScript {
   const found = rememberedResults.get(key);
   if (found !== undefined) {
     rememberedResults.delete(key);

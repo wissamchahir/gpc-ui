@@ -1,8 +1,7 @@
 import type { MenuFile as GeneratorMenuFile } from "gpc-ui/generator/generate/menu-file.ts";
-import { generatePreview } from "gpc-ui/generator/generate/preview.ts";
+import { generateMeasuredPreview } from "gpc-ui/generator/generate/preview.ts";
 import { MenuError } from "gpc-ui/generator/menu/error.ts";
 import type { Problem } from "gpc-ui/generator/menu/problem.ts";
-import { estimateBudget } from "gpc-ui/simulator/budget.ts";
 import { isJsonList } from "../document/json.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { loadLibrary } from "./library.ts";
@@ -11,10 +10,6 @@ import { readBuildRequest, type BuildResponse, type BuildResult } from "./protoc
 const MISSING_MENU: Problem = {
   path: ["menu"],
   message: "The menu has no title or items. Add a title and at least one item.",
-};
-const UNMEASURABLE_SCRIPT: Problem = {
-  path: [],
-  message: "The script's size couldn't be measured. Undo the last change and try again.",
 };
 const describeFailure = (message: string): Problem => ({
   path: [],
@@ -34,10 +29,7 @@ function readProblems(error: unknown): readonly Problem[] {
 function build(file: MenuFile): BuildResult {
   if (!isGeneratorMenuFile(file)) return { kind: "failed", problems: [MISSING_MENU] };
   try {
-    const script = generatePreview(file);
-    const budget = estimateBudget(script);
-    if (budget === null) return { kind: "failed", problems: [UNMEASURABLE_SCRIPT] };
-    return { kind: "built", script, bytes: budget.bytecode };
+    return { kind: "built", output: generateMeasuredPreview(file) };
   } catch (error) {
     return { kind: "failed", problems: readProblems(error) };
   }

@@ -10,7 +10,6 @@ import { Code } from "./code.tsx";
 import { describeScriptSize } from "./size.ts";
 import "./script.css";
 
-const NOTHING_BUILT_BYTES = 0;
 const NOTHING_BUILT_SCRIPT = "";
 
 type ScriptProperties = {
@@ -23,20 +22,22 @@ type ScriptProperties = {
 
 export function Script({ build, isCopied, onCopy, focusedLine, className }: ScriptProperties) {
   const output = readOutput(build);
-  const size = describeScriptSize(output?.bytes ?? NOTHING_BUILT_BYTES);
+  const size = output && build.kind !== "failed" ? describeScriptSize(output.budget) : null;
   return (
     <Panel element="section" label="Script" className={joinClassNames("script", className)}>
       <PanelHead title="Script">
-        <Meter
-          className="script__meter"
-          label="Script size"
-          text={size.text}
-          detail={size.percent}
-          tooltip={size.exact}
-          tone={size.isDanger ? "danger" : "normal"}
-          value={size.bytes}
-          maximum={size.maximum}
-        />
+        {size && (
+          <Meter
+            className="script__meter"
+            label={size.label}
+            text={size.text}
+            detail={size.detail}
+            tooltip={size.exact}
+            tone={size.isDanger ? "danger" : "normal"}
+            value={size.used}
+            maximum={size.maximum}
+          />
+        )}
         <IconButton
           shape="edge"
           side="bottom"

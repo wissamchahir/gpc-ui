@@ -145,16 +145,12 @@ test("budget: over 100% of any limit the script is too big, and the reason names
   );
   const reasonForOnePart = findOverBudgetReason({ bytecode: 70000, variables: 100, stack: 100 });
   assert.ok(reasonForOnePart);
-  assert.match(
-    reasonForOnePart,
-    /^Too big for the Zen: the bytecode is at about 107% \(70,000 of 65,519\)\. .*take out rows/,
-  );
+  assert.match(reasonForOnePart, /bytecode.*65,519-byte limit by 4,481 bytes/);
+  assert.match(reasonForOnePart, /Remove pictures/);
   const reasonForTwoParts = findOverBudgetReason({ bytecode: 100, variables: 1100, stack: 1200 });
   assert.ok(reasonForTwoParts);
-  assert.match(
-    reasonForTwoParts,
-    /the variables is at about 108% \(1,100 of 1,020\) and the stack is at about 117%/,
-  );
+  assert.match(reasonForTwoParts, /80 variable slots/);
+  assert.match(reasonForTwoParts, /176 stack slots/);
   assert.doesNotMatch(reasonForTwoParts, /bytecode/);
 });
 
@@ -164,7 +160,7 @@ test("budget: a real script with too much bytecode is too big, and a small one f
   assert.ok(budget.bytecode > ZEN_LIMITS.bytecode, `${budget.bytecode}`);
   const reason = findOverBudgetReason(budget);
   assert.ok(reason);
-  assert.match(reason, /^Too big for the Zen: the bytecode is at about 1\d\d%/);
+  assert.match(reason, /bytecode exceeds/);
   assert.equal(findOverBudgetReason(measureBudget("int a;\nmain { a = 1; }\n")), null);
 });
 

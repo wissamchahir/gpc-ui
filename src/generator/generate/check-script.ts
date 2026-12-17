@@ -1,5 +1,10 @@
 import { ANALYSIS_CODES } from "../../gpc/analysis/codes.ts";
-import { diagnoseSource } from "../../gpc/analyze-source.ts";
+import { analyzeSource, sortDiagnostics } from "../../gpc/analyze-source.ts";
+import {
+  estimateProgramBudget,
+  findOverBudgetReason,
+  type Budget,
+} from "../../simulator/budget.ts";
 import type { Diagnostic } from "../../simulator/index.ts";
 import type { ResolvedMenu } from "../resolve/model.ts";
 import { MenuError } from "../menu/error.ts";
@@ -15,6 +20,12 @@ const LOOK_ERRORS: readonly string[] = [
 ];
 const UNDEFINED_NAME = /^'(\w+)' is not defined/;
 const EXAMPLE_IDENTIFIER = "RAPID_FIRE";
+const VARIABLE_HINT = " Remove variables or shorten arrays.";
+
+export interface CheckedScript {
+  readonly script: string;
+  readonly budget: Budget;
+}
 
 const describeSettingHint = (undefinedName: string | undefined, identifiers: string[]): string => {
   if (undefinedName === undefined) return "";
@@ -33,12 +44,20 @@ function describeCodeError(
   return buildCodeLineProblem(
     diagnostic.line - firstCodeLine + 1,
     diagnostic.message,
-    describeSettingHint(undefinedName, identifiers),
+    diagnostic.code === ANALYSIS_CODES.variableLimitExceeded
+      ? VARIABLE_HINT
+      : describeSettingHint(undefinedName, identifiers),
   );
 }
 
-export function checkScript(menu: ResolvedMenu, { text, userLines: range }: JoinedScript): string {
-  const errors = diagnoseSource(text).filter((diagnostic) => diagnostic.severity === "error");
+function reportErrors(
+  menu: ResolvedMenu,
+  range: JoinedScript["userLines"],
+  diagnostics: readonly Diagnostic[],
+): never {
+  const errors = sortDiagnostics(diagnostics).filter(
+    (diagnostic) => diagnostic.severity === "error",
+  );
   const codeErrors = range
     ? errors.filter((diagnostic) => diagnostic.line >= range.first && diagnostic.line <= range.last)
     : [];
@@ -48,9 +67,20 @@ export function checkScript(menu: ResolvedMenu, { text, userLines: range }: Join
       codeErrors.map((diagnostic) => describeCodeError(diagnostic, identifiers, range.first)),
     );
   }
+  const limit = errors.find((error) => error.code === ANALYSIS_CODES.variableLimitExceeded);
+  if (limit) throw new MenuError([{ path: [], message: `${limit.message}.${VARIABLE_HINT}` }]);
   const stripping = errors.find((diagnostic) => !LOOK_ERRORS.includes(diagnostic.code ?? ""));
   if (stripping) throw new StrippingError(stripping.line, stripping.message);
   const [firstError] = errors;
-  if (firstError !== undefined) throw new LookError(firstError.message);
-  return text;
+  if (!firstError) throw new Error("The compiler stopped without reporting an error.");
+  throw new LookError(firstError.message);
+}
+
+export function checkScript(menu: ResolvedMenu, { text, userLines }: JoinedScript): CheckedScript {
+  const analyzed = analyzeSource(text);
+  if (analyzed.kind === "failed") reportErrors(menu, userLines, analyzed.diagnostics);
+  const budget = estimateProgramBudget(analyzed.topLevels, analyzed.analysis);
+  const reason = findOverBudgetReason(budget);
+  if (reason) throw new MenuError([{ path: [], message: reason }]);
+  return { script: text, budget };
 }

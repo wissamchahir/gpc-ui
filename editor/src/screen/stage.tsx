@@ -134,7 +134,7 @@ export function Stage({
         <Display
           view={view}
           editor={preview === null ? editor : null}
-          isWaiting={script === null}
+          isWaiting={script === null && build.kind === "building"}
           mode={shownMode}
           label={label}
           onPick={pick}

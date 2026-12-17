@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { generatePreview } from "../../../src/generator/generate/preview.ts";
+import {
+  generateMeasuredPreview,
+  generatePreview,
+} from "../../../src/generator/generate/preview.ts";
 import { generateUnoptimized } from "../../../src/generator/generate/unoptimized.ts";
 import type { MenuFile } from "../../../src/generator/generate/menu-file.ts";
 import {
@@ -13,7 +16,10 @@ import {
 } from "../../../src/generator/options/catalog.ts";
 import { boot } from "../../simulator/boot.ts";
 import { play, areFramesSame } from "../zen-input.ts";
-import { TWO_SUBMENUS } from "../sample-menus.ts";
+import { MenuError } from "../../../src/generator/menu/error.ts";
+import { estimateBudget, ZEN_LIMITS } from "../../../src/simulator/budget.ts";
+import { OLED_HEIGHT, OLED_WIDTH } from "../../../src/simulator/display/oled.ts";
+import { ONE_SWITCH, TWO_SUBMENUS } from "../sample-menus.ts";
 import { createRandom } from "../random.ts";
 
 const RANDOM_OPTION_COUNT = 5;
@@ -72,4 +78,53 @@ test("random looks draw the same frames after stripping", { timeout: TIMEOUT_MIL
       JSON.stringify(drawing),
     );
   }
+});
+
+test("the preview reports the budget of the finished script including user code", () => {
+  const file = { ...ONE_SWITCH, code: "int values[30];" };
+  const { script, budget } = generateMeasuredPreview(file);
+  assert.equal(script, generatePreview(file));
+  assert.deepEqual(budget, estimateBudget(script));
+});
+
+test("oversized canvases produce a problem that explains how to reduce bytecode", () => {
+  const pictureCount = 64;
+  const parts = Array.from({ length: pictureCount }, (_, index) => ({
+    kind: "picture",
+    pixels: Array<string>(OLED_HEIGHT).fill("#".repeat(index).padEnd(OLED_WIDTH, ".")),
+  }));
+  assert.throws(
+    () => generatePreview({ ...ONE_SWITCH, splash: { parts } }),
+    (error) => {
+      assert.ok(error instanceof MenuError);
+      assert.deepEqual(
+        error.problems.map(({ path }) => path),
+        [[]],
+      );
+      assert.match(error.message, /bytecode.*65,519.*Remove pictures/);
+      return true;
+    },
+  );
+});
+
+test("the last stack slot fits and one more refuses the script", () => {
+  const { budget } = generateMeasuredPreview(ONE_SWITCH);
+  const available = ZEN_LIMITS.stack - budget.stack;
+  const withArray = (length: number) => ({ ...ONE_SWITCH, code: `int extra[${length}];` });
+  const full = generateMeasuredPreview(withArray(available));
+  assert.equal(full.budget.stack, ZEN_LIMITS.stack);
+  assert.throws(() => generatePreview(withArray(available + 1)), /1 stack slot.*Remove variables/);
+});
+
+test("an array that exceeds the variable limit points to its declaration", () => {
+  const code = `int extra[${ZEN_LIMITS.variables + 1}];`;
+  assert.throws(
+    () => generatePreview({ ...ONE_SWITCH, code }),
+    (error) => {
+      assert.ok(error instanceof MenuError);
+      assert.deepEqual(error.problems[0]?.path, ["code", 0]);
+      assert.match(error.message, /shorten arrays/);
+      return true;
+    },
+  );
 });

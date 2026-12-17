@@ -1,29 +1,31 @@
-import { ZEN_LIMITS } from "gpc-ui/simulator/budget.ts";
+import { createBudgetLines, describeCapacity, type Budget } from "gpc-ui/simulator/budget.ts";
 
-const BYTES_PER_KILOBYTE = 1024;
-const KILOBYTE_DIGITS = 1;
 const PERCENT = 100;
-const DANGER_SHARE = 0.9;
 const NUMBER_LOCALE = "en-US";
+const LABELS = {
+  bytecode: "Script size",
+  variables: "Variables",
+  stack: "Stack",
+} satisfies Record<keyof Budget, string>;
 
-export type ScriptSize = {
-  readonly text: string;
-  readonly percent: string;
-  readonly exact: string;
-  readonly isDanger: boolean;
-  readonly bytes: number;
-  readonly maximum: number;
-};
-
-export function describeScriptSize(bytes: number): ScriptSize {
-  const maximum = ZEN_LIMITS.bytecode;
-  const share = bytes / maximum;
+export function describeScriptSize(budget: Budget) {
+  const lines = createBudgetLines(budget);
+  const primary = lines.reduce((current, line) =>
+    line.isWarning && line.share > current.share ? line : current,
+  );
+  const { part, used, maximum, share, remaining, isWarning } = primary;
   return {
-    text: `${(bytes / BYTES_PER_KILOBYTE).toFixed(KILOBYTE_DIGITS)} KB`,
-    percent: `${Math.round(share * PERCENT)}%`,
-    exact: `${bytes.toLocaleString(NUMBER_LOCALE)} of ${maximum.toLocaleString(NUMBER_LOCALE)} bytes`,
-    isDanger: share >= DANGER_SHARE,
-    bytes: Math.min(bytes, maximum),
+    label: LABELS[part],
+    text: `${describeCapacity(part, remaining)} left`,
+    detail: `${Math.floor(share * PERCENT)}% used`,
+    exact: lines
+      .map(
+        (line) =>
+          `${line.used.toLocaleString(NUMBER_LOCALE)} of ${describeCapacity(line.part, line.maximum)} used.`,
+      )
+      .join(" "),
+    isDanger: isWarning,
+    used,
     maximum,
   };
 }

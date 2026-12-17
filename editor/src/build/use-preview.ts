@@ -15,7 +15,8 @@ export function usePreview(preview: Preview | null): BuiltPreview | null {
     let isCurrent = true;
     const timer = setTimeout(() => {
       void builder.current?.build(preview.file).then((result) => {
-        if (isCurrent && result.kind === "built") setBuilt({ preview, script: result.script });
+        if (isCurrent && result.kind === "built")
+          setBuilt({ preview, script: result.output.script });
       });
     }, PREVIEW_DELAY_MILLISECONDS);
     return () => {
