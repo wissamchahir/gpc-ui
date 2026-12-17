@@ -1,8 +1,6 @@
 import type { Entry } from "../../canvas/selection.ts";
 import { ChoiceField } from "../../design-system/choice-field/choice-field.tsx";
 import { NumberRow } from "../../design-system/number-row/number-row.tsx";
-import { PixelField } from "../../design-system/pixel-field/pixel-field.tsx";
-import { DARK } from "../../design-system/pixel-field/pixels.ts";
 import { Row } from "../../design-system/row/row.tsx";
 import { Section } from "../../design-system/section/section.tsx";
 import { SwitchRow } from "../../design-system/switch-row/switch-row.tsx";
@@ -10,7 +8,7 @@ import { TextField } from "../../design-system/text-field/text-field.tsx";
 import { readMenuController } from "../../document/menu-controller.ts";
 import type { OptionChanges } from "../../document/set-options.ts";
 import type { Editor } from "../../document/use-editor.ts";
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from "../../screen/size.ts";
+import { PictureField } from "./picture/picture-field.tsx";
 import { TEXT_SIZES } from "../spec/choices.ts";
 import { LevelFields } from "./level-fields.tsx";
 import { Notes } from "./notes.tsx";
@@ -121,12 +119,18 @@ export function PartInspector({ editor, entry }: InspectorProperties) {
           )}
           {part.kind === "picture" && (
             <>
-              <PixelField
-                label="Picture"
-                width={SCREEN_WIDTH}
-                height={SCREEN_HEIGHT}
-                rows={part.pixels}
-                onChange={(pixels) => change({ pixels: pixels ?? [DARK] })}
+              <PictureField
+                pixels={part.pixels}
+                onChange={(pixels) => change({ pixels })}
+                onImport={(pixels) =>
+                  editor.dispatch({
+                    kind: "set-option",
+                    path,
+                    key: "pixels",
+                    value: pixels,
+                    timestamp: Date.now(),
+                  })
+                }
               />
               <Notes notes={notes} field="pixels" />
             </>
