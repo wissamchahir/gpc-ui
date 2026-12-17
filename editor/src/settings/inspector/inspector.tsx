@@ -13,6 +13,7 @@ import type { KindSpec } from "../spec/kind-spec.ts";
 import { readValues } from "../translation/read-values.ts";
 import { FieldFlash } from "./field-flash.tsx";
 import { isAnySet } from "./is-set.ts";
+import { listProblemSections } from "./list-problem-sections.ts";
 import { readText } from "./read-value.ts";
 import { RenderField } from "./render-field.tsx";
 import { SharedSections } from "./shared-sections.tsx";
@@ -49,6 +50,7 @@ export function Inspector({
   const values = readValues(kind.key, node);
   const { change, clear, reference } = useChanges(editor, path, kind, node);
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const [handledSections, setHandledSections] = useState<readonly string[]>([]);
   const [handledFocus, setHandledFocus] = useState<number | null>(null);
   const open = (title: string) => setOpened((previous) => new Set(previous).add(title));
   const close = (title: string) =>
@@ -71,6 +73,13 @@ export function Inspector({
   ) {
     setHandledFocus(focusedOption.timestamp);
     open(focusedTitle);
+  }
+
+  const problemSections = listProblemSections(spec.sections, problems);
+  const newSections = problemSections.filter((title) => !handledSections.includes(title));
+  if (newSections.length > 0 || problemSections.length !== handledSections.length) {
+    setHandledSections(problemSections);
+    setOpened((previous) => new Set([...previous, ...newSections]));
   }
 
   return (
