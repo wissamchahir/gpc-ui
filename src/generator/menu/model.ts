@@ -4,7 +4,13 @@ import type { Panel } from "../panel/read.ts";
 import type { Words } from "../words/read.ts";
 import type { ControlRole } from "./schema/controls.ts";
 import type { ListStyle } from "./schema/style.ts";
-import type { BarPlace, DialogButtons, HoldLook, SpinnerCorner } from "./schema/file.ts";
+import type {
+  ParsedMenuFile,
+  BarPlace,
+  DialogButtons,
+  HoldLook,
+  SpinnerCorner,
+} from "./schema/file.ts";
 import type { FullAnchor } from "./schema/full-look.ts";
 import type { SavedShow, SavedThen } from "../saved/schema.ts";
 import type { Then } from "./schema/then.ts";
@@ -235,13 +241,7 @@ export interface Menu {
     wakeOn: "menu" | "button";
   } | null;
   words: Words;
-  splash: {
-    pixels: string[] | null;
-    text: string | null;
-    milliseconds: number;
-    isInverted: boolean;
-    font: TextSize;
-  } | null;
+  splash: NonNullable<ParsedMenuFile["splash"]> | null;
   welcome: {
     title: string;
     lines: string[];

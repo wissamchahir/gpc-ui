@@ -163,10 +163,12 @@ const buildFileWithStart = (
   ...start,
 });
 
-export const SPLASH_TEXT = buildFileWithStart({ splash: { text: "RAPID FIRE", seconds: 1 } });
+export const SPLASH_TEXT = buildFileWithStart({
+  splash: { seconds: 1, parts: [{ kind: "text", x: 29, y: 27, text: "RAPID FIRE" }] },
+});
 
 export const SPLASH_WELCOME = buildFileWithStart({
-  splash: { pixels: LOGO, seconds: 0.5 },
+  splash: { seconds: 0.5, parts: [{ kind: "picture", x: 56, y: 28, pixels: LOGO }] },
   welcome: {
     title: "WELCOME",
     lines: ["Hold L2 and press", "OPTIONS to open."],
@@ -176,11 +178,13 @@ export const SPLASH_WELCOME = buildFileWithStart({
 
 export const RESTYLED_START = buildFileWithStart(
   {
-    splash: { text: "RAPID FIRE", seconds: 1 },
+    splash: {
+      seconds: 1,
+      parts: [{ kind: "text", text: "RAPID FIRE", font: "medium", invert: true, x: 9, y: 23 }],
+    },
     welcome: { title: "HELLO", lines: ["L2 + OPTIONS", "opens the menu."] },
   },
   {
-    splash: { invert: true, fontSize: "medium" },
     welcome: { border: 1, padding: 1, spacing: 4, align: "left" },
     welcomeTitle: { invert: false, align: "left" },
   },

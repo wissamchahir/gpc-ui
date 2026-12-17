@@ -7,6 +7,7 @@ import { stepsPart } from "../steps/part.ts";
 import { tabMemoryPart } from "../tabs/memory.ts";
 import { tabsPart } from "../tabs/part.ts";
 import { picturePart } from "../picture/part.ts";
+import { canvasPart } from "../canvas/part.ts";
 import { startPart } from "../start/part.ts";
 import { inputPart } from "../input/part.ts";
 import { statusPart } from "../status/part.ts";
@@ -38,6 +39,7 @@ export const LIBRARY_PARTS: readonly LibraryPart[] = [
   tabMemoryPart,
   tabsPart,
   picturePart,
+  canvasPart,
   startPart,
   inputPart,
   statusPart,

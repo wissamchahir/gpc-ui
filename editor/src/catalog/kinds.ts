@@ -18,7 +18,7 @@ import { rangeSchema } from "gpc-ui/generator/range/schema.ts";
 import { screenSaverSchema } from "gpc-ui/generator/screen-saver/schema.ts";
 import { severalSchema } from "gpc-ui/generator/several/schema.ts";
 import { spinnerSchema } from "gpc-ui/generator/spinner/schema.ts";
-import { splashSchema } from "gpc-ui/generator/splash/schema.ts";
+import { splashSchema } from "gpc-ui/generator/canvas/splash.ts";
 import { statusSchema } from "gpc-ui/generator/status/schema.ts";
 import { stepsSchema } from "gpc-ui/generator/steps/schema.ts";
 import { switchSchema } from "gpc-ui/generator/switch/schema.ts";
@@ -133,7 +133,7 @@ type ScreenSource = {
 };
 
 const SCREEN_SOURCES: Readonly<Record<ScreenKey, ScreenSource>> = {
-  splash: { label: "Splash", schema: splashSchema, nameKey: "text" },
+  splash: { label: "Splash", schema: splashSchema, nameKey: null },
   welcome: { label: "Welcome", schema: welcomeSchema, nameKey: "title" },
   status: { label: "Status", schema: statusSchema, nameKey: null },
   screenSaver: { label: "Screen saver", schema: screenSaverSchema, nameKey: "text" },

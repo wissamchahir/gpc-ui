@@ -1,3 +1,4 @@
+import { DEFAULT_SPLASH_SECONDS } from "gpc-ui/generator/canvas/splash.ts";
 import type { JsonObject } from "../document/json.ts";
 import { SUB_MENU_LABEL, type ItemKey, type ScreenKey } from "./kinds.ts";
 
@@ -64,7 +65,7 @@ export const PAGE_TEMPLATE = (identify: Identify): JsonObject => ({
 });
 
 export const SCREEN_TEMPLATES: Readonly<Record<ScreenKey, JsonObject>> = {
-  splash: { text: "MY SCRIPT" },
+  splash: { seconds: DEFAULT_SPLASH_SECONDS, parts: [] },
   welcome: { title: "Welcome", lines: ["Have fun"] },
   status: {},
   screenSaver: { after: 60 },

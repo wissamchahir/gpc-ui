@@ -6,21 +6,23 @@ import { partSchema, type Part } from "./schema.ts";
 
 const list = z.array(z.unknown(), { error: "Use a list of canvas parts." }).default([]);
 
+function describeIssues(issues: readonly z.core.$ZodIssue[], path: Path): Problem[] {
+  return findFailures(issues, path).map(({ problem, removals }) => ({
+    path: removals[0] ?? problem.path,
+    message: problem.message,
+  }));
+}
+
 export function readCanvas(input: unknown, path: Path) {
   const parts: Part[] = [];
   const notes: Problem[] = [];
   const result = list.safeParse(input);
-  if (!result.success) {
-    return {
-      parts,
-      notes: findFailures(result.error.issues, path).map((failure) => failure.problem),
-    };
-  }
+  if (!result.success) return { parts, notes: describeIssues(result.error.issues, path) };
   result.data.forEach((value, index) => {
     const where = [...path, index];
     const parsed = partSchema.safeParse(value);
     if (!parsed.success) {
-      for (const { problem } of findFailures(parsed.error.issues, where)) notes.push(problem);
+      for (const note of describeIssues(parsed.error.issues, where)) notes.push(note);
       return;
     }
     const placed = placePart(parsed.data);

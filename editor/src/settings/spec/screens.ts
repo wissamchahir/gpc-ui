@@ -464,14 +464,6 @@ export const SCREENS: readonly KindSpec[] = [
         isOptional: false,
         fields: [
           {
-            key: "pixels",
-            label: "Picture",
-            description: "The picture shown on the Zen screen when the script starts.",
-            control: "pixels",
-            width: 128,
-            height: 64,
-          },
-          {
             key: "seconds",
             label: "Shown for",
             description: "How long the splash stays on the screen.",
@@ -481,26 +473,6 @@ export const SCREENS: readonly KindSpec[] = [
             minimum: 0.1,
             maximum: 10,
             step: 0.1,
-          },
-        ],
-      },
-      {
-        title: SECTION_TITLES.look,
-        isOptional: true,
-        fields: [
-          {
-            key: "font",
-            label: "Text size",
-            description: "The size of the splash text.",
-            control: "segmented",
-            options: TEXT_SIZES,
-            fallback: "small",
-          },
-          {
-            key: "invert",
-            label: "Invert",
-            description: "Swaps light and dark pixels on the splash.",
-            control: "switch",
           },
         ],
       },

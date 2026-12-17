@@ -1,0 +1,50 @@
+function draw_canvas() {
+  cls_oled(OLED_BLACK);
+  for (scratch_first = 0; scratch_first < CANVAS_COUNT; scratch_first++) {
+    scratch_second = CANVAS_OFFSET[scratch_first];
+    scratch_third = CANVAS_X[scratch_first];
+    scratch_fourth = CANVAS_Y[scratch_first];
+    if (HAS_CANVAS_TEXT && CANVAS_KIND[scratch_first] == CANVAS_TEXT)
+      print(
+        scratch_third,
+        scratch_fourth,
+        CANVAS_FONT[scratch_second],
+        CANVAS_INK[scratch_second],
+        addr(CANVAS_STRINGS[scratch_second])
+      );
+    if (HAS_CANVAS_PICTURE && CANVAS_KIND[scratch_first] == CANVAS_PICTURE)
+      image_oled(
+        scratch_third,
+        scratch_fourth,
+        OLED_WHITE,
+        TRUE,
+        addr(CANVAS_IMAGES[scratch_second])
+      );
+    if (HAS_CANVAS_BOX && CANVAS_KIND[scratch_first] == CANVAS_BOX)
+      rect_oled(
+        scratch_third,
+        scratch_fourth,
+        CANVAS_WIDTH[scratch_second],
+        CANVAS_HEIGHT[scratch_second],
+        CANVAS_BOX_FILLED[scratch_second],
+        OLED_WHITE
+      );
+    if (HAS_CANVAS_LINE && CANVAS_KIND[scratch_first] == CANVAS_LINE)
+      line_oled(
+        scratch_third,
+        scratch_fourth,
+        CANVAS_TO_X[scratch_second],
+        CANVAS_TO_Y[scratch_second],
+        1,
+        OLED_WHITE
+      );
+    if (HAS_CANVAS_CIRCLE && CANVAS_KIND[scratch_first] == CANVAS_CIRCLE)
+      circle_oled(
+        scratch_third,
+        scratch_fourth,
+        CANVAS_RADIUS[scratch_second],
+        CANVAS_CIRCLE_FILLED[scratch_second],
+        OLED_WHITE
+      );
+  }
+}

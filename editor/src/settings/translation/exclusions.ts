@@ -82,12 +82,6 @@ export const EXCLUSIONS: readonly Exclusion[] = [
     isFirstProtected: true,
   },
   {
-    kindKey: "splash",
-    first: [filled("pixels")],
-    second: [filled("font")],
-    isFirstProtected: true,
-  },
-  {
     kindKey: "script",
     first: [missing("closeAfter")],
     second: [given("closeAfterSaves")],

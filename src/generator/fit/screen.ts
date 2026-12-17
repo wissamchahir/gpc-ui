@@ -18,7 +18,6 @@ import { countTextCharacters } from "../measure/text-width.ts";
 import { isTitlePositionVertical } from "../screens/title-position.ts";
 import { SELECTOR_ARROW_ROOM } from "../menu/limits.ts";
 import { readWelcomeFooter } from "../welcome/footer.ts";
-import { readWelcomeTitle } from "../welcome/title.ts";
 import type { RowOffsets } from "./row.ts";
 import type { readPanelData } from "../panel/data.ts";
 import { hasPoppingValues, listToastItems } from "../toast/capacity.ts";
@@ -95,13 +94,6 @@ function fitHorizontalTitle(screen: ScreenModel, layout: ScreenLayout, area: num
 function fitFirstScreen({ menu, index, area, layout }: FitContext) {
   if (!isFirstScreen(index)) return;
   const { measureInside, fit } = layout;
-  const splash = menu.file["splash"] as { text?: string; pixels?: unknown } | undefined;
-  if (splash && !splash.pixels)
-    fit(
-      "splash",
-      String(splash.text ?? readMenuName(menu)).length,
-      measureInside("splash", OLED_WIDTH),
-    );
   fit("status", readMenuName(menu).length, measureInside("status", area));
 }
 
@@ -129,15 +121,10 @@ function fitText({ width, height, layout }: FitContext) {
 }
 
 function fitWelcome({ menu, index, layout }: FitContext) {
-  if (!isFirstScreen(index) || !menu.file["welcome"]) return;
+  const { welcome } = menu.model;
+  if (!isFirstScreen(index) || !welcome) return;
   const { readOption, measureInset, measureInside, readFontSize, shrink, measureBar } = layout;
-  const welcome = menu.file["welcome"] as {
-    title?: unknown;
-    lines?: unknown[];
-    footer?: unknown;
-  };
-  const title = readWelcomeTitle(welcome);
-  const lines = (welcome.lines ?? []).map(String);
+  const { title, lines } = welcome;
   const footer = readWelcomeFooter(menu);
   const room = measureInside("welcome", OLED_WIDTH);
   const roomHeight =

@@ -37,7 +37,7 @@ test("keys: unknown keys are found at every level of the file", () => {
     {
       nmae: "x",
       status: { show: ["rapid_fire"], sleepafter: 30 },
-      splash: { text: "HI", secnds: 2 },
+      splash: { parts: [], secnds: 2 },
       welcome: { lines: ["Hi"], foter: "x" },
       profiles: { count: 2, renmae: true },
     },
@@ -155,8 +155,6 @@ test("a PNG file name or a threshold asks for rows of # and . drawn in the edito
     buildFile({}, [{ picture: "Logo", pixels: "logo.png" }]),
     buildFile({}, [{ picture: "Logo", pixels: ["#."], threshold: 100 }]),
     buildFile({}, [{ text: "Logo", body: "A logo", pixels: "logo.png" }]),
-    buildFile({ splash: { pixels: "logo.png" } }),
-    buildFile({ splash: { pixels: ["#."], threshold: 100 } }),
   ]) {
     assert.throws(
       () => readMenu(file),
@@ -167,13 +165,6 @@ test("a PNG file name or a threshold asks for rows of # and . drawn in the edito
       },
     );
   }
-});
-
-test("the splash accepts 0.1 to 10 seconds inclusive", () => {
-  for (const seconds of [0.1, 10])
-    assert.deepEqual(collectProblems(buildFile({ splash: { seconds } })), []);
-  for (const seconds of [0.09, 10.01])
-    assert.match(collectProblems(buildFile({ splash: { seconds } })).join("\n"), /0\.1 to 10/);
 });
 
 test("explicit text columns start at two", () => {
@@ -204,12 +195,11 @@ test("steps require two to eight pages", () => {
     assert.match(collectProblems(withPages(count)).join("\n"), /Add from 2 to 8 pages/);
 });
 
-test("Object prototype names cannot be used as timing options or fonts", () => {
+test("Object prototype names cannot be used as timing options", () => {
   for (const name of ["constructor", "toString"]) {
     assert.match(
       collectProblems(buildFile({ splash: { [name]: 1 } })).join("\n"),
       new RegExp(`"${name}" ${UNKNOWN_KEY}`),
     );
-    assert.match(collectProblems(buildFile({ splash: { font: name } })).join("\n"), /Pick one of/);
   }
 });

@@ -61,3 +61,25 @@ test("the reader applies the same placement and notes as the editor", () => {
     notes: notes.map((note) => ({ ...note, path: [...PATH, 0, ...note.path] })),
   });
 });
+
+test("an unknown font leaves a note on the font field", () => {
+  for (const font of ["constructor", "toString", "tiny"]) {
+    const { parts, notes } = readCanvas([{ kind: "text", text: "A", font }], PATH);
+    assert.deepEqual(parts, []);
+    assert.deepEqual(
+      notes.map((note) => note.path),
+      [[...PATH, 0, "font"]],
+    );
+  }
+});
+
+test("fields from another part kind are reported by name", () => {
+  const { notes } = readCanvas([{ kind: "picture", pixels: ["#"], radius: 2, filled: true }], PATH);
+  assert.deepEqual(
+    notes.map((note) => note.path),
+    [
+      [...PATH, 0, "radius"],
+      [...PATH, 0, "filled"],
+    ],
+  );
+});

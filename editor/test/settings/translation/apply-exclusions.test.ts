@@ -135,10 +135,6 @@ test("a screen saver text goes when the screen saver shows something else", () =
   });
 });
 
-test("a font is dropped while the splash has a picture", () => {
-  assert.deepEqual(edit("splash", { pixels: ["#"] }, { font: "large" }), { pixels: ["#"] });
-});
-
 test("closeAfterSaves is dropped while the menu never closes by itself", () => {
   assert.deepEqual(edit("script", {}, { closeAfterSaves: false }), {});
 });

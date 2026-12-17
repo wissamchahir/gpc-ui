@@ -27,7 +27,6 @@ import { readThen } from "./reader.ts";
 import { resolveReferences } from "./references.ts";
 import { addMenuScreen } from "../list/reader.ts";
 import { addTabs } from "../tabs/reader.ts";
-import { readSplash } from "../splash/reader.ts";
 import { readStatus } from "../status/reader.ts";
 import { readStyle } from "./screens/style.ts";
 import { checkText } from "./measure/text.ts";
@@ -214,7 +213,6 @@ function finishMenu(
   const status = readStatus(reader, dashboardScreens);
   checkName(reader);
 
-  const splash = readSplash(reader);
   const {
     confirmStart,
     dialog,
@@ -265,7 +263,7 @@ function finishMenu(
     afterDigits,
     code,
     status,
-    splash,
+    splash: file.splash ?? null,
     welcome,
     confirmStart,
     dialog,

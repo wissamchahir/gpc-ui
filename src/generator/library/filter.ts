@@ -45,7 +45,6 @@ const PART_SCREENS: Readonly<Partial<Record<PartName, ScreenPredicate>>> = {
   pager: isStepsScreen,
   tabs: (_menu, screen) => isTabbedScreen(screen),
   picture: isScreenOfKind("picture"),
-  splash: hasNoSource,
   welcome: hasNoSource,
   welcomeTitle: hasNoSource,
   welcomeFooter: hasNoSource,

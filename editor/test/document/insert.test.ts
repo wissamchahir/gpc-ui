@@ -28,7 +28,7 @@ test("insertItem adds the file requirements of the item", () => {
 
 test("insertScreen adds the screen", () => {
   const insertion = insertScreen(SAMPLE_FILE, "splash");
-  assert.deepEqual(insertion?.file["splash"], { text: "MY SCRIPT" });
+  assert.deepEqual(insertion?.file["splash"], { seconds: 1.5, parts: [] });
 });
 
 test("insertScreen keeps a screen that exists", () => {

@@ -28,7 +28,6 @@ const FILE_KEYS = [
   "marker",
 ];
 const WELCOME_KEYS = ["look", "font", "titleFont", "once"];
-const SPLASH_KEYS = ["font"];
 const STATUS_KEYS = ["values", "layout", "title", "dashboard", "sleepAfter", "wakeOn", "divider"];
 const PROFILES_KEYS = ["rename", "popup", "afterCopy", "afterRename"];
 const TOAST_KEYS = ["frame", "anchor", "font", "icon"];
@@ -123,7 +122,6 @@ function cleanFile(file: Source): void {
       (key === "look" && isListed(LOOKS, value)),
   );
   deleteKeys(file["welcome"], WELCOME_KEYS);
-  deleteKeys(file["splash"], SPLASH_KEYS);
   deleteKeys(file["status"], STATUS_KEYS);
   deleteKeys(file["profiles"], PROFILES_KEYS);
   cleanSave(file["save"]);

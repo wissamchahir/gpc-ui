@@ -1,3 +1,4 @@
+import { readSplashSeconds } from "gpc-ui/generator/canvas/splash.ts";
 import { compile, Zen } from "gpc-ui/simulator/index.ts";
 import type { MenuFile } from "../document/menu-file.ts";
 import { readAt } from "../document/path.ts";
@@ -15,7 +16,6 @@ export type CompileCache = (script: string) => Program | null;
 
 const COMPILE_CACHE_SIZE = 40;
 const SETTLE_MILLISECONDS = 40;
-const DEFAULT_SPLASH_SECONDS = 1.5;
 const SPLASH_MARGIN_MILLISECONDS = 100;
 const WELCOME_SETTLE_STEPS = 3;
 const CURSOR_STEP_LIMIT = 200;
@@ -65,7 +65,7 @@ function openMenu(zen: Zen, file: MenuFile): void {
 function waitForSplash(zen: Zen, file: MenuFile): void {
   if (file[SPLASH_KEY] === undefined) return;
   const seconds = readAt(file, [SPLASH_KEY, SECONDS_KEY]);
-  const duration = typeof seconds === "number" ? seconds : DEFAULT_SPLASH_SECONDS;
+  const duration = readSplashSeconds(seconds);
   zen.run(duration * MILLISECONDS_PER_SECOND + SPLASH_MARGIN_MILLISECONDS);
 }
 

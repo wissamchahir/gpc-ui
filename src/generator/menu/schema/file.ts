@@ -17,7 +17,7 @@ import { menuScreenSchema } from "./screen/menu.ts";
 import { profileSettingsSchema } from "../../profiles/settings-schema.ts";
 import { savedSchema } from "../../saved/schema.ts";
 import { screenSaverSchema } from "../../screen-saver/schema.ts";
-import { splashSchema } from "../../splash/schema.ts";
+import { splashSchema } from "../../canvas/splash.ts";
 import { statusSchema } from "../../status/schema.ts";
 import { buildStrictObject } from "./strict-object.ts";
 import { styleShape } from "./style.ts";
