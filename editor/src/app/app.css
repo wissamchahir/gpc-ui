@@ -1,30 +1,60 @@
 @layer components {
   .app {
+    --components-track: calc(var(--components-width) + var(--gap));
+    --settings-track: calc(var(--settings-width) + var(--gap));
     display: grid;
     grid-template-areas: "rail components center settings";
     grid-template-columns:
-      var(--head-height) var(--components-width) minmax(0, 1fr)
-      var(--settings-width);
+      calc(var(--head-height) + var(--gap)) var(--components-track) minmax(0, 1fr)
+      var(--settings-track);
     grid-template-rows: minmax(0, 1fr);
-    gap: var(--gap);
     block-size: var(--app-height);
     padding: var(--gap);
     isolation: isolate;
   }
 
-  .app__rail {
-    grid-area: rail;
+  .app[data-hidden~="components"] {
+    --components-track: 0;
   }
 
-  .app__components {
+  .app[data-hidden~="settings"] {
+    --settings-track: 0;
+  }
+
+  .app[data-hidden~="script"] .app__center {
+    --script-track: 0;
+  }
+
+  .app[data-motion="animated"],
+  .app[data-motion="animated"] .app__center {
+    transition-property: grid-template-columns, grid-template-rows;
+    transition-duration: var(--panel-duration);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .app__rail {
+    display: grid;
+    grid-area: rail;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--gap);
+    margin-inline-end: var(--gap);
+  }
+
+  .app__components-slot {
     grid-area: components;
   }
 
+  .app__components {
+    inline-size: var(--components-width);
+    block-size: var(--full);
+  }
+
   .app__center {
+    --script-track: calc(var(--script-height) + var(--gap));
     display: grid;
     grid-area: center;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto var(--script-height);
+    grid-template-rows: minmax(0, 1fr) var(--script-track);
     min-inline-size: 0;
     min-block-size: 0;
   }
@@ -33,13 +63,29 @@
     overflow: hidden;
   }
 
-  .app__settings {
+  .app__script-slot {
+    grid-template-rows: auto var(--script-height);
+  }
+
+  .app__settings-slot {
     grid-area: settings;
+  }
+
+  .app__settings {
+    inline-size: var(--settings-width);
+    block-size: var(--full);
   }
 
   .app__palette {
     position: absolute;
     inset: 0;
     z-index: var(--stack-popup);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app[data-motion="animated"],
+    .app[data-motion="animated"] .app__center {
+      transition: none;
+    }
   }
 }

@@ -1,0 +1,26 @@
+@layer components {
+  .panel-slot {
+    display: grid;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: var(--line-width);
+  }
+
+  .panel-slot[inert] {
+    visibility: hidden;
+    transition: visibility var(--instant) linear var(--panel-duration);
+  }
+
+  .panel-slot--left {
+    justify-items: start;
+  }
+
+  .panel-slot--right {
+    justify-items: end;
+  }
+
+  .panel-slot--bottom {
+    align-content: start;
+  }
+}

@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type TransitionEvent } from "react";
 import { AppRail } from "../app-rail/app-rail.tsx";
 import type { Place } from "../build/problem.ts";
 import { useBuild } from "../build/use-build.ts";
 import { Components } from "../components/components.tsx";
 import { useRemovals } from "../components/removal.ts";
 import type { MenuFile } from "../document/menu-file.ts";
+import { PanelSlot } from "../panels/panel-slot.tsx";
+import { PanelToggles } from "../panels/panel-toggles.tsx";
+import { usePanels } from "../panels/use-panels.ts";
 import { useEditor } from "../document/use-editor.ts";
 import { useAutosave } from "../files/use-autosave.ts";
 import { useFiles } from "../files/use-files.ts";
@@ -22,12 +25,17 @@ import { useShortcuts } from "./use-shortcuts.ts";
 import "./app.css";
 
 const SCRIPT_HEIGHT_PROPERTY = "--script-height";
+const TRACK_PROPERTIES: ReadonlySet<string> = new Set([
+  "grid-template-columns",
+  "grid-template-rows",
+]);
 
 export function App({ initialFile }: { initialFile: MenuFile }) {
   const editor = useEditor(initialFile);
   const build = useBuild(editor.file);
   const files = useFiles(editor, build);
   const removals = useRemovals(editor);
+  const panels = usePanels();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [focusedOption, focusOption] = useFocusRequest<string>();
@@ -36,14 +44,22 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
   const componentsPanel = useRef<HTMLElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const center = useRef<HTMLElement>(null);
-  const openPalette = () => setIsPaletteOpen(true);
+  const openPalette = () => {
+    panels.show("components");
+    setIsPaletteOpen(true);
+  };
+  const showOption = (key: string) => {
+    panels.show("settings");
+    focusOption(key);
+  };
   const showProblem = (place: Place) => {
     switch (place.kind) {
       case "component":
         editor.dispatch({ kind: "select", path: place.path });
-        if (place.field !== null) focusOption(place.field.key);
+        if (place.field !== null) showOption(place.field.key);
         return;
       case "code":
+        panels.show("script");
         focusCodeLine(place.line);
         return;
       default: {
@@ -66,21 +82,37 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
   }, [scriptHeight]);
 
   return (
-    <div className="app">
+    <div
+      className="app"
+      data-hidden={[...panels.hidden].join(" ")}
+      data-motion={panels.motion}
+      onTransitionEnd={(event: TransitionEvent<HTMLDivElement>) => {
+        if (TRACK_PROPERTIES.has(event.propertyName)) panels.settle();
+      }}
+    >
       <VisuallyHidden element="h1">GPC UI</VisuallyHidden>
-      <AppRail
-        editor={editor}
-        files={files}
-        isBuilt={build.kind === "built"}
-        className="app__rail"
-      />
-      <Components
-        editor={editor}
-        removals={removals}
-        panel={componentsPanel}
-        className="app__components"
-        onAdd={openPalette}
-      />
+      <div className="app__rail">
+        <AppRail
+          editor={editor}
+          files={files}
+          isBuilt={build.kind === "built"}
+          className="app__file-rail"
+        />
+        <PanelToggles panels={panels} />
+      </div>
+      <PanelSlot
+        edge="left"
+        isHidden={panels.hidden.has("components")}
+        className="app__components-slot"
+      >
+        <Components
+          editor={editor}
+          removals={removals}
+          panel={componentsPanel}
+          className="app__components"
+          onAdd={openPalette}
+        />
+      </PanelSlot>
       <main ref={center} className="app__center">
         <Stage
           editor={editor}
@@ -88,27 +120,39 @@ export function App({ initialFile }: { initialFile: MenuFile }) {
           preview={isPaletteOpen ? preview : null}
           fileError={files.error}
           className="app__stage"
-          onFocusOption={focusOption}
+          onFocusOption={showOption}
           onShowProblem={showProblem}
         />
-        <Resizer height={scriptHeight} onChange={setScriptHeight} />
-        <Script
-          build={build}
-          isCopied={files.isCopied}
-          onCopy={files.copyScript}
-          focusedLine={focusedCodeLine}
-          className="app__script"
-        />
+        <PanelSlot
+          edge="bottom"
+          isHidden={panels.hidden.has("script")}
+          className="app__script-slot"
+        >
+          <Resizer height={scriptHeight} area={center} onChange={setScriptHeight} />
+          <Script
+            build={build}
+            isCopied={files.isCopied}
+            onCopy={files.copyScript}
+            focusedLine={focusedCodeLine}
+            className="app__script"
+          />
+        </PanelSlot>
       </main>
-      <Settings
-        editor={editor}
-        removals={removals}
-        focusedOption={focusedOption}
-        problems={build.kind === "failed" ? build.problems : []}
-        nameInput={nameInput}
-        className="app__settings"
-        onAdd={openPalette}
-      />
+      <PanelSlot
+        edge="right"
+        isHidden={panels.hidden.has("settings")}
+        className="app__settings-slot"
+      >
+        <Settings
+          editor={editor}
+          removals={removals}
+          focusedOption={focusedOption}
+          problems={build.kind === "failed" ? build.problems : []}
+          nameInput={nameInput}
+          className="app__settings"
+          onAdd={openPalette}
+        />
+      </PanelSlot>
       <Palette
         editor={editor}
         isOpen={isPaletteOpen}

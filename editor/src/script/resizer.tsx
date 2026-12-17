@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import "./resizer.css";
 
 const MINIMUM_HEIGHT = 120;
@@ -15,7 +22,11 @@ type ResizeStart = {
   readonly available: number;
 };
 
-type ResizerProperties = { height: number; onChange: (height: number) => void };
+type ResizerProperties = {
+  height: number;
+  area: RefObject<HTMLElement | null>;
+  onChange: (height: number) => void;
+};
 
 const findMaximumHeight = (available: number): number =>
   Math.max(MINIMUM_HEIGHT, available - STAGE_MINIMUM);
@@ -23,23 +34,21 @@ const findMaximumHeight = (available: number): number =>
 const clampHeight = (height: number, available: number): number =>
   Math.round(Math.min(Math.max(height, MINIMUM_HEIGHT), findMaximumHeight(available)));
 
-const measureAvailable = (element: HTMLElement): number =>
-  element.parentElement?.getBoundingClientRect().height ?? window.innerHeight;
+const measureAvailable = (area: RefObject<HTMLElement | null>): number =>
+  area.current?.getBoundingClientRect().height ?? window.innerHeight;
 
-export function Resizer({ height, onChange }: ResizerProperties) {
+export function Resizer({ height, area, onChange }: ResizerProperties) {
   const resize = useRef<ResizeStart | null>(null);
-  const [separator, setSeparator] = useState<HTMLDivElement | null>(null);
   const [available, setAvailable] = useState<number | null>(null);
   useEffect(() => {
-    const parent = separator?.parentElement;
-    if (parent === null || parent === undefined) return;
-    const observer = new ResizeObserver(() => setAvailable(parent.getBoundingClientRect().height));
-    observer.observe(parent);
+    const element = area.current;
+    if (element === null) return;
+    const observer = new ResizeObserver(() => setAvailable(element.getBoundingClientRect().height));
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [separator]);
+  }, [area]);
   return (
     <div
-      ref={setSeparator}
       className="resizer"
       role="separator"
       aria-orientation="horizontal"
@@ -53,7 +62,7 @@ export function Resizer({ height, onChange }: ResizerProperties) {
         resize.current = {
           pointer: event.clientY,
           height,
-          available: measureAvailable(event.currentTarget),
+          available: measureAvailable(area),
         };
       }}
       onPointerMove={(event) => {
@@ -68,7 +77,7 @@ export function Resizer({ height, onChange }: ResizerProperties) {
         const step = KEY_STEPS[event.key];
         if (step === undefined) return;
         event.preventDefault();
-        onChange(clampHeight(height + step, measureAvailable(event.currentTarget)));
+        onChange(clampHeight(height + step, measureAvailable(area)));
       }}
     />
   );

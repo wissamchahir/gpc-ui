@@ -26,6 +26,14 @@
     background-clip: padding-box;
   }
 
+  .icon-button[aria-pressed="true"] {
+    color: var(--text-strong);
+  }
+
+  .icon-button[aria-pressed="false"] {
+    color: var(--text-faint);
+  }
+
   .icon-button:hover {
     background-color: var(--surface-raised);
     color: var(--text-strong);

@@ -1,0 +1,8 @@
+@layer components {
+  .panel-toggles {
+    display: flex;
+    flex-direction: column;
+    background: var(--page-background);
+    box-shadow: 0 0 0 var(--line-width) var(--panel-line);
+  }
+}
