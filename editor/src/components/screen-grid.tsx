@@ -1,3 +1,4 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { readName } from "../catalog/describe.ts";
 import { SCREEN_KINDS, type ScreenKind } from "../catalog/kinds.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
@@ -22,14 +23,13 @@ function Slot({ editor, kind, drag, onRemove }: SlotProperties) {
   if (editor.file[screenKey] === undefined)
     return (
       <div className="layer layer--cell layer--off">
-        <button
-          type="button"
+        <BaseButton
           className="layer__button"
           onClick={() => editor.dispatch({ kind: "add-screen", key: screenKey })}
         >
           <span className="layer__title">{label}</span>
           <span className="layer__note layer__note--text">{HIDDEN_NOTE}</span>
-        </button>
+        </BaseButton>
       </div>
     );
   const name = readName(editor.file, [screenKey]);

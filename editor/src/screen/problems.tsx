@@ -1,3 +1,4 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { Popover } from "@base-ui/react/popover";
 import { useState } from "react";
 import type { Place, Problem } from "../build/problem.ts";
@@ -49,8 +50,7 @@ export function Problems({ problems, onShow }: ProblemsProperties) {
             <ul>
               {problems.map((problem, index) => (
                 <li key={index}>
-                  <button
-                    type="button"
+                  <BaseButton
                     className="problems__problem"
                     onClick={() => {
                       setIsOpen(false);
@@ -59,7 +59,7 @@ export function Problems({ problems, onShow }: ProblemsProperties) {
                   >
                     <span className="problems__place">{describePlace(problem.place)}</span>
                     <span className="problems__message">{problem.message}</span>
-                  </button>
+                  </BaseButton>
                 </li>
               ))}
             </ul>

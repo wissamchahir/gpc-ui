@@ -1,3 +1,4 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { useCopied } from "../clipboard/use-copied.ts";
 import { formatSettingName } from "../document/setting-reference.ts";
 import { VisuallyHidden } from "../design-system/visually-hidden/visually-hidden.tsx";
@@ -9,14 +10,13 @@ export function SettingName({ identifier }: { identifier: string }) {
   return (
     <div className="setting-name">
       <code className="setting-name__code">{name}</code>
-      <button
-        type="button"
+      <BaseButton
         className="setting-name__copy"
         aria-label={`Copy ${name}`}
         onClick={() => copier.copy(name)}
       >
         {copier.isCopied ? "Copied" : "Copy"}
-      </button>
+      </BaseButton>
       <VisuallyHidden element="span" role="status">
         {copier.isCopied ? `Copied ${name}` : ""}
       </VisuallyHidden>

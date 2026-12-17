@@ -1,3 +1,4 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { useState } from "react";
 import { describe, readName } from "../catalog/describe.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
@@ -106,8 +107,7 @@ export function Layer(properties: LayerProperties) {
         {isRenaming ? (
           <div className="layer__button">{content}</div>
         ) : (
-          <button
-            type="button"
+          <BaseButton
             className="layer__button"
             aria-current={isSelected ? "true" : undefined}
             onClick={() => editor.dispatch({ kind: "select", path })}
@@ -115,7 +115,7 @@ export function Layer(properties: LayerProperties) {
             onKeyDown={handleKey}
           >
             {content}
-          </button>
+          </BaseButton>
         )}
       </div>
     </ContextMenu>
