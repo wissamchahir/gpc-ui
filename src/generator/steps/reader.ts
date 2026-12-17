@@ -5,7 +5,13 @@ import { buildPlainLine, addFinish } from "../action/finish.ts";
 import { FONT_CELL } from "../menu/measure/geometry.ts";
 import { LINE_CHARACTERS, STEP_LINES } from "../menu/limits.ts";
 import { addReservedScreen, readScreenTitle } from "../menu/reader.ts";
-import { checkText, describeTooLong, flattenLines, wrap } from "../menu/measure/text.ts";
+import {
+  checkText,
+  describeTooLong,
+  flattenLines,
+  measureOverflow,
+  wrap,
+} from "../menu/measure/text.ts";
 import type { Path } from "../menu/problem.ts";
 
 export function readStepsItem(
@@ -50,6 +56,7 @@ function addSteps(reader: Reader, item: ItemOf<"steps">, where: Path): ScreenSlo
       reportProblem(
         [...pageWhere, "title"],
         describeTooLong(pageTitle, room, ` beside "2/${given.length}" in the title bar`),
+        measureOverflow(pageTitle, room),
       );
     checkText(flattenLines(body), [...pageWhere, "body"], reportProblem);
     const lines = wrap(body, LINE_CHARACTERS);

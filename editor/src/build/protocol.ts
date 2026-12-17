@@ -20,11 +20,16 @@ export function readBuildRequest(value: unknown): BuildRequest | null {
 const isPathSegment = (value: unknown): value is string | number =>
   typeof value === "string" || typeof value === "number";
 
+const isOverflow = (value: unknown): boolean =>
+  value === undefined ||
+  (isRecord(value) && typeof value["length"] === "number" && typeof value["limit"] === "number");
+
 const isProblem = (value: unknown): value is Problem =>
   isRecord(value) &&
   typeof value["message"] === "string" &&
   Array.isArray(value["path"]) &&
-  value["path"].every(isPathSegment);
+  value["path"].every(isPathSegment) &&
+  isOverflow(value["overflow"]);
 
 const isProblemList = (value: unknown): value is readonly Problem[] =>
   Array.isArray(value) && value.every(isProblem);

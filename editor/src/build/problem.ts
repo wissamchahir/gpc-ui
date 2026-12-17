@@ -1,5 +1,5 @@
 import { replaceMentions } from "gpc-ui/generator/menu/mention.ts";
-import type { Problem as BuildProblem } from "gpc-ui/generator/menu/problem.ts";
+import type { Overflow, Problem as BuildProblem } from "gpc-ui/generator/menu/problem.ts";
 import { describe, readName } from "../catalog/describe.ts";
 import { SCRIPT_KIND, type Kind } from "../catalog/kinds.ts";
 import { isJsonObject } from "../document/json.ts";
@@ -27,7 +27,13 @@ type CodePlace = { readonly kind: "code"; readonly line: number | null };
 
 export type Place = ComponentPlace | CodePlace;
 
-export type Problem = { readonly message: string; readonly place: Place };
+export type TextOverflow = Overflow & { readonly text: string };
+
+export type Problem = {
+  readonly message: string;
+  readonly place: Place;
+  readonly overflow: TextOverflow | null;
+};
 
 type Component = { readonly path: Path; readonly kind: Kind };
 
@@ -80,10 +86,17 @@ function nameMention(kind: Kind, fileKey: string): string {
 const writeMessage = (problem: BuildProblem, kind: Kind): string =>
   upperFirst(replaceMentions(problem.message, (key) => nameMention(kind, key)));
 
+function readOverflow(file: MenuFile, { path, overflow }: BuildProblem): TextOverflow | null {
+  if (overflow === undefined) return null;
+  const text = readAt(file, path);
+  return { ...overflow, text: typeof text === "string" ? text : "" };
+}
+
 function locateComponent(file: MenuFile, problem: BuildProblem): Problem {
   const { path, kind } = findComponent(file, problem.path);
   return {
     message: writeMessage(problem, kind),
+    overflow: readOverflow(file, problem),
     place: {
       kind: "component",
       path,
@@ -97,6 +110,7 @@ function locateCode(problem: BuildProblem): Problem {
   const [, index] = problem.path;
   return {
     message: writeMessage(problem, SCRIPT_KIND),
+    overflow: null,
     place: { kind: "code", line: typeof index === "number" ? index + 1 : null },
   };
 }

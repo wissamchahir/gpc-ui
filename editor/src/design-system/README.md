@@ -68,6 +68,7 @@ Components read only tokens.
 | Switch               | Turns a setting on or off.                  | `switch/switch.tsx`                             |
 | Switch row           | Labels a switch.                            | `switch-row/switch-row.tsx`                     |
 | Table field          | Edits a small table.                        | `table-field/table-field.tsx`                   |
+| Text count           | Counts the characters of a too long text.   | `text-count/text-count.tsx`                     |
 | Text field           | Takes a short text.                         | `text-field/text-field.tsx`                     |
 | Tiles field          | Lays out a dashboard.                       | `tiles-field/tiles-field.tsx`                   |
 | Tooltip              | Names a control on hover.                   | `tooltip/tooltip.tsx`                           |

@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useId, type RefObject } from "react";
 import type { FocusRequest } from "../app/focus-request.ts";
 import { describe } from "../catalog/describe.ts";
 import { isSettingKind } from "../catalog/kinds.ts";
@@ -11,18 +11,17 @@ import type { Removals } from "../components/removal.ts";
 import { readSelectedPath } from "../document/editor.ts";
 import { readIdentifier } from "../document/identifiers.ts";
 import { isJsonObject } from "../document/json.ts";
+import { readMenuController } from "../document/menu-controller.ts";
 import { formatPath, lastIndexOf, readAt, type Path } from "../document/path.ts";
 import { MENU_KEY } from "../document/structure.ts";
 import type { Editor } from "../document/use-editor.ts";
 import type { Problem } from "../build/problem.ts";
-import {
-  filterComponentProblems,
-  readFieldMessages,
-  readOtherMessages,
-} from "./component-problems.ts";
+import { countText, filterComponentProblems, readOtherMessages } from "./component-problems.ts";
 import { EmptySettings } from "./empty-settings.tsx";
 import { FieldProblems } from "./field-problems.tsx";
 import { Inspector } from "./inspector/inspector.tsx";
+import { readText } from "./inspector/read-value.ts";
+import { hasSharedFields, HELP } from "./inspector/shared-fields.ts";
 import { NameField } from "./name-field.tsx";
 import { findSpec } from "./spec/find-spec.ts";
 import { SettingName } from "./setting-name.tsx";
@@ -50,6 +49,7 @@ export function Settings({
   className,
   onAdd,
 }: SettingsProperties) {
+  const nameProblemsIdentifier = useId();
   const path = readSelectedPath(editor.selection);
   const kind = path === null ? null : describe(editor.file, path);
   const node = path === null ? undefined : readAt(editor.file, path);
@@ -59,8 +59,18 @@ export function Settings({
   const identifier = readIdentifier(editor.file, path);
   const here = filterComponentProblems(problems, path);
   const fieldKeys = spec.sections.flatMap((section) => section.fields.map((field) => field.key));
-  const placedKeys = kind.nameKey === null ? fieldKeys : [...fieldKeys, kind.nameKey];
+  const placedKeys = [
+    ...fieldKeys,
+    ...(kind.nameKey === null ? [] : [kind.nameKey]),
+    ...(hasSharedFields(kind) ? HELP.keys : []),
+  ];
   const otherMessages = readOtherMessages(here, placedKeys);
+  const name =
+    kind.nameKey === null ? null : { key: kind.nameKey, text: readText(node[kind.nameKey]) };
+  const nameReport =
+    name === null
+      ? null
+      : countText(here, { ...name, controller: readMenuController(editor.file) });
   return (
     <Panel element="aside" label="Settings" className={joinClassNames("settings", className)}>
       <PanelHead title={spec.label}>
@@ -72,20 +82,24 @@ export function Settings({
       </PanelHead>
       <ScrollArea direction="vertical" className="panel__fill" key={formatPath(path)}>
         <div className="settings__content">
-          {kind.nameKey !== null && (
+          {name !== null && nameReport !== null && (
             <div className="settings__identity">
               <NameField
                 editor={editor}
                 path={path}
+                nameKey={name.key}
+                value={name.text}
                 placeholder={spec.label}
                 isAdded={editor.selection.kind === "added"}
+                overflow={nameReport.overflow}
+                describedBy={nameReport.messages.length === 0 ? undefined : nameProblemsIdentifier}
                 reference={nameInput}
                 focusedOption={focusedOption}
               />
               {isSettingKind(kind) && identifier !== null && (
                 <SettingName identifier={identifier} />
               )}
-              <FieldProblems messages={readFieldMessages(here, kind.nameKey)} />
+              <FieldProblems messages={nameReport.messages} identifier={nameProblemsIdentifier} />
             </div>
           )}
           <FieldProblems messages={otherMessages} className="settings__problems" />

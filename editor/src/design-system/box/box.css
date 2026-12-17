@@ -57,6 +57,10 @@
     white-space: nowrap;
   }
 
+  .box__count {
+    padding-inline-end: var(--inset-control);
+  }
+
   .box__affix--start {
     padding-inline: var(--inset-control) 0;
   }

@@ -19,6 +19,7 @@ import { TilesField } from "../../design-system/tiles-field/tiles-field.tsx";
 import type { Tile } from "../../design-system/tiles-field/tile.ts";
 import { UnitField } from "../../design-system/unit-field/unit-field.tsx";
 import { listSettingReferences } from "../../document/list-setting-references.ts";
+import { readMenuController } from "../../document/menu-controller.ts";
 import type { MenuFile } from "../../document/menu-file.ts";
 import type { Path } from "../../document/path.ts";
 import type { ButtonMap } from "../fields/button-map/button-map.ts";
@@ -28,6 +29,7 @@ import { ProfilesField } from "../fields/profiles/profiles-field.tsx";
 import type { Profiles } from "../fields/profiles/profiles.ts";
 import { WordingField } from "../fields/wording/wording-field.tsx";
 import type { Words } from "../fields/wording/words.ts";
+import type { Overflow } from "gpc-ui/generator/menu/problem.ts";
 import type { Field } from "../spec/field.ts";
 import { MESSAGES } from "../spec/messages.ts";
 import type { Values } from "../translation/values.ts";
@@ -56,18 +58,19 @@ type RenderFieldProperties = {
   field: Field;
   file: MenuFile;
   values: Values;
+  overflow: Overflow | null;
+  describedBy: string | undefined;
   onChange: (changes: Values) => void;
   onReference: (key: string, target: Path | null) => void;
 };
-
-const readController = (values: Values) =>
-  values["controller"] === "xbox" ? "xbox" : "playstation";
 
 export function RenderField({
   kindKey,
   field,
   file,
   values,
+  overflow,
+  describedBy,
   onChange,
   onReference,
 }: RenderFieldProperties) {
@@ -78,7 +81,13 @@ export function RenderField({
     case "text":
       return (
         <Row label={label} description={description}>
-          <TextField value={readText(value)} placeholder={field.placeholder} onChange={put} />
+          <TextField
+            value={readText(value)}
+            placeholder={field.placeholder}
+            overflow={overflow}
+            describedBy={describedBy}
+            onChange={put}
+          />
         </Row>
       );
     case "variable":
@@ -300,7 +309,7 @@ export function RenderField({
             label={label}
             value={readChoice(value)}
             fallback={field.fallback}
-            controller={readController(values)}
+            controller={readMenuController(file)}
             onChange={put}
           />
         </Row>
@@ -358,7 +367,7 @@ export function RenderField({
       return (
         <ButtonMapField
           value={readRecord<ButtonMap>(value)}
-          controller={readController(values)}
+          controller={readMenuController(file)}
           onChange={(map) => put(Object.keys(map).length === 0 ? undefined : map)}
         />
       );

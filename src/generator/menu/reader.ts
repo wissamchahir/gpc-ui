@@ -29,7 +29,7 @@ import type {
 } from "./model.ts";
 import { checkText } from "./measure/text.ts";
 import { SETTING_ID_MESSAGE } from "./schema/require/setting-id.ts";
-import type { Path } from "./problem.ts";
+import type { Overflow, Path } from "./problem.ts";
 
 export const SCREEN_NAME_PREFIX = "SCREEN_";
 const ACTION_NAME_PREFIX = "ACTION_";
@@ -50,7 +50,7 @@ export interface ScreenSlot {
 
 export type Say = (text: string) => string;
 
-export type ReportProblem = (where: Path, message: string) => void;
+export type ReportProblem = (where: Path, message: string, overflow?: Overflow) => void;
 
 interface OnlyReference {
   row: Row;

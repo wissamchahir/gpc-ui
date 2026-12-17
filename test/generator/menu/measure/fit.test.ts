@@ -4,6 +4,7 @@ import type { Item } from "../../../../src/generator/menu/schema/items.ts";
 import { readResolvedMenu } from "../../../../src/generator/resolve/read.ts";
 import type { DrawingItem, MenuFile } from "../../../../src/generator/generate/menu-file.ts";
 import { collectProblems } from "../../../collect-problems.ts";
+import { collectOverflows } from "../../../collect-overflows.ts";
 import { requireValue } from "../../../require-value.ts";
 
 const SHOW_FIRST_SETTING = { code: "main { show_value(0); }" };
@@ -97,4 +98,29 @@ test("fit: a menu over the screen limit reports the same limit once", () => {
     ["menu: The menu has 257 screens, and only 255 fit. Take some out."],
     problems.slice(0, 3).join("\n"),
   );
+});
+
+test("fit: a label too long for its row reports its length and limit", () => {
+  const label = "Fire mode";
+  const overflows = collectOverflows({
+    name: "Fit",
+    menu: { items: [{ choice: label, id: "fire", options: ["Fire Only", "Hold"] }] },
+  });
+  assert.deepEqual(overflows, [{ key: "choice", length: label.length, limit: 7 }]);
+});
+
+test("fit: a label too long for a quick message reports its length and limit", () => {
+  const overflows = collectOverflows(
+    buildPagedFile({ switch: LONG_LABEL, id: "fire" }, SHOW_FIRST_SETTING),
+  );
+  assert.deepEqual(overflows, [{ key: "switch", length: LONG_LABEL.length, limit: 17 }]);
+});
+
+test("fit: a fold too long for its line reports its length and limit", () => {
+  const label = "Everything about rapid fire";
+  const [overflow] = collectOverflows({
+    name: "Fit",
+    menu: { items: [{ header: label, fold: true, items: [{ switch: "Burst", id: "burst" }] }] },
+  });
+  assert.equal(overflow?.length, label.length);
 });

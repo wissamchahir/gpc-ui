@@ -24,7 +24,8 @@ import { MenuError } from "../error.ts";
 import type { BigInfo, Menu, Row, Screen, Setting } from "../model.ts";
 import type { ResolvedReader } from "../reader.ts";
 import { SYMBOL_WIDTH } from "../row/icons.ts";
-import { checkText, describeTooLong } from "./text.ts";
+import { checkText, describeTooLong, measureOverflow } from "./text.ts";
+import { checkTextLength } from "../validation/text-length.ts";
 import { mention } from "../mention.ts";
 import type { Path, Problem } from "../problem.ts";
 import { OLED_WIDTH } from "../../../simulator/display/oled.ts";
@@ -84,8 +85,7 @@ function checkSymbolRows(reader: ResolvedReader): void {
 function checkGridLabels(reader: ResolvedReader, screen: Screen): void {
   const { reportProblem } = reader;
   for (const row of screen.rows) {
-    if (row.label.length > LINE_CHARACTERS)
-      reportProblem(row.source, describeTooLong(row.label, LINE_CHARACTERS, " under the icons"));
+    checkTextLength(row.label, row.source, LINE_CHARACTERS, reportProblem, " under the icons");
     checkText(row.label, row.source, reportProblem);
   }
   if (!screen.rows.some((row) => row.when === NO_CONDITION))
@@ -135,10 +135,12 @@ function checkHeadingRow({ reader }: ListContext, row: Row): void {
     cell,
     style: { text },
   } = reader;
-  if (row.label.length * cell.width > HEADING_ROOM)
+  const room = Math.floor(HEADING_ROOM / cell.width);
+  if (row.label.length > room)
     reportProblem(
       row.source,
-      describeTooLongInFont(row.label, Math.floor(HEADING_ROOM / cell.width), text),
+      describeTooLongInFont(row.label, room, text),
+      measureOverflow(row.label, room),
     );
 }
 
@@ -148,15 +150,12 @@ function checkFoldRow({ reader }: ListContext, row: Row): void {
     cell,
     style: { text },
   } = reader;
-  if (row.label.length * cell.width + FOLD_MARK > HEADING_ROOM)
+  const room = Math.floor((HEADING_ROOM - FOLD_MARK) / cell.width);
+  if (row.label.length > room)
     reportProblem(
       row.source,
-      describeTooLongInFont(
-        row.label,
-        Math.floor((HEADING_ROOM - FOLD_MARK) / cell.width),
-        text,
-        " beside its mark",
-      ),
+      describeTooLongInFont(row.label, room, text, " beside its mark"),
+      measureOverflow(row.label, room),
     );
 }
 
@@ -166,8 +165,7 @@ function checkBigRow(context: ListContext, row: Row, big: BigInfo): void {
   const visibleRows = countRowsThatFit(hasHints, screen, style);
   checkText(row.label, row.source, reportProblem);
   const bigLabelCharacters = Math.floor((listRight - markerWidth) / FONT_CELL.small.width);
-  if (row.label.length > bigLabelCharacters)
-    reportProblem(row.source, describeTooLong(row.label, bigLabelCharacters, " above a big value"));
+  checkTextLength(row.label, row.source, bigLabelCharacters, reportProblem, " above a big value");
   if (big.span > visibleRows)
     reportProblem(
       row.source,
@@ -220,14 +218,14 @@ function checkLabelRoom(context: ListContext, row: Row): void {
     reportProblem(
       row.source,
       `"${row.label}" is ${row.label.length} characters, and only ${room} fit with its value. Shorten the label or its longest value${suggestSmallerText(style.text, ", or ")}.`,
+      measureOverflow(row.label, room),
     );
 }
 
 function checkPlainRow(context: ListContext, row: Row): void {
   const { reportProblem } = context.reader;
   checkText(row.label, row.source, reportProblem);
-  if (row.label.length > MAXIMUM_LABEL_CHARACTERS)
-    reportProblem(row.source, describeTooLong(row.label, MAXIMUM_LABEL_CHARACTERS));
+  checkTextLength(row.label, row.source, MAXIMUM_LABEL_CHARACTERS, reportProblem);
   checkLabelRoom(context, row);
 }
 
@@ -353,6 +351,7 @@ export function checkMessageLabels(menu: Menu, slots?: Map<number, number>): voi
       problems.push({
         path: findSettingSource(menu, index),
         message: describeTooLong(setting.label, MESSAGE_LABEL_CHARACTERS, " in a quick message"),
+        overflow: measureOverflow(setting.label, MESSAGE_LABEL_CHARACTERS),
       });
   }
   if (problems.length > 0) throw new MenuError(problems);

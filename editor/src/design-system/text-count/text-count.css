@@ -1,0 +1,11 @@
+@layer primitives {
+  .text-count {
+    flex: none;
+    color: var(--danger);
+    font-family: var(--font-number);
+    font-size: var(--text-number);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+}

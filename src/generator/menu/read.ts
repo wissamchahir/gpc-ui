@@ -141,8 +141,8 @@ function readBehavior(
 
 function readFile(file: ParsedMenuFile): Menu {
   const problems: Problem[] = [];
-  const reportProblem: ReportProblem = (path, message) => {
-    problems.push({ path, message });
+  const reportProblem: ReportProblem = (path, message, overflow) => {
+    problems.push(overflow === undefined ? { path, message } : { path, message, overflow });
   };
 
   const collected = collectMenu(file, reportProblem);

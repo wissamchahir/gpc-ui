@@ -1,6 +1,6 @@
 import type { WordsFile } from "../menu/schema/words.ts";
 import { HELP_CHARACTERS, LINE_CHARACTERS, PROFILE_NAME_CHARACTERS } from "../menu/limits.ts";
-import { describeTooLong } from "../menu/measure/text.ts";
+import { describeTooLong, measureOverflow } from "../menu/measure/text.ts";
 import { mention } from "../menu/mention.ts";
 import type { Path } from "../menu/problem.ts";
 import type { ReportProblem } from "../menu/reader.ts";
@@ -164,6 +164,7 @@ export function readWords(
       reportProblem(
         where,
         `"${expanded}" is ${shown.length} characters, and only ${limit} fit${isTemplated ? ` besides ${LABEL_PLACEHOLDER}` : ""}. Shorten it.`,
+        measureOverflow(shown, limit),
       );
     }
     return expanded;
@@ -255,14 +256,12 @@ function measureWordPlaces(words: Words): WordPlaces {
 export function checkWordsFit(words: Words, listCell: number, reportProblem: ReportProblem): void {
   const places = measureWordPlaces(words);
   const checkRoom = (where: Path, text: string, from: number, to: number, neighbor: string) => {
+    const room = Math.max(0, Math.floor((to - from) / CHARACTER_WIDTH));
     if (from + text.length * CHARACTER_WIDTH > to)
       reportProblem(
         where,
-        describeTooLong(
-          text,
-          Math.max(0, Math.floor((to - from) / CHARACTER_WIDTH)),
-          ` beside "${neighbor}"`,
-        ),
+        describeTooLong(text, room, ` beside "${neighbor}"`),
+        measureOverflow(text, room),
       );
   };
   for (const key of HINT_KEYS) {
@@ -312,12 +311,14 @@ export function checkWordsFit(words: Words, listCell: number, reportProblem: Rep
     reportProblem(
       [WORDS_KEY, switchWord === words.on ? "on" : "off"],
       `"${switchWord}" is ${switchWord.length} characters, and only ${valueCharacters} fit. Shorten it, or use a smaller ${mention("text")}.`,
+      measureOverflow(switchWord, valueCharacters),
     );
   const pickedCharacters = valueCharacters - PICKED_COUNT_CHARACTERS;
   if (words.picked.length > pickedCharacters)
     reportProblem(
       [WORDS_KEY, "picked"],
       `"${words.picked}" is ${words.picked.length} characters, and only ${pickedCharacters} fit after the count. Shorten it, or use a smaller ${mention("text")}.`,
+      measureOverflow(words.picked, pickedCharacters),
     );
 }
 

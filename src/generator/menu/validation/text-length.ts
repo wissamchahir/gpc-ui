@@ -1,4 +1,4 @@
-import { describeTooLong } from "../measure/text.ts";
+import { describeTooLong, measureOverflow } from "../measure/text.ts";
 import type { Path } from "../problem.ts";
 import type { ReportProblem } from "../reader.ts";
 
@@ -9,5 +9,6 @@ export function checkTextLength(
   reportProblem: ReportProblem,
   place = "",
 ): void {
-  if (text.length > maximum) reportProblem(where, describeTooLong(text, maximum, place));
+  if (text.length > maximum)
+    reportProblem(where, describeTooLong(text, maximum, place), measureOverflow(text, maximum));
 }

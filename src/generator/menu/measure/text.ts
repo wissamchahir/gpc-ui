@@ -3,7 +3,7 @@ import { GLYPH_TOKEN_PATTERN, NAMES } from "./glyphs.ts";
 import { HELP_CHARACTERS, LINE_CHARACTERS, TEXT_LINES } from "../limits.ts";
 import type { TextLine } from "../model.ts";
 import type { ReportProblem } from "../reader.ts";
-import type { Path } from "../problem.ts";
+import type { Overflow, Path } from "../problem.ts";
 import { NEEDS_TEXT } from "../schema/require/text.ts";
 
 const BOX_SIDE = 1;
@@ -52,8 +52,14 @@ export function checkHelpLength(help: string, where: Path, reportProblem: Report
     reportProblem(
       where,
       `"${help.slice(0, PREVIEW_CHARACTERS)}..." is ${help.length} characters, and only ${HELP_CHARACTERS} fit. Shorten it.`,
+      measureOverflow(help, HELP_CHARACTERS),
     );
 }
+
+export const measureOverflow = (text: string, limit: number): Overflow => ({
+  length: text.length,
+  limit,
+});
 
 export const describeTooLong = (text: string, limit: number, place = ""): string =>
   `"${text}" is ${text.length} characters, and only ${limit} fit${place}. Shorten it.`;
@@ -69,7 +75,8 @@ export function checkTextFits(
   reportProblem: ReportProblem,
 ): void {
   checkText(text, where, reportProblem);
-  if (text.length > limit) reportProblem(where, describeTooLong(text, limit));
+  if (text.length > limit)
+    reportProblem(where, describeTooLong(text, limit), measureOverflow(text, limit));
 }
 
 export function markLines(
