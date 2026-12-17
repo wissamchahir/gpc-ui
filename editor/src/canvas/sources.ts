@@ -9,7 +9,7 @@ import { EMPTY_FILE, type MenuFile } from "../document/menu-file.ts";
 export function readSources(file: MenuFile): Sources {
   const options = Object.fromEntries(Object.entries(file).filter(([key]) => !findScreenKind(key)));
   try {
-    return readMenuFile(parseOptions(removeIgnoredOptions(options)), true);
+    return readMenuFile(parseOptions(removeIgnoredOptions(options)));
   } catch (error) {
     if (!(error instanceof MenuError)) throw error;
     const name = file["name"];

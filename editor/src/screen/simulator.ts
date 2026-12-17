@@ -1,4 +1,5 @@
-import { readSplashSeconds } from "gpc-ui/generator/canvas/splash.ts";
+import { DURATIONS, readSeconds } from "gpc-ui/generator/canvas/duration.ts";
+import { convertSecondsToMilliseconds } from "gpc-ui/generator/menu/milliseconds.ts";
 import { compile, Zen } from "gpc-ui/simulator/index.ts";
 import type { ScreenKey } from "../catalog/kinds.ts";
 import type { MenuFile } from "../document/menu-file.ts";
@@ -21,7 +22,6 @@ const SETTLE_MILLISECONDS = 40;
 const SPLASH_MARGIN_MILLISECONDS = 100;
 const WELCOME_SETTLE_STEPS = 3;
 const CURSOR_STEP_LIMIT = 200;
-const MILLISECONDS_PER_SECOND = 1000;
 const SPLASH_KEY = "splash";
 const SECONDS_KEY = "seconds";
 
@@ -63,8 +63,8 @@ function openMenu(zen: Zen, file: MenuFile): void {
 function waitForSplash(zen: Zen, file: MenuFile): void {
   if (file[SPLASH_KEY] === undefined) return;
   const seconds = readAt(file, [SPLASH_KEY, SECONDS_KEY]);
-  const duration = readSplashSeconds(seconds);
-  zen.run(duration * MILLISECONDS_PER_SECOND + SPLASH_MARGIN_MILLISECONDS);
+  const duration = readSeconds(seconds, DURATIONS.splash);
+  zen.run(convertSecondsToMilliseconds(duration) + SPLASH_MARGIN_MILLISECONDS);
 }
 
 function skipToHome(zen: Zen, file: MenuFile): void {

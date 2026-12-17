@@ -22,3 +22,12 @@ test("waiting for Select clears the timer", () => {
 test("a duration alone shows the timer", () => {
   assert.deepEqual(readValues("welcome", { seconds: 3 }), { wait: false, seconds: 3 });
 });
+
+test("the timer shows the same limits and defaults as the script", () => {
+  assert.deepEqual(readValues("welcome", { seconds: 90 }), { wait: false, seconds: 60 });
+  assert.deepEqual(readValues("welcome", { seconds: -1 }), { wait: true });
+  assert.deepEqual(readValues("welcome", { seconds: "long", wait: false }), {
+    wait: false,
+    seconds: 5,
+  });
+});

@@ -37,7 +37,7 @@ function resolveMenu(original: MenuFile): ResolvedMenu {
   const file = prepareFile(given);
   const parsed = parseOptions(file);
   const menuDefaults = readMenuDefaults(parsed);
-  const model = readMenuFile(parsed, true);
+  const model = readMenuFile(parsed);
   const walked = walkScreens(file, model.editorScreens.digits, menuDefaults);
   const undrawable = findUndrawableScreens(model, walked);
   if (undrawable.length > 0) throw new MenuError(undrawable);

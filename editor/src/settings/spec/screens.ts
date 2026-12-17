@@ -1,3 +1,4 @@
+import { DEFAULT_WELCOME_SECONDS, DURATIONS } from "gpc-ui/generator/canvas/duration.ts";
 import { AFTER_PICKS, TEXT_SIZES, VALUE_STYLES } from "./choices.ts";
 import type { KindSpec } from "./kind-spec.ts";
 
@@ -468,10 +469,10 @@ export const SCREENS: readonly KindSpec[] = [
             description: "How long the splash stays on the screen.",
             control: "duration",
             unit: "seconds",
-            placeholder: "1.5",
-            minimum: 0.1,
-            maximum: 10,
-            step: 0.1,
+            placeholder: String(DURATIONS.splash.fallback),
+            minimum: DURATIONS.splash.minimum,
+            maximum: DURATIONS.splash.maximum,
+            step: DURATIONS.splash.minimum,
           },
         ],
       },
@@ -487,14 +488,14 @@ export const SCREENS: readonly KindSpec[] = [
         fields: [
           {
             key: "wait",
-            label: "Wait for tap",
+            label: "Wait for Select",
             description: "Keeps Welcome open until the player presses Select.",
             control: "switch",
           },
           {
             key: "once",
             label: "Show once",
-            description: "Shows the message only the first time the script runs.",
+            description: "Shows Welcome only the first time the script runs.",
             control: "switch",
           },
           {
@@ -504,9 +505,9 @@ export const SCREENS: readonly KindSpec[] = [
             showWhen: { key: "wait", is: false },
             control: "duration",
             unit: "seconds",
-            placeholder: "5",
-            minimum: 0,
-            maximum: 60,
+            placeholder: String(DEFAULT_WELCOME_SECONDS),
+            minimum: DURATIONS.welcome.minimum,
+            maximum: DURATIONS.welcome.maximum,
           },
         ],
       },
@@ -526,8 +527,9 @@ export const SCREENS: readonly KindSpec[] = [
             description: "How long the screen stays on in seconds, or 0 to keep it on.",
             control: "duration",
             unit: "seconds",
-            placeholder: "60",
-            minimum: 0,
+            placeholder: String(DURATIONS.status.fallback),
+            minimum: DURATIONS.status.minimum,
+            maximum: DURATIONS.status.maximum,
           },
           {
             key: "wakeOn",
@@ -555,12 +557,12 @@ export const SCREENS: readonly KindSpec[] = [
           {
             key: "after",
             label: "Start after",
-            description: "How many seconds without a button press before the screen saver starts.",
+            description: "How long the controller can stay idle before the screen saver starts.",
             control: "duration",
             unit: "seconds",
-            placeholder: "60",
-            minimum: 5,
-            maximum: 3600,
+            placeholder: String(DURATIONS.screenSaver.fallback),
+            minimum: DURATIONS.screenSaver.minimum,
+            maximum: DURATIONS.screenSaver.maximum,
             step: 1,
           },
         ],

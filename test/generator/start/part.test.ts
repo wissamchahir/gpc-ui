@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { generatePreview } from "../../../src/generator/generate/preview.ts";
+import { requireValue } from "../../require-value.ts";
 import { boot } from "../../simulator/boot.ts";
 import { test } from "node:test";
 import { checkFrames, playFromCurrentScreen, REOPEN_STEPS } from "../frames.ts";
 import type { Step } from "../frames.ts";
-import { buildMenuFile, RAPID_FIRE, SPLASH_WELCOME } from "../layouts.ts";
+import { buildMenuFile, RAPID_FIRE, SPLASH_TEXT, SPLASH_WELCOME } from "../layouts.ts";
 
 const STEPS: readonly Step[] = [
   100,
@@ -77,4 +78,30 @@ test("Welcome appears once across restarts without suppressing Splash", () => {
   second.run(20);
   assert.deepEqual(second.readScreenText(), ["Ready"]);
   assert.deepEqual(second.pvarWrites, []);
+});
+
+test("the optimized splash shows the same text as the original script", () => {
+  checkFrames(SPLASH_TEXT, [50, 1000], playFromCurrentScreen);
+});
+
+test("a static splash draws once and clears at the end of its second", () => {
+  const zen = boot(generatePreview(SPLASH_TEXT));
+  zen.step();
+  assert.deepEqual(zen.readScreenText(), ["RAPID FIRE"]);
+  const call = requireValue(zen.display.textCalls[0]);
+  zen.run(990 - zen.now);
+  assert.equal(zen.display.textCalls[0], call);
+  assert.equal(zen.display.textCalls.length, 1);
+  zen.run(10);
+  assert.equal(zen.oled.some(Boolean), false);
+  assert.deepEqual(zen.warnings, []);
+});
+
+test("an empty splash stays blank for the default duration before welcome", () => {
+  const zen = boot(generatePreview({ ...SPLASH_WELCOME, splash: { parts: [] } }));
+  zen.run(1490);
+  assert.equal(zen.oled.some(Boolean), false);
+  zen.run(10);
+  assert.ok(zen.readScreenText().includes("WELCOME"));
+  assert.deepEqual(zen.warnings, []);
 });

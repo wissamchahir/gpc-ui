@@ -1,4 +1,6 @@
-import { DEFAULT_WELCOME_SECONDS } from "gpc-ui/generator/canvas/screens.ts";
+import { DEFAULT_WELCOME_SECONDS } from "gpc-ui/generator/canvas/duration.ts";
+import { readWelcomeTiming } from "gpc-ui/generator/canvas/screens.ts";
+import { MILLISECONDS_PER_SECOND } from "gpc-ui/generator/menu/limits.ts";
 import type { Codec } from "../codec.ts";
 
 const WAIT = "wait";
@@ -8,12 +10,10 @@ export const WELCOME_CODEC: Codec = {
   specKeys: [WAIT, SECONDS],
   fileKeys: [WAIT, SECONDS],
   read: (node) => {
-    const seconds = node[SECONDS];
-    const shouldWait = node[WAIT] ?? !seconds;
-    return {
-      wait: shouldWait,
-      seconds: shouldWait ? undefined : seconds || DEFAULT_WELCOME_SECONDS,
-    };
+    const { milliseconds } = readWelcomeTiming(node[SECONDS], node[WAIT]);
+    return milliseconds
+      ? { wait: false, seconds: milliseconds / MILLISECONDS_PER_SECOND }
+      : { wait: true };
   },
   write: ({ before, changes }) => {
     const shouldWait = changes[WAIT] ?? before[WAIT];

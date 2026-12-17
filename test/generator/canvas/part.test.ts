@@ -4,7 +4,7 @@ import { placePart } from "../../../src/generator/canvas/place.ts";
 import { GENERATED_CONSTANTS } from "../../../src/gpc/constants.generated.ts";
 import { readResolvedMenu } from "../../../src/generator/resolve/read.ts";
 import type { Zen } from "../../../src/simulator/index.ts";
-import type { Part, ValuePart } from "../../../src/generator/canvas/schema.ts";
+import type { Given, Part, ValuePart } from "../../../src/generator/canvas/schema.ts";
 import { generatePreview } from "../../../src/generator/generate/preview.ts";
 import { TEXT_SIZES } from "../../../src/generator/menu/model.ts";
 import { estimateBudget, findOverBudgetReason } from "../../../src/simulator/budget.ts";
@@ -12,7 +12,8 @@ import { Oled, OLED_HEIGHT, OLED_WIDTH } from "../../../src/simulator/display/ol
 import { FONTS } from "../../../src/simulator/display/font.ts";
 import { requireValue } from "../../require-value.ts";
 import { boot } from "../../simulator/boot.ts";
-import { buildMenuFile, RAPID_FIRE } from "../layouts.ts";
+import { buildMenuFile, RAPID_FIRE, SPLASH_TEXT } from "../layouts.ts";
+import { ONE_SWITCH } from "../sample-menus.ts";
 import { createRandom } from "../random.ts";
 
 const SEED = 118;
@@ -32,7 +33,6 @@ const SPLASH_MILLISECONDS = 100;
 const SAVER_SECONDS = 5;
 const MILLISECONDS_PER_SECOND = 1000;
 const SCREENS = ["splash", "welcome", "status", "screenSaver"] as const;
-type Given = Exclude<Part, { kind: "value" }> | ValuePart;
 const MAXIMUM_PARTS = 16;
 const MAXIMUM_TEXT_LENGTH = 30;
 const CHARACTERS = [..."A BCDEFGHijklmnop0123456789!?.%#$-+_/"];
@@ -266,4 +266,53 @@ function checkSample(random: Random, sample: number) {
 test("all four canvases fit the Zen and draw exactly the placed parts in order", () => {
   const random = createRandom(SEED);
   for (let sample = 0; sample < SAMPLES; sample++) checkSample(random, sample);
+});
+
+test("a bad part and an oversized part leave notes without stopping the build", () => {
+  const parts = [
+    { kind: "picture", pixels: "logo.png" },
+    { kind: "text", x: 999, text: "Hello" },
+  ];
+  const file = { ...SPLASH_TEXT, splash: { parts } };
+  const { model } = readResolvedMenu(file);
+  assert.deepEqual(
+    model.splash?.notes.map((note) => note.path),
+    [
+      ["splash", "parts", 0, "pixels"],
+      ["splash", "parts", 1, "x"],
+    ],
+  );
+  const zen = boot(generatePreview(file));
+  zen.step();
+  assert.deepEqual(zen.readScreenText(), ["Hello"]);
+  assert.equal(zen.display.textCalls[0]?.x, 93);
+  assert.deepEqual(zen.warnings, []);
+});
+
+test("a later picture covers the dark pixels too and a line can draw over it", () => {
+  const parts = [
+    { kind: "box", width: 5, height: 2, filled: true },
+    { kind: "picture", x: 1, pixels: [".#.", "#.."] },
+    { kind: "line", x: 3, toX: 3, toY: 1 },
+  ];
+  const zen = boot(generatePreview({ ...SPLASH_TEXT, splash: { parts } }));
+  zen.step();
+  assert.deepEqual(
+    zen.display
+      .readAscii()
+      .split("\n")
+      .slice(0, 2)
+      .map((row) => row.slice(0, 5)),
+    ["#.###", "##.##"],
+  );
+  assert.deepEqual(zen.warnings, []);
+});
+
+test("a text splash leaves out unused picture, circle and line drawing calls", () => {
+  assert.doesNotMatch(generatePreview(SPLASH_TEXT), /\b(?:image_oled|circle_oled|line_oled)\(/);
+});
+
+test("omitting every canvas costs the same as turning Status off", () => {
+  const file = { name: "Probe", menu: ONE_SWITCH.menu };
+  assert.equal(generatePreview(file), generatePreview({ ...file, status: false }));
 });

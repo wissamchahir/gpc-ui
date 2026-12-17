@@ -1,3 +1,4 @@
+import type { ScreenKey } from "../catalog/kinds.ts";
 import { isJsonObject, parseJson, type Json, type JsonObject } from "./json.ts";
 import { MENU_KEY } from "./structure.ts";
 import { updateAt, type Path } from "./path.ts";
@@ -6,6 +7,9 @@ export type MenuFile = JsonObject & { readonly menu: JsonObject };
 
 export const isMenuFile = (value: Json | undefined): value is MenuFile =>
   isJsonObject(value) && isJsonObject(value[MENU_KEY]);
+
+export const hasCanvas = (file: MenuFile, screen: ScreenKey) =>
+  file[screen] !== undefined && file[screen] !== false;
 
 export const EMPTY_FILE: MenuFile = { name: "My script", menu: { title: "MENU", items: [] } };
 

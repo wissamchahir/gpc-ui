@@ -33,16 +33,12 @@ import { checkText } from "./measure/text.ts";
 const DEFAULT_MENU_TITLE = "MENU";
 const ROOT_PATH: Path = ["menu"];
 
-export function readMenu(input: unknown, shouldDeferMessageLabels = false): Menu {
-  return recoverProblems(input, (current) =>
-    readMenuFile(parseMenuFile(current), shouldDeferMessageLabels),
-  );
-}
-
-export function readMenuFile(file: ParsedMenuFile, shouldDeferMessageLabels = false): Menu {
-  const menu = readFile(file);
-  if (!shouldDeferMessageLabels) checkMessageLabels(menu);
-  return menu;
+export function readMenu(input: unknown): Menu {
+  return recoverProblems(input, (current) => {
+    const menu = readMenuFile(parseMenuFile(current));
+    checkMessageLabels(menu);
+    return menu;
+  });
 }
 
 function createSay(controller: Controller): Say {
@@ -136,7 +132,7 @@ function readBehavior(
   };
 }
 
-function readFile(file: ParsedMenuFile): Menu {
+export function readMenuFile(file: ParsedMenuFile): Menu {
   const problems: Problem[] = [];
   const reportProblem: ReportProblem = (path, message, overflow) => {
     problems.push(overflow === undefined ? { path, message } : { path, message, overflow });

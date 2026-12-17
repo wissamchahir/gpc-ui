@@ -1,5 +1,5 @@
 import { Button as BaseButton } from "@base-ui/react/button";
-import { readName } from "../catalog/describe.ts";
+import { hasCanvas } from "../document/menu-file.ts";
 import { SCREEN_KINDS, type ScreenKind } from "../catalog/kinds.ts";
 import { joinClassNames } from "../design-system/class-names.ts";
 import type { Path } from "../document/path.ts";
@@ -20,7 +20,7 @@ type SlotProperties = {
 
 function Slot({ editor, kind, drag, onRemove }: SlotProperties) {
   const { key: screenKey, label } = kind;
-  if (editor.file[screenKey] === undefined || editor.file[screenKey] === false)
+  if (!hasCanvas(editor.file, screenKey))
     return (
       <div className="layer layer--cell layer--off">
         <BaseButton
@@ -32,7 +32,6 @@ function Slot({ editor, kind, drag, onRemove }: SlotProperties) {
         </BaseButton>
       </div>
     );
-  const name = readName(editor.file, [screenKey]);
   return (
     <Layer
       editor={editor}
@@ -40,7 +39,7 @@ function Slot({ editor, kind, drag, onRemove }: SlotProperties) {
       drag={drag}
       layout="cell"
       title={label}
-      note={{ kind: "text", text: name !== null && name !== label ? name : SHOWN_NOTE }}
+      note={{ kind: "text", text: SHOWN_NOTE }}
       emphasis="plain"
       onRemove={onRemove}
     />

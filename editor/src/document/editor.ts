@@ -13,7 +13,7 @@ import {
   type NewItemKey,
 } from "./insert.ts";
 import type { Json } from "./json.ts";
-import type { MenuFile } from "./menu-file.ts";
+import { hasCanvas, type MenuFile } from "./menu-file.ts";
 import { formatPath, readAt, type Path } from "./path.ts";
 import { rename } from "./rename.ts";
 import { setOption } from "./set-option.ts";
@@ -106,8 +106,10 @@ function selectParent(path: Path): EditorSelection {
 
 function keepValidSelection(selection: EditorSelection, file: MenuFile): EditorSelection {
   const path = readSelectedPath(selection);
-  if (path === null || readAt(file, path) !== undefined) return selection;
-  return readAt(file, path.slice(0, 1)) === undefined ? NO_SELECTION : selectParent(path);
+  if (path === null) return selection;
+  const screen = findScreenKind(path[0]);
+  if (screen && !hasCanvas(file, screen.key)) return NO_SELECTION;
+  return readAt(file, path) === undefined ? selectParent(path) : selection;
 }
 
 function commit(

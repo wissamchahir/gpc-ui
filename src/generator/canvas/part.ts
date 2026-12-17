@@ -8,12 +8,12 @@ import { TEXT_SIZES } from "../menu/model.ts";
 import { convertToConstantCase } from "../options/catalog.ts";
 import type { ResolvedMenu } from "../resolve/model.ts";
 import { buildLiveTables, isLive } from "./live.ts";
+import { SCREEN_KEYS } from "./screens.ts";
 import { partSchema, type Part } from "./schema.ts";
 
 const KINDS = partSchema.options.map((option) =>
   "shape" in option ? option.shape.kind.value : option.options[0].shape.kind.value,
 );
-const SCREENS = ["splash", "welcome", "status", "screenSaver"] as const;
 
 function listStarts(lengths: number[]) {
   const starts = [0];
@@ -38,7 +38,7 @@ function listOffsets(parts: readonly Part[]) {
 }
 
 function buildTables(menu: ResolvedMenu) {
-  const canvases = SCREENS.map((screen) => menu.model[screen]?.parts ?? []);
+  const canvases = SCREEN_KEYS.map((screen) => menu.model[screen]?.parts ?? []);
   const parts = canvases.flat();
   const texts = parts.filter((part) => part.kind === "text");
   const pictures = parts
@@ -48,7 +48,7 @@ function buildTables(menu: ResolvedMenu) {
   const lines = parts.filter((part) => part.kind === "line");
   const circles = parts.filter((part) => part.kind === "circle");
   return [
-    ...buildEnumDefines("CANVAS", SCREENS.map(convertToConstantCase)),
+    ...buildEnumDefines("CANVAS", SCREEN_KEYS.map(convertToConstantCase)),
     `define CANVAS_TOUCH = ${GENERATED_CONSTANTS.PS5_TOUCH};`,
     buildNumberArray("CANVAS_START", listStarts(canvases.map((canvas) => canvas.length))),
     buildNumberArray(
@@ -121,7 +121,7 @@ function buildTables(menu: ResolvedMenu) {
 export const canvasPart: LibraryPart = {
   name: "canvas",
   file: "canvas/library",
-  isUsed: (menu) => SCREENS.some((screen) => menu.model[screen] !== null),
+  isUsed: (menu) => SCREEN_KEYS.some((screen) => menu.model[screen] !== null),
   buildHeader: buildTables,
   placeholders: [],
 };

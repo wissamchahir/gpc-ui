@@ -8,7 +8,7 @@ import {
 } from "../catalog/templates.ts";
 import { collectIdentifiers, createUniqueIdentifier } from "./identifiers.ts";
 import { isJsonList, type Json } from "./json.ts";
-import { updateMenuFile, type MenuFile } from "./menu-file.ts";
+import { hasCanvas, updateMenuFile, type MenuFile } from "./menu-file.ts";
 import { countAt, lastIndexOf, type Path } from "./path.ts";
 import { ITEMS_KEY, ROOT_ITEMS_PATH } from "./structure.ts";
 
@@ -18,7 +18,7 @@ export type InsertionPoint = { readonly container: Path; readonly index: number 
 
 export function insertScreen(file: MenuFile, key: ScreenKey): Insertion | null {
   const path = [key];
-  if (file[key] !== undefined && file[key] !== false) return { file, path };
+  if (hasCanvas(file, key)) return { file, path };
   const next = updateMenuFile(file, path, () => SCREEN_TEMPLATES[key]);
   return next === null ? null : { file: next, path };
 }

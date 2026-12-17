@@ -169,3 +169,11 @@ test("one undo reverses one drag and keeps the previous nudge", () => {
   assert.deepEqual(undone.history.present, nudged.history.present);
   assert.deepEqual(reduceEditor(undone, { kind: "redo" }).history.present, last.history.present);
 });
+
+test("undoing a new canvas clears the selection when the file turns the screen off", () => {
+  const state = createEditorState({ ...SAMPLE_FILE, status: false });
+  const added = reduceEditor(state, { kind: "add-screen", key: "status" });
+  const undone = reduceEditor(added, { kind: "undo" });
+  assert.equal(readSelectedPath(undone.selection), null);
+  assert.equal(undone.history.present["status"], false);
+});
