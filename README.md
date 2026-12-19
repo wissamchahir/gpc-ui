@@ -1,16 +1,19 @@
 # GPC UI
 
-Build menus and screens for the Cronus Zen's 128 × 64 OLED display and generate the GPC script in your browser.
+UI components in GPC for the Cronus Zen.
 
-[Open the editor](https://gpc-ui.com).
+## Affiliation
+
+GPC UI is an independent project.
+It is not made by or affiliated with Collective Minds.
 
 ## Getting started
 
 1. Add components to your menu, such as switches, numbers or sub-menus.
 2. Select a component to change its settings and preview it on the Zen screen.
-3. Use **Copy script** or **Download script** to get the generated GPC.
-4. Open the GPC in Zen Studio and use **Build & Run** to test it on your Zen.
-5. Use **Save** in the editor to keep a `.json` menu file that you can open and edit later.
+3. Use **Save** in the editor to keep a `.json` menu file that you can open and edit later.
+4. Use **Copy script** or **Download script** to get the generated GPC.
+5. Open the GPC in Zen Studio and use **Build & Run** to test it on your Zen.
 
 ## FAQ
 
@@ -33,10 +36,11 @@ Connect a PlayStation or Xbox controller to your computer and press a button, or
 </details>
 
 <details>
-<summary>How do I open the menu on the Zen?</summary>
+<summary>Where are my files and code stored?</summary>
 
-By default, hold L2 and press Options on PlayStation, or hold LT and press Menu on Xbox.
-You can change the controls in the script settings.
+The editor generates scripts locally in your browser and automatically saves your current menu in browser storage.
+Save a `.json` file to keep a backup or move your menu to another computer.
+The `.gpc` download is the script you run in Zen Studio.
 
 </details>
 
@@ -72,14 +76,6 @@ This menu file sends the current value of a switch to `TRACE_1`.
 </details>
 
 <details>
-<summary>Will settings be remembered when I turn off the Zen?</summary>
-
-Yes, by default settings are saved to the Zen's persistent memory when the menu closes.
-Use the **Save name** in the script settings to keep saved values across compatible menu updates, and add profiles if you want to keep several sets of values.
-
-</details>
-
-<details>
 <summary>Why is the generated code different for every menu?</summary>
 
 The generator includes the code each menu needs and optimizes it to fit within the Zen's limits.
@@ -89,11 +85,18 @@ If the script is too large, try removing pictures, components or unused GPC code
 </details>
 
 <details>
-<summary>Where are my files and code stored?</summary>
+<summary>How do I open the menu on the Zen?</summary>
 
-The editor generates scripts locally in your browser and automatically saves your current menu in browser storage.
-Save a `.json` file to keep a backup or move your menu to another computer.
-The `.gpc` download is the script you run in Zen Studio.
+By default, hold L2 and press Options on PlayStation, or hold LT and press Menu on Xbox.
+You can change the controls in the script settings.
+
+</details>
+
+<details>
+<summary>Will settings be remembered when I turn off the Zen?</summary>
+
+Yes, by default settings are saved to the Zen's persistent memory when the menu closes.
+Use the **Save name** in the script settings to keep saved values across compatible menu updates, and add profiles if you want to keep several sets of values.
 
 </details>
 
@@ -106,11 +109,6 @@ Then run `pnpm install` and `pnpm --filter editor dev` from the repository root.
 </details>
 
 <!-- rumdl-enable MD033 -->
-
-## Affiliation
-
-GPC UI is an independent project.
-It is not made by or affiliated with Collective Minds.
 
 ## Contributing
 
