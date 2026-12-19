@@ -53,6 +53,10 @@ Star the repository, share it with others or contribute to the project.
 
 <!-- rumdl-enable MD033 -->
 
+## Documentation
+
+See [docs](docs/README.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

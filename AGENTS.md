@@ -6,9 +6,9 @@ UI components in GPC for the Cronus Zen.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Design system
+## Documentation
 
-See the [primitives](editor/src/design-system/README.md).
+See [docs](docs/README.md).
 
 ## Cronus Zen
 
